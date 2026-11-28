@@ -632,7 +632,7 @@ export function Dashboard() {
           <p className="text-[13px] font-semibold text-[#BFE3CD] first-letter:uppercase">
             {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
-          <h1 className="text-[34px] font-extrabold tracking-[-0.035em] leading-[1.05] mt-0.5">Olá, Professor!</h1>
+          <h1 className="text-[34px] font-extrabold tracking-[-0.035em] leading-[1.05] mt-0.5"><span className="block">Olá, Professor</span> <span className="block">Marco Pedro!</span></h1>
           <p className="mt-3 flex items-center gap-3 text-sm text-[#BFE3CD] tabular-nums">
             <span><b className="text-white font-extrabold text-base">{totalStudents}</b> alunos</span>
             <span className="w-px h-4 bg-white/25" aria-hidden="true" />

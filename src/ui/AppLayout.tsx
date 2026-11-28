@@ -11,7 +11,8 @@ import { sincronizarSumulas as sincronizarSumulasRodizio } from '../data/filaSum
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-const LOGO_URL = "https://i.imgur.com/3t5GEnQ.jpeg";
+// Só o escudo da logo, servido pelo próprio app.
+const LOGO_URL = "/logo-escudo.png";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -68,15 +69,17 @@ export function AppLayout() {
         </div>
       )}
       {/* Header */}
-      <header className="flex-shrink-0 h-20 bg-surface z-50 sticky top-0 shadow-sm border-b border-outline-variant pt-2">
+      <header className="flex-shrink-0 h-20 bg-surface z-50 sticky top-0 shadow-sm border-b border-outline-variant">
         <div className={cn("h-full mx-auto w-full flex items-center px-margin-mobile", colunaLarga)}>
-          <div className="flex items-center gap-2 px-2 py-1">
+          <div className="flex items-center gap-2.5 px-5">
             <img
               src={LOGO_URL}
-              alt="Diario de Classe EF"
-              className="w-8 h-8 object-contain rounded-lg flex-shrink-0"
+              alt=""
+              width={53}
+              height={60}
+              className="h-[60px] w-auto flex-shrink-0"
             />
-            <span className="font-bold text-base text-primary">Di&#225;rio de Classe EF</span>
+            <span className="font-bold text-xl text-primary">Di&#225;rio de Classe EF</span>
           </div>
         </div>
       </header>
