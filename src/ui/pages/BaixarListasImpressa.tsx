@@ -14,14 +14,14 @@ function ColetorTurma({ turma, bimestre, ctx, notas, onPronto, onErro }: {
   turma: string; bimestre: Bimestre; ctx: ContextoPendentesProva; notas: NotaDaTurma[];
   onPronto: (dados: TurmaPendente) => void; onErro: (msg: string) => void;
 }) {
-  const { loading, erro, alunos, dispensados, origens } = usePendentesProva(turma, bimestre, ctx);
+  const { loading, erro, alunos, transferidos, dispensados, origens } = usePendentesProva(turma, bimestre, ctx);
   const comecou = useRef(false);
   useEffect(() => {
     if (loading) { comecou.current = true; return; }
     if (!comecou.current) return;
     if (erro) { onErro(erro); return; }
     const r = resumirProvas(alunos, origens, new Set(dispensados.map(a => a.id)), notas.filter(n => n.turma === turma));
-    onPronto({ turma, linhas: r.naoFizeram, situacoes: listarSituacoes(r) });
+    onPronto({ turma, linhas: r.naoFizeram, situacoes: listarSituacoes(r, transferidos) });
   }, [loading, erro]);
   return null;
 }
@@ -71,7 +71,7 @@ export function ColetaImpressa({ bimestre, todas = false, usar, onFim }: {
 }
 
 // Word com a lista completa das 18 turmas: quem vai fazer a prova IMPRESSA,
-// quem já fez e quem está dispensado. Cada toque consulta o banco de novo.
+// quem já fez, quem está dispensado e quem foi transferido. Cada toque consulta o banco de novo.
 export function BaixarListasImpressa({ bimestre }: { bimestre: Bimestre }) {
   const [pedido, setPedido] = useState<{ bimestre: Bimestre } | null>(null);
   const [erro, setErro] = useState<string | null>(null);

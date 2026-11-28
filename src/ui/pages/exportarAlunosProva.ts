@@ -152,6 +152,7 @@ const ESTILO_SITUACAO: Record<TipoSituacao, { fill?: string; corTexto?: string; 
   fez: { fill: 'D9EAD3' },
   dispensado: { fill: 'EDEDED' },
   outro: {},
+  transferido: { fill: 'FBE3E1', corTexto: '8A1C12', bold: true },
 };
 
 export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaExport[], quando: Date) {
@@ -175,19 +176,21 @@ export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaEx
       height: { value: 320, rule: HeightRule.ATLEAST },
       children: [
         celula(a.numero_chamada ? String(a.numero_chamada) : '', W[0], { center: true, keep }),
-        celula(a.nome, W[1], { bold: a.tipo === 'fazer', keep }),
+        celula(a.nome, W[1], { bold: a.tipo === 'fazer', corTexto: a.tipo === 'transferido' ? '6B6B6B' : undefined, keep }),
         celula(a.situacao, W[2], { center: true, keep, ...ESTILO_SITUACAO[a.tipo] }),
         celula(a.nota != null ? a.nota.toFixed(1).replace('.', ',') : a.tipo === 'fazer' ? '' : '—', W[3], { center: true, bold: true, keep }),
       ],
     }); });
     const conta = (tipo: TipoSituacao) => t.alunos.filter(a => a.tipo === tipo).length;
     const outros = conta('outro');
+    const transferidos = conta('transferido');
     const resumo = [
       `Fazer a prova impressa: ${conta('fazer')}`,
       `Já fizeram: ${conta('fez')}`,
       `Dispensados: ${conta('dispensado')}`,
       ...(outros ? [`Com nota, sem prova: ${outros}`] : []),
-      `Total: ${t.alunos.length}`,
+      `Total ativos: ${t.alunos.length - transferidos}`,
+      ...(transferidos ? [`Transferidos: ${transferidos}`] : []),
     ].join('  •  ');
     children.push(
       new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, pageBreakBefore: idx > 0, spacing: { before: 0, after: 60 },

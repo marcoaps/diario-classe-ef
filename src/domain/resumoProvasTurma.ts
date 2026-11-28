@@ -66,19 +66,22 @@ export function resumirProvas(
   return { faltaLancar, naoFizeram, lancados, comNotaSemProva, dispensadosSemProva, soFrequencia };
 }
 
-export type TipoSituacao = 'fazer' | 'fez' | 'dispensado' | 'outro';
+export type TipoSituacao = 'fazer' | 'fez' | 'dispensado' | 'outro' | 'transferido';
 export interface LinhaSituacao {
   numero: number | null;
   nome: string;
   situacao: string;
   tipo: TipoSituacao;
-  /** A mesma nota que a tela Notas mostra; null para quem ainda vai fazer a prova. */
+  /** A mesma nota que a tela Notas mostra; null para transferido e para quem ainda vai fazer a prova. */
   nota: number | null;
 }
 
 // A turma inteira, em ordem de chamada, com a situação de cada aluno na prova.
 // 'fazer' é exatamente quem entra na prova impressa (`naoFizeram`).
-export function listarSituacoes(r: ReturnType<typeof resumirProvas>): LinhaSituacao[] {
+export function listarSituacoes(
+  r: ReturnType<typeof resumirProvas>,
+  transferidos: AlunoDoResumo[] = [],
+): LinhaSituacao[] {
   const marcar = (linhas: LinhaResumo[], tipo: TipoSituacao, situacao: (l: LinhaResumo) => string) =>
     linhas.map(l => ({ numero: l.numero, nome: l.nome, situacao: situacao(l), tipo,
       nota: tipo === 'fazer' ? null : l.nota ?? l.notaFrequencia }));
@@ -89,5 +92,8 @@ export function listarSituacoes(r: ReturnType<typeof resumirProvas>): LinhaSitua
     ...marcar(r.dispensadosSemProva, 'dispensado', () => 'Dispensado: presença na quadra'),
     ...marcar(r.soFrequencia, 'outro', () => 'Nota pela frequência'),
     ...marcar(r.comNotaSemProva, 'outro', () => 'Já tem nota'),
+    ...transferidos.map((a): LinhaSituacao => ({
+      numero: a.numero_chamada == null ? null : Number(a.numero_chamada),
+      nome: a.nome, situacao: 'Transferido', tipo: 'transferido', nota: null })),
   ].sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }

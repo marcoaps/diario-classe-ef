@@ -41,6 +41,7 @@ export type CorrecaoImpressa = { avaliacao_id: string; aluno_id: string; nota_fi
 
 export interface ContextoPendentesProva {
   nomesExcluidos: Set<string>; // transferidos/remanejados — turma|nome
+  nomesTransferidos: Set<string>; // só os transferidos — turma|nome
   aeeNomes: Set<string>;
   provasOnline: ProvaOnline[];
   envios: Envio[];
@@ -57,6 +58,7 @@ export interface ContextoPendentesProva {
 // provas online + respostas já enviadas.
 export function useContextoPendentesProva(): ContextoPendentesProva {
   const [nomesExcluidos, setNomesExcluidos] = useState<Set<string>>(new Set());
+  const [nomesTransferidos, setNomesTransferidos] = useState<Set<string>>(new Set());
   const [aeeNomes, setAeeNomes] = useState<Set<string>>(new Set());
   const [provasOnline, setProvasOnline] = useState<ProvaOnline[]>([]);
   const [envios, setEnvios] = useState<Envio[]>([]);
@@ -72,7 +74,13 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
       const { data: aee } = await supabase.from('alunos_especiais').select('nome');
       const { data: transf } = await supabase.from('notas').select('nome, turma, situacao, data_situacao').or('situacao.ilike.%transferi%,situacao.ilike.%remanej%');
       setAeeNomes(new Set<string>((aee || []).map((e: any) => normNome(e.nome))));
-      setNomesExcluidos(new Set<string>(filtrarTransferenciasEfetivas(transf || []).map((e: any) => `${chaveTurma(e.turma)}|${normNome(e.nome)}`)));
+      const efetivas = filtrarTransferenciasEfetivas(transf || []);
+      const chave = (e: any) => `${chaveTurma(e.turma)}|${normNome(e.nome)}`;
+      setNomesExcluidos(new Set<string>(efetivas.map(chave)));
+      // "Remanejado" na mesma turma vale mais: o aluno mudou de turma, não saiu
+      // da escola (há linhas antigas de "Foi Transferido" nesses casos).
+      const remanejados = new Set<string>(efetivas.filter((e: any) => /remanej/i.test(e.situacao)).map(chave));
+      setNomesTransferidos(new Set<string>(efetivas.map(chave).filter(k => !remanejados.has(k))));
     })().finally(terminou);
     (async () => {
       const { data: provas, error: eProvas } = await supabase.from('provas').select('id, titulo, turma_id');
@@ -103,7 +111,7 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
     })().finally(terminou);
   }, []);
 
-  return { nomesExcluidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, pronto: terminadas >= 3, erro };
+  return { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, pronto: terminadas >= 3, erro };
 }
 
 // Pra uma turma+bimestre, calcula quem precisa fazer a prova (farao), quem
@@ -112,7 +120,7 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
 // entra em farao nem em naoFarao).
 export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: ContextoPendentesProva) {
   const { alunos: alunosBrutos, loading, erro } = useRelatorioFrequencia(turmaId, bimestre);
-  const { nomesExcluidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas } = ctx;
+  const { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas } = ctx;
 
   // Transferido/remanejado: exclui de vez, só vale na turma em que a situação
   // foi registrada (quem mudou de turma continua fazendo a prova na atual).
@@ -122,6 +130,9 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
     const n = normNome(a.nome);
     return !nomesExcluidos.has(n) && !nomesExcluidos.has(`${turmaChave}|${n}`);
   });
+
+  // Fora de todas as contas de prova; só a lista completa em Word os mostra.
+  const transferidos = alunosBrutos.filter(a => nomesTransferidos.has(`${turmaChave}|${normNome(a.nome)}`));
 
   const isAEE = (a: AlunoFrequencia) => aeeNomes.has(normNome(a.nome));
   const precisaFazerProva = (a: AlunoFrequencia) => a.presentes < (isAEE(a) ? LIMITE_PRESENCAS_AEE : LIMITE_PRESENCAS + 1);
@@ -188,5 +199,5 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
   const farao = alunos.filter(a => precisaFazerProva(a) && !notasOnline.has(a.id));
   const dispensados = alunos.filter(a => !precisaFazerProva(a));
 
-  return { loading, erro, alunos, isAEE, farao, dispensados, fizeramOnline, notasOnline, origens };
+  return { loading, erro, alunos, transferidos, isAEE, farao, dispensados, fizeramOnline, notasOnline, origens };
 }
