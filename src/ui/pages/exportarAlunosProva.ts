@@ -143,7 +143,7 @@ export async function exportarTurmaCompletaWord(bimestre: number, turmas: TurmaS
 // aluno. Todas as turmas num arquivo, uma turma por folha.
 export interface TurmaImpressaExport {
   turma: string;
-  alunos: { numero_chamada?: number | null; nome: string; situacao: string; tipo: TipoSituacao }[];
+  alunos: { numero_chamada?: number | null; nome: string; situacao: string; tipo: TipoSituacao; nota: number | null }[];
 }
 
 // Quem vai fazer a prova é o destaque: fundo escuro, legível também em preto e branco.
@@ -155,7 +155,7 @@ const ESTILO_SITUACAO: Record<TipoSituacao, { fill?: string; corTexto?: string; 
 };
 
 export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaExport[], quando: Date) {
-  const W = [800, 7000, 3530]; // soma 11330 (A4 com margens de 0,5 cm)
+  const W = [800, 6200, 3330, 1000]; // soma 11330 (A4 com margens de 0,5 cm)
   const data = quando.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const children: (Paragraph | Table)[] = [];
 
@@ -167,6 +167,7 @@ export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaEx
         celula('Nº', W[0], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
         celula('Aluno', W[1], { bold: true, fill: 'D9EAD3', keep: true }),
         celula('Situação', W[2], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
+        celula('Nota', W[3], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
       ],
     });
     const linhas = t.alunos.map((a, i) => { const keep = i < t.alunos.length - 1; return new TableRow({
@@ -176,6 +177,7 @@ export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaEx
         celula(a.numero_chamada ? String(a.numero_chamada) : '', W[0], { center: true, keep }),
         celula(a.nome, W[1], { bold: a.tipo === 'fazer', keep }),
         celula(a.situacao, W[2], { center: true, keep, ...ESTILO_SITUACAO[a.tipo] }),
+        celula(a.nota != null ? a.nota.toFixed(1).replace('.', ',') : a.tipo === 'fazer' ? '' : '—', W[3], { center: true, bold: true, keep }),
       ],
     }); });
     const conta = (tipo: TipoSituacao) => t.alunos.filter(a => a.tipo === tipo).length;

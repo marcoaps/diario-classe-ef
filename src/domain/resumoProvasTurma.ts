@@ -67,13 +67,21 @@ export function resumirProvas(
 }
 
 export type TipoSituacao = 'fazer' | 'fez' | 'dispensado' | 'outro';
-export interface LinhaSituacao { numero: number | null; nome: string; situacao: string; tipo: TipoSituacao }
+export interface LinhaSituacao {
+  numero: number | null;
+  nome: string;
+  situacao: string;
+  tipo: TipoSituacao;
+  /** A mesma nota que a tela Notas mostra; null para quem ainda vai fazer a prova. */
+  nota: number | null;
+}
 
 // A turma inteira, em ordem de chamada, com a situação de cada aluno na prova.
 // 'fazer' é exatamente quem entra na prova impressa (`naoFizeram`).
 export function listarSituacoes(r: ReturnType<typeof resumirProvas>): LinhaSituacao[] {
   const marcar = (linhas: LinhaResumo[], tipo: TipoSituacao, situacao: (l: LinhaResumo) => string) =>
-    linhas.map(l => ({ numero: l.numero, nome: l.nome, situacao: situacao(l), tipo }));
+    linhas.map(l => ({ numero: l.numero, nome: l.nome, situacao: situacao(l), tipo,
+      nota: tipo === 'fazer' ? null : l.nota ?? l.notaFrequencia }));
   const fez = (l: LinhaResumo) => l.origens.length > 1 ? 'Fez online e impressa' : `Fez a prova ${l.origens[0]}`;
   return [
     ...marcar(r.naoFizeram, 'fazer', () => 'Fazer a prova impressa'),

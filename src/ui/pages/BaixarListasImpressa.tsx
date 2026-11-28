@@ -88,7 +88,7 @@ export function BaixarListasImpressa({ bimestre }: { bimestre: Bimestre }) {
       {pedido && (
         <ColetaImpressa bimestre={pedido.bimestre} todas
           usar={turmas => exportarProvaImpressaWord(pedido.bimestre, turmas.map(t => ({
-            turma: t.turma, alunos: t.situacoes.map(s => ({ numero_chamada: s.numero, nome: formatarNome(s.nome), situacao: s.situacao, tipo: s.tipo })),
+            turma: t.turma, alunos: t.situacoes.map(s => ({ numero_chamada: s.numero, nome: formatarNome(s.nome), situacao: s.situacao, tipo: s.tipo, nota: s.nota })),
           })))}
           onFim={e => { setErro(e); setPedido(null); }} />
       )}
