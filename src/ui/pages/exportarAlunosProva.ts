@@ -15,15 +15,20 @@ export interface AlunoProvaExport {
 const BORDA = { style: BorderStyle.SINGLE, size: 4, color: '999999' };
 const BORDAS = { top: BORDA, bottom: BORDA, left: BORDA, right: BORDA };
 
-function celula(texto: string, largura: number, opts: { bold?: boolean; center?: boolean; fill?: string; corTexto?: string; keep?: boolean } = {}) {
+type OpcoesCelula = {
+  bold?: boolean; center?: boolean; fill?: string; corTexto?: string; keep?: boolean;
+  italico?: boolean; riscado?: boolean; bordas?: typeof BORDAS;
+};
+
+function celula(texto: string, largura: number, opts: OpcoesCelula = {}) {
   return new TableCell({
     width: { size: largura, type: WidthType.DXA },
-    borders: BORDAS,
+    borders: opts.bordas ?? BORDAS,
     margins: { top: 25, bottom: 25, left: 100, right: 100 },
     shading: opts.fill ? { type: ShadingType.CLEAR, fill: opts.fill, color: 'auto' } : undefined,
     children: [new Paragraph({
       alignment: opts.center ? AlignmentType.CENTER : AlignmentType.LEFT,
-      children: [new TextRun({ text: texto, bold: opts.bold, size: 22, color: opts.corTexto })],
+      children: [new TextRun({ text: texto, bold: opts.bold, italics: opts.italico, strike: opts.riscado, size: 22, color: opts.corTexto })],
     })],
   });
 }
@@ -155,32 +160,50 @@ const ESTILO_SITUACAO: Record<TipoSituacao, { fill?: string; corTexto?: string; 
   transferido: { fill: 'FBE3E1', corTexto: '8A1C12', bold: true },
 };
 
-export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaExport[], quando: Date) {
+// Impressora monocromática: sem fundos nem cinzas (saem manchados). A diferença
+// vem de moldura grossa e maiúsculas em quem faz a prova, e risco no transferido.
+const todos = (b: { style: typeof BORDA.style; size: number; color: string }) => ({ top: b, bottom: b, left: b, right: b });
+const BORDAS_PB = todos({ style: BorderStyle.SINGLE, size: 4, color: '000000' });
+const MOLDURA_PB = todos({ style: BorderStyle.SINGLE, size: 18, color: '000000' });
+
+export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaExport[], quando: Date, pretoEBranco = false) {
   const W = [800, 6200, 3330, 1000]; // soma 11330 (A4 com margens de 0,5 cm)
   const data = quando.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const children: (Paragraph | Table)[] = [];
+
+  const bordas = pretoEBranco ? BORDAS_PB : BORDAS;
+  const topo: OpcoesCelula = { bold: true, keep: true, bordas, fill: pretoEBranco ? undefined : 'D9EAD3' };
 
   turmas.forEach((t, idx) => {
     const cab = new TableRow({
       tableHeader: true,
       cantSplit: true,
       children: [
-        celula('Nº', W[0], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
-        celula('Aluno', W[1], { bold: true, fill: 'D9EAD3', keep: true }),
-        celula('Situação', W[2], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
-        celula('Nota', W[3], { bold: true, center: true, fill: 'D9EAD3', keep: true }),
+        celula('Nº', W[0], { ...topo, center: true }),
+        celula('Aluno', W[1], topo),
+        celula('Situação', W[2], { ...topo, center: true }),
+        celula('Nota', W[3], { ...topo, center: true }),
       ],
     });
-    const linhas = t.alunos.map((a, i) => { const keep = i < t.alunos.length - 1; return new TableRow({
-      cantSplit: true,
-      height: { value: 320, rule: HeightRule.ATLEAST },
-      children: [
-        celula(a.numero_chamada ? String(a.numero_chamada) : '', W[0], { center: true, keep }),
-        celula(a.nome, W[1], { bold: a.tipo === 'fazer', corTexto: a.tipo === 'transferido' ? '6B6B6B' : undefined, keep }),
-        celula(a.situacao, W[2], { center: true, keep, ...ESTILO_SITUACAO[a.tipo] }),
-        celula(a.nota != null ? a.nota.toFixed(1).replace('.', ',') : a.tipo === 'fazer' ? '' : '—', W[3], { center: true, bold: true, keep }),
-      ],
-    }); });
+    const linhas = t.alunos.map((a, i) => {
+      const keep = i < t.alunos.length - 1;
+      const fazer = a.tipo === 'fazer';
+      const saiu = a.tipo === 'transferido';
+      const base: OpcoesCelula = { keep, bordas };
+      const situacao: OpcoesCelula = !pretoEBranco ? ESTILO_SITUACAO[a.tipo]
+        : fazer ? { bold: true, bordas: MOLDURA_PB } : { italico: saiu };
+      return new TableRow({
+        cantSplit: true,
+        height: { value: 320, rule: HeightRule.ATLEAST },
+        children: [
+          celula(a.numero_chamada ? String(a.numero_chamada) : '', W[0], { ...base, center: true }),
+          celula(a.nome, W[1], { ...base, bold: fazer, italico: saiu && pretoEBranco, riscado: saiu && pretoEBranco,
+            corTexto: saiu && !pretoEBranco ? '6B6B6B' : undefined }),
+          celula(pretoEBranco && fazer ? a.situacao.toUpperCase() : a.situacao, W[2], { ...base, center: true, ...situacao }),
+          celula(a.nota != null ? a.nota.toFixed(1).replace('.', ',') : fazer ? '' : '—', W[3], { ...base, center: true, bold: true }),
+        ],
+      });
+    });
     const conta = (tipo: TipoSituacao) => t.alunos.filter(a => a.tipo === tipo).length;
     const outros = conta('outro');
     const transferidos = conta('transferido');
@@ -211,9 +234,9 @@ export function montarProvaImpressaDoc(bimestre: number, turmas: TurmaImpressaEx
   });
 }
 
-export async function exportarProvaImpressaWord(bimestre: number, turmas: TurmaImpressaExport[]) {
+export async function exportarProvaImpressaWord(bimestre: number, turmas: TurmaImpressaExport[], pretoEBranco = false) {
   const quando = new Date();
-  const blob = await Packer.toBlob(montarProvaImpressaDoc(bimestre, turmas, quando));
+  const blob = await Packer.toBlob(montarProvaImpressaDoc(bimestre, turmas, quando, pretoEBranco));
   const dia = `${String(quando.getDate()).padStart(2, '0')}-${String(quando.getMonth() + 1).padStart(2, '0')}`;
-  saveAs(blob, `Prova_Impressa_${bimestre}Bim_${dia}.docx`);
+  saveAs(blob, `Prova_Impressa_${bimestre}Bim_${dia}${pretoEBranco ? '_PB' : ''}.docx`);
 }
