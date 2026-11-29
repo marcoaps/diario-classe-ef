@@ -206,10 +206,12 @@ export function montarProvaImpressaDoc(turmas: TurmaImpressaExport[], pretoEBran
         ],
       });
     });
-    // Só o título (com o código da turma, para saber de quem é a folha).
+    // Título (com o código da turma, para saber de quem é a folha) e onde entregar.
     children.push(
-      new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, pageBreakBefore: idx > 0, spacing: { before: 0, after: 80, line: 240, lineRule: 'auto' },
+      new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, pageBreakBefore: idx > 0, spacing: { before: 0, after: 40, line: 240, lineRule: 'auto' },
         children: [new TextRun({ text: `Prova de Educação Física: situação da turma ${t.turma}`, bold: true, size: 30 })] }),
+      new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 0, after: 80, line: 240, lineRule: 'auto' },
+        children: [new TextRun({ text: 'Após resolver, entregue no armário do Prof. Marco (sala dos professores) ou ao líder de sala.', size: 22 })] }),
       new Table({ width: { size: 11330, type: WidthType.DXA }, columnWidths: W, rows: [cab, ...linhas] }),
     );
   });
