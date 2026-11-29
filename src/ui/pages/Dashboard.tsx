@@ -111,7 +111,22 @@ export function Dashboard() {
   const [copiado, setCopiado] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [fetchedStudents, setFetchedStudents] = useState<Student[]>([]);
-  const [studentCounts, setStudentCounts] = useState<Record<string, number>>({});
+  // Contagem de alunos por turma. Começa com a última contagem guardada no
+  // aparelho, para o Início abrir com os números certos (antes aparecia
+  // "0 alunos" por alguns segundos até o Supabase responder).
+  const [studentCounts, setStudentCountsRaw] = useState<Record<string, number>>(() => {
+    try { return JSON.parse(localStorage.getItem('contagemAlunosPorTurma') || '{}'); } catch { return {}; }
+  });
+  const setStudentCounts: React.Dispatch<React.SetStateAction<Record<string, number>>> = (valor) => {
+    setStudentCountsRaw(prev => {
+      const novo = typeof valor === 'function' ? (valor as (p: Record<string, number>) => Record<string, number>)(prev) : valor;
+      try { localStorage.setItem('contagemAlunosPorTurma', JSON.stringify(novo)); } catch {}
+      return novo;
+    });
+  };
+  const [contagemCarregada, setContagemCarregada] = useState(() => {
+    try { return !!localStorage.getItem('contagemAlunosPorTurma'); } catch { return false; }
+  });
   const [showImportModal, setShowImportModal] = useState(false);
   const [importMode, setImportMode] = useState<'lista' | 'pdf'>('lista');
   const [importText, setImportText] = useState('');
@@ -199,15 +214,22 @@ export function Dashboard() {
       .filter((cr): cr is ClassRoom => !!cr),
   [recentClassIds, sortedClassRooms]);
 
+  // Uma consulta só (antes eram 24, uma por turma, trazendo todos os dados
+  // de cada aluno só para contar).
   const fetchCounts = async () => {
+    const { data, error } = await supabase.from('alunos').select('turma_id').range(0, 9999);
+    if (error) { console.error('Erro ao contar alunos:', error); return; }
+    const porTurma: Record<string, number> = {};
+    (data || []).forEach((a: any) => {
+      const t = String(a.turma_id || '').replace(/º/g, '').replace(/\s/g, '').toUpperCase();
+      porTurma[t] = (porTurma[t] || 0) + 1;
+    });
     const counts: Record<string, number> = {};
-    await Promise.all(uniqueClassRooms.map(async (cr) => {
-      try {
-        const alunos = await buscarAlunos(cr.name.replace("º", ""));
-        counts[cr.id] = alunos.length;
-      } catch (e) { console.error(e); }
-    }));
+    uniqueClassRooms.forEach(cr => {
+      counts[cr.id] = porTurma[cr.name.replace(/º/g, '').replace(/\s/g, '').toUpperCase()] || 0;
+    });
     setStudentCounts(counts);
+    setContagemCarregada(true);
   };
 
   useEffect(() => {
@@ -634,7 +656,7 @@ export function Dashboard() {
           </p>
           <h1 className="text-[34px] font-extrabold tracking-[-0.035em] leading-[1.05] mt-0.5"><span className="block">Olá, Professor</span> <span className="block">Marco Pedro!</span></h1>
           <p className="mt-3 flex items-center gap-3 text-sm text-[#BFE3CD] tabular-nums">
-            <span><b className="text-white font-extrabold text-base">{totalStudents}</b> alunos</span>
+            <span><b className="text-white font-extrabold text-base">{contagemCarregada ? totalStudents : '…'}</b> alunos</span>
             <span className="w-px h-4 bg-white/25" aria-hidden="true" />
             <span><b className="text-white font-extrabold text-base">{sortedClassRooms.length}</b> turmas</span>
           </p>
@@ -733,7 +755,7 @@ export function Dashboard() {
               </span>
               <span className="min-w-0">
                 <span className="block text-[15px] font-extrabold leading-tight text-[#10231A] whitespace-nowrap">Turmas e Alunos</span>
-                <span className="block text-xs mt-0.5 text-[#5B6B63] tabular-nums">{totalStudents} alunos</span>
+                <span className="block text-xs mt-0.5 text-[#5B6B63] tabular-nums">{contagemCarregada ? `${totalStudents} alunos` : 'Contando alunos…'}</span>
               </span>
             </div>
             {showTurmas ? <ChevronUp className="w-5 h-5 text-gray-400 shrink-0" /> : <ChevronDown className="w-5 h-5 text-gray-400 shrink-0" />}

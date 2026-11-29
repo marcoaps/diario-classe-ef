@@ -11,14 +11,49 @@ import { sincronizarSumulas as sincronizarSumulasRodizio } from '../data/filaSum
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-// Só o escudo da logo, servido pelo próprio app.
-const LOGO_URL = "/logo-escudo.png";
+// Escudo "EF" (logo nova, nas cores do I.O.P.), servido pelo próprio app.
+const LOGO_URL = "/logo-escudo-ef.svg";
+
+type ItemMais = { to: string; icon: React.ReactNode; label: string };
+const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [
+  {
+    titulo: 'Planejamento',
+    itens: [
+      { to: '/calendario', icon: <CalendarRange className="w-5 h-5" />, label: 'Calendário Escolar' },
+      { to: '/diario-aulas', icon: <BookOpen className="w-5 h-5" />, label: 'Diário de Aulas' },
+      { to: '/ia', icon: <Sparkles className="w-5 h-5" />, label: 'IA — Seq. Didática' },
+      { to: '/history', icon: <CalendarSearch className="w-5 h-5" />, label: 'Histórico de Chamadas' },
+    ],
+  },
+  {
+    titulo: 'Avaliar',
+    itens: [
+      { to: '/avaliacoes', icon: <ClipboardList className="w-5 h-5" />, label: 'Avaliação' },
+      { to: '/exercicios', icon: <NotebookPen className="w-5 h-5" />, label: 'Exercícios de Fixação' },
+      { to: '/trabalhos', icon: <ClipboardCheck className="w-5 h-5" />, label: 'Trabalhos' },
+      { to: '/prova-alunos', icon: <UserCheck className="w-5 h-5" />, label: 'Alunos para a Prova' },
+    ],
+  },
+  {
+    titulo: 'Alunos',
+    itens: [
+      { to: '/alunos', icon: <QrCode className="w-5 h-5" />, label: 'Alunos / QR' },
+      { to: '/alunos-especiais', icon: <HeartHandshake className="w-5 h-5" />, label: 'Alunos Especiais (AEE)' },
+    ],
+  },
+  {
+    titulo: 'Quadra',
+    itens: [
+      { to: '/rodizio', icon: <Crown className="w-5 h-5" />, label: 'Rodízio de Futsal' },
+    ],
+  },
+];
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/alunos-especiais'];
+const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/alunos-especiais', '/exercicios'];
 
 function useOnline() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
@@ -99,81 +134,32 @@ export function AppLayout() {
         />
       )}
 
-      {/* Popup Mais */}
+      {/* Popup Mais — itens agrupados por tipo de tarefa */}
       {maisAberto && (
-        <div className="fixed bottom-20 right-2 z-50 bg-surface rounded-2xl shadow-xl border border-outline-variant overflow-hidden w-52">
-          <div className="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+        <div className="fixed bottom-20 right-2 z-50 bg-surface rounded-2xl shadow-xl border border-outline-variant overflow-hidden w-60 max-h-[calc(100dvh-7rem)] flex flex-col">
+          <div className="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between shrink-0">
             <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wide">Mais ferramentas</span>
-            <button onClick={() => setMaisAberto(false)} className="text-on-surface-variant">
+            <button onClick={() => setMaisAberto(false)} className="text-on-surface-variant" aria-label="Fechar">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <PopupItem
-            to="/calendario"
-            icon={<CalendarRange className="w-5 h-5" />}
-            label="Calend&#225;rio Escolar"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/history"
-            icon={<CalendarSearch className="w-5 h-5" />}
-            label="Hist&#243;rico de Chamadas"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/diario-aulas"
-            icon={<BookOpen className="w-5 h-5" />}
-            label="Di&#225;rio de Aulas"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/ia"
-            icon={<Sparkles className="w-5 h-5" />}
-            label="IA &#8212; Seq. Did&#225;tica"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/avaliacoes"
-            icon={<ClipboardList className="w-5 h-5" />}
-            label="Avalia&#231;&#227;o"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/exercicios"
-            icon={<NotebookPen className="w-5 h-5" />}
-            label="Exerc&#237;cios de Fixa&#231;&#227;o"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/alunos"
-            icon={<QrCode className="w-5 h-5" />}
-            label="Alunos / QR"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/trabalhos"
-            icon={<ClipboardCheck className="w-5 h-5" />}
-            label="Trabalhos"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/rodizio"
-            icon={<Crown className="w-5 h-5" />}
-            label="Rod&#237;zio de Futsal"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/prova-alunos"
-            icon={<UserCheck className="w-5 h-5" />}
-            label="Alunos para a Prova"
-            onClick={() => setMaisAberto(false)}
-          />
-          <PopupItem
-            to="/alunos-especiais"
-            icon={<HeartHandshake className="w-5 h-5" />}
-            label="Alunos Especiais (AEE)"
-            onClick={() => setMaisAberto(false)}
-          />
+          <div className="overflow-y-auto pb-1">
+            {GRUPOS_MAIS.map(grupo => (
+              <div key={grupo.titulo}>
+                <p className="px-4 pt-3 pb-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-surface-variant/80">{grupo.titulo}</p>
+                {grupo.itens.map(item => (
+                  <React.Fragment key={item.to}>
+                    <PopupItem
+                      to={item.to}
+                      icon={item.icon}
+                      label={item.label}
+                      onClick={() => setMaisAberto(false)}
+                    />
+                  </React.Fragment>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

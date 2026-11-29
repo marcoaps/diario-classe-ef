@@ -11,6 +11,7 @@ import { buscarTrabalhos, type Trabalho } from '../../data/supabase';
 import { enfileirarChamada, gravarChamada, chamadaPendente, descartarChamadaPendente, erroDeRede } from '../../data/filaChamada';
 import { bimestreAtual } from '../../domain/useRelatorioFrequencia';
 import { situacoesEfetivasDaTurma, chaveNomeSituacao } from '../../domain/situacaoAluno';
+import { filtrarTurmasEf } from '../../domain/turmasEf';
 
 interface AlunoSupabase {
   id: string;
@@ -64,6 +65,8 @@ export function Attendance() {
   const [trabalhosDaTurma, setTrabalhosDaTurma] = useState<Trabalho[]>([]);
   const [modalCompensatorioAlunoId, setModalCompensatorioAlunoId] = useState<string | null>(null);
   const [trabalhoSelecionadoModal, setTrabalhoSelecionadoModal] = useState('');
+  // Por padrão a fileira mostra só as 18 turmas de EF; "Todas" abre as 24.
+  const [verTodasTurmas, setVerTodasTurmas] = useState(false);
 
   const turmaAtual = classRooms.find(cr => cr.id === selectedClassId);
   const turmaNorm = turmaAtual ? normalizarTurma(turmaAtual.name) : null;
@@ -71,9 +74,10 @@ export function Attendance() {
   // Lista de turmas pra troca rápida direto nesta tela, sem precisar voltar
   // ao Dashboard — permite fazer/editar chamada de qualquer turma na hora,
   // independente do dia da semana.
-  const uniqueClassRooms = useMemo(() => Array.from(
+  const uniqueClassRooms = useMemo(() => filtrarTurmasEf(Array.from(
     new Map<string, typeof classRooms[number]>(classRooms.map(cr => [cr.name, cr])).values()
-  ).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true })), [classRooms]);
+  ).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true })), verTodasTurmas, turmaAtual?.name),
+  [classRooms, verTodasTurmas, turmaAtual?.name]);
 
   // Trabalhos da turma no bimestre da data selecionada, pra oferecer como
   // trabalho compensatório de um NP.
@@ -149,9 +153,11 @@ export function Attendance() {
         });
         if (mounted) setEspeciais(idsAEE);
 
-        // Busca frequencia existente
+        // Busca frequencia existente. Chamada nova começa SEM marcação
+        // (nem P nem F): aluno sem registro = ainda não marcado. Antes todo
+        // mundo começava com falta, e um "Registrar" sem querer gravava a
+        // turma inteira ausente.
         const novosRecords: Record<string, RegistroChamada> = {};
-        lista.forEach(a => { novosRecords[a.id] = registroVazio(false, false); });
         let novoSemQuadra = false;
 
         if (lista.length > 0) {
@@ -208,14 +214,14 @@ export function Attendance() {
     return () => { mounted = false; };
   }, [turmaNorm, date]);
 
-  const handleToggle = (alunoId: string) => {
+  const marcarPresenca = (alunoId: string, presente: boolean) => {
     if (transferidos.has(alunoId)) return;
     setRecords(prev => {
-      const novoPresente = !prev[alunoId]?.presente;
+      if (prev[alunoId]?.presente === presente) return prev;
       // Ao marcar presente, assume PI por padrão (caso mais comum) — o
       // professor só precisa tocar no checklist para marcar as exceções.
       // Se a aula for "sem quadra", não assume nenhum status.
-      return { ...prev, [alunoId]: registroVazio(novoPresente, semQuadra) };
+      return { ...prev, [alunoId]: registroVazio(presente, semQuadra) };
     });
   };
 
@@ -328,7 +334,7 @@ export function Attendance() {
       alunos.forEach(a => {
         if (transferidos.has(a.id)) return;
         if (!novos[a.id]?.presente) return; // só afeta quem já está presente
-        novos[a.id] = { presente: true, participacao, justificativaMotivo: null, justificativaObservacao: null };
+        novos[a.id] = { presente: true, participacao, justificativaMotivo: null, justificativaObservacao: null, trabalhoCompensatorioId: null };
       });
       return novos;
     });
@@ -336,6 +342,10 @@ export function Attendance() {
 
   const handleSave = async () => {
     if (!turmaNorm || alunos.length === 0) return;
+    if (totalPendentes > 0) {
+      alert(`Ainda há ${totalPendentes} aluno(s) sem P ou F. Marque todos antes de registrar.`);
+      return;
+    }
     setSaving(true);
     try {
       const ids = alunos.map(a => a.id);
@@ -392,12 +402,13 @@ export function Attendance() {
     document
       .querySelector(`#chips-turmas [data-turma-id="${selectedClassId}"]`)
       ?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [selectedClassId]);
+  }, [selectedClassId, uniqueClassRooms.length]);
 
   // Resumo da barra fixa (só alunos ativos; transferidos/remanejados ficam de fora)
   const ativos = alunos.filter(a => !transferidos.has(a.id));
   const totalPresentes = ativos.filter(a => records[a.id]?.presente === true).length;
-  const totalFaltas = ativos.length - totalPresentes;
+  const totalFaltas = ativos.filter(a => records[a.id]?.presente === false).length;
+  const totalPendentes = ativos.length - totalPresentes - totalFaltas;
   const totalTransf = alunos.length - ativos.length;
   const dataExtenso = (() => {
     const d = new Date(date + 'T00:00:00');
@@ -463,6 +474,14 @@ export function Attendance() {
               </React.Fragment>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setVerTodasTurmas(v => !v)}
+            aria-pressed={verTodasTurmas}
+            className="shrink-0 h-11 px-3 rounded-[14px] text-xs font-bold text-on-surface-variant border border-dashed border-outline-variant bg-transparent active:scale-95 transition-all"
+          >
+            {verTodasTurmas ? 'Só minhas turmas' : 'Todas as turmas'}
+          </button>
         </div>
       </div>
 
@@ -564,6 +583,7 @@ export function Attendance() {
                 const isEspecial = especiais.has(aluno.id);
                 const registro = records[aluno.id];
                 const isPresent = registro?.presente === true;
+                const isAusente = registro?.presente === false;
 
                 if (isTransf) {
                   const rotulo = situacaoAluno!.toLowerCase().includes('remanej') ? 'Remanej.' : 'Transf.';
@@ -590,7 +610,7 @@ export function Attendance() {
                     key={aluno.id}
                     className={cn(
                       "rounded-2xl border overflow-hidden shadow-[0_1px_2px_rgba(5,59,32,0.04)] transition-colors",
-                      isPresent ? "border-[#DCEBE2] bg-white" : "border-[#F3D9D5] bg-[#FFF9F8]"
+                      isPresent ? "border-[#DCEBE2] bg-white" : isAusente ? "border-[#F3D9D5] bg-[#FFF9F8]" : "border-dashed border-[#C9D3CE] bg-white"
                     )}
                   >
                     <div className="w-full p-3 flex items-center gap-2.5">
@@ -609,18 +629,20 @@ export function Attendance() {
                         )}
                       </span>
                       {/* P/F: dois botões grandes; só alterna se o estado for diferente */}
-                      <div className={cn("flex rounded-xl p-[3px] shrink-0", isPresent ? "bg-surface-container" : "bg-white")}>
+                      <div className={cn("flex rounded-xl p-[3px] shrink-0", isAusente ? "bg-white" : "bg-surface-container")}>
                         <button
                           aria-label="Presente"
-                          onClick={() => { if (!isPresent) handleToggle(aluno.id); }}
+                          aria-pressed={isPresent}
+                          onClick={() => marcarPresenca(aluno.id, true)}
                           className={cn("w-12 h-10 rounded-[9px] text-sm font-extrabold transition-all active:scale-95", isPresent ? "bg-[#0B6B3A] text-white shadow-sm" : "text-on-surface-variant")}
                         >
                           P
                         </button>
                         <button
                           aria-label="Falta"
-                          onClick={() => { if (isPresent) handleToggle(aluno.id); }}
-                          className={cn("w-12 h-10 rounded-[9px] text-sm font-extrabold transition-all active:scale-95", !isPresent ? "bg-[#C2352B] text-white shadow-sm" : "text-on-surface-variant")}
+                          aria-pressed={isAusente}
+                          onClick={() => marcarPresenca(aluno.id, false)}
+                          className={cn("w-12 h-10 rounded-[9px] text-sm font-extrabold transition-all active:scale-95", isAusente ? "bg-[#C2352B] text-white shadow-sm" : "text-on-surface-variant")}
                         >
                           F
                         </button>
@@ -695,7 +717,10 @@ export function Attendance() {
               <p className="text-[15px] font-extrabold leading-tight">
                 <span className="text-[#7FD3A3]">{totalPresentes} presentes</span> · <span className="text-[#FF9A8F]">{totalFaltas} {totalFaltas === 1 ? 'falta' : 'faltas'}</span>
               </p>
-              <p className="text-xs text-[#A9BBB1]">{totalTransf > 0 ? `${totalTransf} transferido(s) · ` : ''}{turmaAtual?.name || turmaNorm}</p>
+              <p className="text-xs text-[#A9BBB1]">
+                {loading ? 'Carregando… · ' : totalPendentes > 0 ? <span className="text-[#F2B632] font-bold">{totalPendentes} sem marcar · </span> : null}
+                {totalTransf > 0 ? `${totalTransf} transferido(s) · ` : ''}{turmaAtual?.name || turmaNorm}
+              </p>
               <div
                 role="progressbar"
                 aria-label="Presentes na chamada"
@@ -709,11 +734,12 @@ export function Attendance() {
             </div>
             <button
               onClick={handleSave}
-              disabled={saving || loading || alunos.length === 0}
+              disabled={saving || loading || alunos.length === 0 || totalPendentes > 0}
+              title={totalPendentes > 0 ? 'Marque P ou F para todos os alunos' : undefined}
               className="h-12 px-4 rounded-[14px] bg-[#F2B632] text-[#2B1F00] text-sm font-extrabold flex items-center gap-2 active:scale-95 transition-all disabled:opacity-50 disabled:active:scale-100"
             >
               {saving ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Save className="w-[18px] h-[18px]" />}
-              {saving ? 'Salvando...' : 'Registrar'}
+              {saving ? 'Salvando...' : totalPendentes > 0 && !loading ? `Faltam ${totalPendentes}` : 'Registrar'}
             </button>
           </div>
         </>

@@ -10,6 +10,7 @@ import { situacoesEfetivasDaTurma, chaveNomeSituacao } from '../../domain/situac
 import { nomeNasNotas } from '../../domain/nomeNasNotas';
 import { gerarRelatorioGeralProvas, gerarResumoContagemProvas } from '../../domain/relatorioGeralProvas';
 import { gerarCardsLideresProvas } from '../../domain/cardsLideresProvas';
+import { filtrarTurmasEf, ehTurmaEf } from '../../domain/turmasEf';
 
 const BIMESTRES: Bimestre[] = [1, 2, 3, 4];
 
@@ -31,7 +32,10 @@ function formatarNome(nome: string): string {
   ).join(' ');
 }
 export function AttendanceReport() {
-  const { classRooms } = useStore();
+  const { classRooms, selectedClassId } = useStore();
+  const [verTodasTurmas, setVerTodasTurmas] = useState(false);
+  // O botão "Lançar 10,0" (ajuste excepcional) só aparece com este modo ligado.
+  const [modoAjuste, setModoAjuste] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [menuExportar, setMenuExportar] = useState(false);
   const [dataFiltro, setDataFiltro] = useState<string>('');
@@ -51,14 +55,25 @@ export function AttendanceReport() {
   const navigate = useNavigate();
 
 
-  const uniqueClassRooms = useMemo(
+  const todasTurmas = useMemo(
     () => Array.from(new Map(classRooms.map((cr) => [cr.name, cr])).values()).sort(
       (a: any, b: any) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }),
     ),
     [classRooms],
   );
 
-  const [turmaId, setTurmaId] = useState<string>(uniqueClassRooms[0]?.name ?? '');
+  // Turma inicial: a que está selecionada no app (se for de EF); senão a
+  // primeira das 18 turmas de EF — não mais o 6ºA.
+  const turmaInicial = (): string => {
+    const sel = todasTurmas.find((cr: any) => cr.id === selectedClassId);
+    if (sel && ehTurmaEf(sel.name)) return sel.name;
+    return todasTurmas.find((cr: any) => ehTurmaEf(cr.name))?.name ?? todasTurmas[0]?.name ?? '';
+  };
+  const [turmaId, setTurmaId] = useState<string>(turmaInicial);
+  const uniqueClassRooms = useMemo(
+    () => filtrarTurmasEf(todasTurmas, verTodasTurmas, turmaId),
+    [todasTurmas, verTodasTurmas, turmaId],
+  );
   const [bimestre, setBimestre] = useState<Bimestre>(() => bimestreAtual());
 
   // Transferidos/remanejados DESTA turma. Antes era só por nome em todas as
@@ -90,8 +105,9 @@ export function AttendanceReport() {
   }, [turmaId]);
 
   React.useEffect(() => {
-    if (!turmaId && uniqueClassRooms.length > 0) setTurmaId(uniqueClassRooms[0].name);
-  }, [uniqueClassRooms, turmaId]);
+    if (!turmaId && todasTurmas.length > 0) setTurmaId(turmaInicial());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todasTurmas, turmaId]);
 
   const { alunos, resumo, loading, erro, periodo, periodoEfetivo, recarregar } = useRelatorioFrequencia(
     turmaId || null, bimestre, undefined, dataFiltro || null, true,
@@ -474,6 +490,10 @@ export function AttendanceReport() {
                   {sr}º ano
                 </button>
               ))}
+              <button type="button" onClick={() => setVerTodasTurmas(v => !v)} aria-pressed={verTodasTurmas}
+                className="shrink-0 h-9 px-3 rounded-full text-xs font-bold border border-dashed border-[#D3DCD7] text-on-surface-variant">
+                {verTodasTurmas ? 'Só minhas' : 'Todas'}
+              </button>
             </div>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Turma">
               {uniqueClassRooms.filter((cr: any) => cr.name.charAt(0) === serieAtual).map((cr: any) => (
@@ -680,6 +700,11 @@ export function AttendanceReport() {
             ))}
           </div>
 
+          <label className="flex items-center gap-2 self-end text-xs font-bold text-on-surface-variant cursor-pointer select-none">
+            <input type="checkbox" checked={modoAjuste} onChange={e => setModoAjuste(e.target.checked)} className="w-4 h-4 accent-[#B54708]" />
+            Ajuste manual de nota (casos excepcionais)
+          </label>
+
           <div className="hidden md:block w-full overflow-x-auto rounded-3xl border border-gray-100 shadow-sm bg-white">
             <table className="w-full text-sm text-left" style={{minWidth:"900px"}}>
               <thead className="bg-[#F1F6F3] text-on-surface-variant text-xs uppercase font-extrabold tracking-wider">
@@ -692,7 +717,7 @@ export function AttendanceReport() {
                   <th className="px-4 py-4 text-center">Situação</th>
                   <th className="px-4 py-4 text-center" title="Soma das notas de todos os trabalhos do aluno neste bimestre">Nota Trabalho</th>
                   <th className="px-4 py-4 text-center" title="Pontos de frequência + Nota Trabalho">Nota EF</th>
-                  <th className="px-4 py-4 text-center" title="Caso excepcional: grava 10,0 só para este aluno">Ajuste</th>
+                  {modoAjuste && <th className="px-4 py-4 text-center" title="Caso excepcional: grava 10,0 só para este aluno">Ajuste</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -711,17 +736,19 @@ export function AttendanceReport() {
                     </td>
                     <td className="px-4 py-3 text-center text-gray-700 font-semibold">{a.registros_total}</td>
                     <td className="px-4 py-3 text-center text-rose-600 font-semibold">{a.ausentes}</td>
-                    <td className="px-4 py-3 text-center font-bold text-gray-900">{a.pontos.toFixed(1).replace('.', ',')}</td>
+                    <td className="px-4 py-3 text-center font-bold text-gray-900">{a.pontos.toFixed(2).replace('.', ',')}</td>
                     <td className="px-4 py-3"><BarraProgresso percentual={a.percentual} critico={a.critico} emRisco={a.em_risco} /></td>
                     <td className="px-4 py-3 text-center"><BadgeSituacao aluno={a} /></td>
                     <td className="px-4 py-3 text-center font-semibold text-gray-700">{notaTrabalho > 0 ? notaTrabalho.toFixed(1).replace('.', ',') : '—'}</td>
                     <td className="px-4 py-3 text-center font-extrabold text-[#0B6B3A]">{notaTotal(a.pontos, notaTrabalho, false).toFixed(1).replace('.', ',')}</td>
+                    {modoAjuste && (
                     <td className="px-4 py-3 text-center">
                       <button type="button" onClick={() => ajustarPara10(a)} disabled={ajustandoId === a.id}
-                        className="h-8 px-3 rounded-full border border-[#0B6B3A] text-[#0B6B3A] text-xs font-extrabold active:scale-95 transition-all disabled:opacity-50">
+                        className="h-8 px-3 rounded-full border border-[#B54708] text-[#B54708] text-xs font-extrabold active:scale-95 transition-all disabled:opacity-50">
                         {ajustandoId === a.id ? '…' : 'Lançar 10,0'}
                       </button>
                     </td>
+                    )}
                   </tr>
                   );
                 })}
@@ -743,13 +770,15 @@ export function AttendanceReport() {
                 <div className="pl-7 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-on-surface-variant">
                   <span>{a.registros_total} aulas</span>
                   <span className={a.ausentes > 0 ? 'text-[#B42318] font-bold' : ''}>{a.ausentes} {a.ausentes === 1 ? 'falta' : 'faltas'}</span>
-                  <span>{a.pontos.toFixed(1).replace('.', ',')} pts freq.</span>
+                  <span>{a.pontos.toFixed(2).replace('.', ',')} pts freq.</span>
                   <span>Trabalho <strong className="text-on-surface">{notaTrabalho > 0 ? notaTrabalho.toFixed(1).replace('.', ',') : '—'}</strong></span>
                   <span>Nota EF <strong className="text-on-surface">{notaTotal(a.pontos, notaTrabalho, false).toFixed(1).replace('.', ',')}</strong></span>
+                  {modoAjuste && (
                   <button type="button" onClick={() => ajustarPara10(a)} disabled={ajustandoId === a.id}
-                    className="ml-auto h-8 px-3 rounded-full border border-[#0B6B3A] text-[#0B6B3A] text-xs font-extrabold active:scale-95 transition-all disabled:opacity-50">
+                    className="ml-auto h-8 px-3 rounded-full border border-[#B54708] text-[#B54708] text-xs font-extrabold active:scale-95 transition-all disabled:opacity-50">
                     {ajustandoId === a.id ? '…' : 'Lançar 10,0'}
                   </button>
+                  )}
                 </div>
               </div>
               );
