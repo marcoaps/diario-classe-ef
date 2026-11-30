@@ -169,6 +169,18 @@ const todos = (b: { style: typeof BORDA.style; size: number; color: string }) =>
 const BORDAS_PB = todos({ style: BorderStyle.SINGLE, size: 4, color: '000000' });
 const MOLDURA_PB = todos({ style: BorderStyle.SINGLE, size: 12, color: '000000' });
 
+/** Caixa abaixo da lista com a quantidade de alunos marcados para fazer a prova. */
+function totalNaProva(total: number, pretoEBranco: boolean) {
+  const linha = { style: BorderStyle.SINGLE, size: 6, color: pretoEBranco ? '000000' : '999999', space: 4 };
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 200, after: 0, line: 240, lineRule: 'auto' },
+    indent: { left: 100, right: 100 },
+    border: { top: linha, bottom: linha, left: linha, right: linha },
+    children: [new TextRun({ text: `Número total de alunos que realizarão a prova: ${total}`, size: 26, color: pretoEBranco ? '000000' : '444444' })],
+  });
+}
+
 export function montarProvaImpressaDoc(turmas: TurmaImpressaExport[], pretoEBranco = false) {
   const W = [800, 6200, 3330, 1000]; // soma 11330 (A4 com margens de 0,5 cm)
   const children: (Paragraph | Table)[] = [];
@@ -187,11 +199,11 @@ export function montarProvaImpressaDoc(turmas: TurmaImpressaExport[], pretoEBran
         celula('Nota', W[3], { ...topo, center: true }),
       ],
     });
-    const linhas = t.alunos.map((a, i) => {
-      const keep = i < t.alunos.length - 1;
+    const linhas = t.alunos.map(a => {
       const fazer = a.tipo === 'fazer';
       const saiu = a.tipo === 'transferido';
-      const base: OpcoesCelula = { keep, bordas, compacta: true };
+      // Até a última linha fica presa ao que vem depois: o total não sobra sozinho noutra folha.
+      const base: OpcoesCelula = { keep: true, bordas, compacta: true };
       const situacao: OpcoesCelula = !pretoEBranco ? ESTILO_SITUACAO[a.tipo]
         : fazer ? { bold: true, bordas: MOLDURA_PB } : { italico: saiu };
       return new TableRow({
@@ -213,6 +225,7 @@ export function montarProvaImpressaDoc(turmas: TurmaImpressaExport[], pretoEBran
       new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 0, after: 80, line: 240, lineRule: 'auto' },
         children: [new TextRun({ text: 'Após resolver, entregue no armário do Prof. Marco (sala dos professores) ou ao líder de sala.', size: 22 })] }),
       new Table({ width: { size: 11330, type: WidthType.DXA }, columnWidths: W, rows: [cab, ...linhas] }),
+      totalNaProva(t.alunos.filter(a => a.tipo === 'fazer').length, pretoEBranco),
     );
   });
 
