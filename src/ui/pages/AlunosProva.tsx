@@ -5,6 +5,7 @@ import { ClipboardCheck, Loader2, Users, UserCheck, UserX, FileText, Lock, Check
 import { getTurmasDoGrupo } from './ProvasOnline';
 import { exportarAlunosProvaWord, exportarTurmaCompletaWord, type AlunoSituacaoExport } from './exportarAlunosProva';
 import { cn } from '../AppLayout';
+import { CodigosAlunos } from './CodigosAlunos';
 import { type Bimestre, type AlunoFrequencia, bimestreAtual } from '../../domain/useRelatorioFrequencia';
 import {
   useContextoPendentesProva, usePendentesProva, chaveTurma,
@@ -293,6 +294,8 @@ export function AlunosProva() {
         )}
         {msgLiberar ? <p className="text-xs font-semibold text-on-surface">{msgLiberar}</p> : null}
       </div>
+
+      <CodigosAlunos provas={provasDoBimestre} turmas={turmas} />
 
       <div className="bg-surface rounded-3xl border border-outline-variant shadow-sm p-4 flex flex-col gap-3">
         <h3 className="text-sm font-bold text-on-surface flex items-center gap-2"><Link2 className="w-4 h-4 text-primary" /> Links pros líderes de turma</h3>

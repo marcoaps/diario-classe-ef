@@ -36,6 +36,7 @@ interface Prova {
   restringir_alunos?: boolean | null;
   prazo_integral?: string | null;
   faixas_atraso?: FaixaAtraso[] | null;
+  exigir_codigo_aluno?: boolean | null;
 }
 
 // Resultado gravado pelo banco quando há desconto por atraso.
@@ -110,6 +111,12 @@ Responda APENAS com JSON neste formato exato (sem markdown, sem explicações fo
   }
 }
 
+// Prova de uma turma só não tem grupo cadastrado.
+function turmasDoGrupoOuUnica(id: string): string[] {
+  const turmas = getTurmasDoGrupo(id);
+  return turmas.length ? turmas : [id];
+}
+
 export function ResponderProva() {
   const [step, setStep] = useState<'codigo' | 'identificacao' | 'prova' | 'corrigindo' | 'resultado'>('codigo');
   // Link com o código já preenchido (ex.: /responder?codigo=ABC123), para o aluno
@@ -147,15 +154,18 @@ export function ResponderProva() {
   const [percentualAgora, setPercentualAgora] = useState(100);
   const [desconto, setDesconto] = useState<Desconto | null>(null);
 
-  // Prova restrita: só alunos da lista "Alunos para a Prova" (liberada pelo professor).
-  const [autorizados, setAutorizados] = useState<AlunoAutorizado[]>([]);
+  // O nome vem sempre de uma lista: a da turma ou, na prova restrita, a liberada
+  // pelo professor em "Alunos para a Prova". O aluno não digita nome nem número.
+  const [alunosLista, setAlunosLista] = useState<AlunoAutorizado[]>([]);
   const [alunoEscolhido, setAlunoEscolhido] = useState('');
+  const [codigoAluno, setCodigoAluno] = useState('');
   const restrita = !!prova?.restringir_alunos;
+  const pedeCodigo = !!prova?.exigir_codigo_aluno;
 
   const turmasDisponiveis = !prova ? [] : restrita
-    ? Array.from(new Set<string>(autorizados.map(a => a.turma_id))).sort((x, y) => x.localeCompare(y, 'pt-BR', { numeric: true }))
-    : getTurmasDoGrupo(prova.turma_id);
-  const alunosDaTurma = autorizados
+    ? Array.from(new Set<string>(alunosLista.map(a => a.turma_id))).sort((x, y) => x.localeCompare(y, 'pt-BR', { numeric: true }))
+    : turmasDoGrupoOuUnica(prova.turma_id);
+  const alunosDaTurma = alunosLista
     .filter(a => a.turma_id === turmaAluno)
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
 
@@ -187,15 +197,20 @@ export function ResponderProva() {
           .from('prova_alunos_autorizados').select('turma_id, numero_chamada, nome').eq('prova_id', provaData.id);
         if (eAut) { setErro('Erro ao carregar a lista de alunos desta prova. Tente novamente.'); setLoading(false); return; }
         lista = aut || [];
+      } else {
+        const { data: turmaToda, error: eAlunos } = await supabase
+          .from('alunos').select('turma_id, numero_chamada, nome').in('turma_id', turmasDoGrupoOuUnica(provaData.turma_id));
+        if (eAlunos || !turmaToda?.length) { setErro('Erro ao carregar a lista de alunos desta prova. Tente novamente.'); setLoading(false); return; }
+        lista = turmaToda;
       }
-      setAutorizados(lista);
+      setAlunosLista(lista);
       setAlunoEscolhido('');
+      setCodigoAluno('');
+      setNome('');
+      setNumero('');
+      setTurmaAluno('');
       setProva(provaData);
       setQuestoes(questoesData || []);
-      const turmas = provaData.restringir_alunos
-        ? Array.from(new Set<string>(lista.map(a => a.turma_id))).sort((x, y) => x.localeCompare(y, 'pt-BR', { numeric: true }))
-        : getTurmasDoGrupo(provaData.turma_id);
-      setTurmaAluno(turmas[0] || provaData.turma_id);
       setStep('identificacao');
     } catch (e) { setErro('Erro ao buscar prova. Tente novamente.'); }
     setLoading(false);
@@ -203,29 +218,33 @@ export function ResponderProva() {
 
   const iniciarProva = async () => {
     if (!prova) return;
-    if (restrita) {
-      const escolhido = alunosDaTurma.find(a => String(a.numero_chamada) === alunoEscolhido);
-      if (!turmaAluno) { setErro('Selecione sua turma.'); return; }
-      if (!escolhido) { setErro('Escolha o seu nome na lista.'); return; }
-      if (!numero.trim()) { setErro('Digite seu número de chamada.'); return; }
-      if (parseInt(numero, 10) !== escolhido.numero_chamada || String(escolhido.numero_chamada) !== numero.trim()) {
-        setErro('O número de chamada não confere com o nome escolhido. Verifique com seu professor.'); return;
-      }
-      setNome(escolhido.nome);
-    } else {
-      if (!nome.trim()) { setErro('Digite seu nome completo.'); return; }
-      if (!numero.trim()) { setErro('Digite seu número de chamada.'); return; }
-      if (!turmaAluno) { setErro('Selecione sua turma.'); return; }
-    }
+    const escolhido = alunosDaTurma.find(a => String(a.numero_chamada) === alunoEscolhido);
+    if (!turmaAluno) { setErro('Selecione sua turma.'); return; }
+    if (!escolhido) { setErro('Escolha o seu nome na lista.'); return; }
+    if (pedeCodigo && !codigoAluno) { setErro('Digite o seu código pessoal.'); return; }
+    const nChamada = escolhido.numero_chamada;
+    setNome(escolhido.nome);
+    setNumero(String(nChamada));
     setErro(null);
     setVerificandoTentativas(true);
     try {
+      if (pedeCodigo) {
+        const { data: confere, error: eCodigo } = await supabase.rpc('prova_conferir_codigo', {
+          p_turma: turmaAluno, p_numero: nChamada, p_codigo: codigoAluno,
+        });
+        if (eCodigo) throw eCodigo;
+        if (!confere) {
+          setErro('Código pessoal não confere. Confira sua turma e seu nome, ou peça o código ao professor.');
+          setVerificandoTentativas(false);
+          return;
+        }
+      }
       const { count, error } = await supabase
         .from('respostas')
         .select('id', { count: 'exact', head: true })
         .eq('prova_id', prova.id)
         .eq('turma_id', turmaAluno)
-        .eq('aluno_numero', parseInt(numero));
+        .eq('aluno_numero', nChamada);
       if (error) throw error;
       const tentativasUsadas = count || 0;
       const { data: liberacao, error: eExtra } = await supabase
@@ -233,7 +252,7 @@ export function ResponderProva() {
         .select('quantidade')
         .eq('prova_id', prova.id)
         .eq('turma_id', turmaAluno)
-        .eq('aluno_numero', parseInt(numero, 10))
+        .eq('aluno_numero', nChamada)
         .maybeSingle();
       if (eExtra && !tabelaInexistente(eExtra)) throw eExtra;
       const extras = liberacao?.quantidade || 0;
@@ -247,7 +266,7 @@ export function ResponderProva() {
       // Prazo conferido no relógio do servidor, já considerando falta justificada.
       if (prova.prazo_integral) {
         const { data: situacao, error: ePrazo } = await supabase.rpc('prova_situacao_envio', {
-          p_prova: prova.id, p_turma: turmaAluno, p_numero: parseInt(numero, 10),
+          p_prova: prova.id, p_turma: turmaAluno, p_numero: nChamada,
         });
         if (ePrazo) throw ePrazo;
         if (!situacao?.permitido) {
@@ -357,10 +376,14 @@ export function ResponderProva() {
       turma_id: turmaAluno, respostas, nota: notaFinal,
       correcoes_dissertativas: correcoes,
       ...(envioId ? { envio_id: envioId } : {}),
+      // Conferido e apagado pelo banco; não fica gravado.
+      ...(pedeCodigo ? { codigo_aluno: codigoAluno } : {}),
     }).select('*').single();
     if (eSalvar || !salva) {
       alert(eSalvar?.message.includes('PRAZO_ENCERRADO')
         ? MENSAGEM_PRAZO_ENCERRADO
+        : eSalvar?.message.includes('CODIGO_INVALIDO')
+        ? 'Sua prova NÃO foi enviada: o código pessoal não confere. Chame o professor sem fechar esta tela.'
         : 'Sua prova NÃO foi enviada. Confira a internet e toque em Enviar de novo. Suas respostas continuam na tela.\n\n' + (eSalvar?.message || ''));
       setEnviando(false);
       setStep('prova');
@@ -485,33 +508,12 @@ export function ResponderProva() {
 
       <div className="bg-white rounded-2xl p-5 shadow-xl flex flex-col gap-4">
         <h3 className="text-gray-800 font-black text-lg">Sua identificação</h3>
-        {restrita ? (
-          <div>
-            <label className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Seu nome (escolha na lista)</label>
-            <select value={alunoEscolhido} onChange={e => { setAlunoEscolhido(e.target.value); setNumero(e.target.value); }}
-              className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#0B7A3D] transition-all bg-white">
-              <option value="">Selecione…</option>
-              {alunosDaTurma.map(a => <option key={a.numero_chamada} value={String(a.numero_chamada)}>{a.nome}</option>)}
-            </select>
-            <p className="text-gray-400 text-xs mt-1.5">Só aparecem os alunos liberados pelo professor para esta prova.</p>
-          </div>
-        ) : (
-          <div>
-            <label className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Nome completo</label>
-            <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Seu nome completo"
-              className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#0B7A3D] transition-all" />
-          </div>
-        )}
-        <div>
-          <label className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Número de chamada</label>
-          <input value={numero} onChange={e => setNumero(e.target.value)} placeholder={restrita ? 'Aparece ao escolher seu nome' : 'Ex: 15'} type="number" readOnly={restrita}
-            className={`w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#0B7A3D] transition-all ${restrita ? 'bg-gray-50 font-bold' : ''}`} />
-        </div>
-        <div>
-          <label className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Sua turma</label>
+        <div role="group" aria-labelledby="rotulo-turma">
+          <p id="rotulo-turma" className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5">Sua turma</p>
           <div className="grid grid-cols-4 gap-2">
             {turmasDisponiveis.map(t => (
-              <button key={t} onClick={() => { setTurmaAluno(t); setAlunoEscolhido(''); if (restrita) setNumero(''); }}
+              <button key={t} type="button" aria-pressed={turmaAluno === t}
+                onClick={() => { setTurmaAluno(t); setAlunoEscolhido(''); setNumero(''); setCodigoAluno(''); setErro(null); }}
                 className={`py-2.5 rounded-xl text-sm font-black border-2 transition-all ${
                   turmaAluno === t ? 'bg-[#0B7A3D] border-[#0B7A3D] text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-[#8DE8B0]'
                 }`}>
@@ -520,6 +522,36 @@ export function ResponderProva() {
             ))}
           </div>
         </div>
+        <div>
+          <label htmlFor="aluno-nome" className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Seu nome (nº e nome)</label>
+          <select id="aluno-nome" value={alunoEscolhido} disabled={!turmaAluno}
+            onChange={e => { setAlunoEscolhido(e.target.value); setNumero(e.target.value); setCodigoAluno(''); setErro(null); }}
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#0B7A3D] transition-all bg-white disabled:bg-gray-50 disabled:text-gray-500">
+            <option value="">{turmaAluno ? 'Escolha seu nome…' : 'Escolha a turma primeiro'}</option>
+            {alunosDaTurma.map(a => <option key={a.numero_chamada} value={String(a.numero_chamada)}>{a.numero_chamada} · {a.nome}</option>)}
+          </select>
+          {/* O select corta nomes longos no celular: repete o escolhido por inteiro. */}
+          {alunosDaTurma.some(a => String(a.numero_chamada) === alunoEscolhido) ? (
+            <p aria-live="polite" className="text-[#0B7A3D] text-sm font-bold mt-1.5 leading-snug">
+              Você é: {alunosDaTurma.find(a => String(a.numero_chamada) === alunoEscolhido)!.nome} · nº {alunoEscolhido} · {turmaAluno}
+            </p>
+          ) : (
+            <p className="text-gray-500 text-xs mt-1.5">
+              {restrita ? 'Só aparecem os alunos liberados pelo professor para esta prova.' : 'Não achou seu nome? Fale com o professor.'}
+            </p>
+          )}
+        </div>
+        {pedeCodigo && (
+          <div>
+            <label htmlFor="aluno-codigo" className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Seu código pessoal</label>
+            <input id="aluno-codigo" value={codigoAluno} maxLength={5}
+              onChange={e => setCodigoAluno(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+              onKeyDown={e => e.key === 'Enter' && iniciarProva()}
+              autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-xl font-mono font-black text-center tracking-[0.3em] outline-none focus:border-[#0B7A3D] transition-all" />
+            <p className="text-gray-500 text-xs mt-1.5">São 5 letras e números, entregues pelo professor. Não passe para ninguém.</p>
+          </div>
+        )}
         {erro && <p role="alert" className="text-red-600 text-sm font-medium">{erro}</p>}
         <button onClick={iniciarProva} disabled={verificandoTentativas}
           className="w-full py-4 rounded-2xl font-black text-white text-lg transition-all active:scale-95 disabled:opacity-50"
