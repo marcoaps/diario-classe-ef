@@ -3,7 +3,7 @@ import { TURMAS_PADRAO } from '../../../domain/usePendentesProva';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
-import { ArrowLeft, Download, Trophy, AlertCircle, Clock, Eye, X, Brain, ExternalLink, Printer } from 'lucide-react';
+import { ArrowLeft, Download, Trophy, AlertCircle, Clock, Eye, X, Brain, ExternalLink, Printer, RotateCcw } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { linhasObjetivas, estatisticaPorQuestao, htmlFolhasCorrecao } from './analiseQuestoes';
 import type { LinhaQuestao } from './analiseQuestoes';
@@ -237,6 +237,17 @@ export function AvaliacaoResultados() {
           </button>
         </div>
       </div>
+
+      {/* Prova online: tentativas, histórico e liberação ficam em Provas Online */}
+      {avaliacao.prova_online_id && (
+        <button
+          onClick={() => navigate(`/provas?prova=${avaliacao.prova_online_id}`)}
+          className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-primary text-on-primary text-sm font-bold"
+        >
+          <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+          Ver tentativas e liberar nova
+        </button>
+      )}
 
       {/* Cards de estatísticas */}
       <div className="grid grid-cols-2 gap-3">
