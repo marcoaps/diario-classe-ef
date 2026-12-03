@@ -815,7 +815,8 @@ export function ResponderProva() {
               style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
               {verificandoTentativas
                 ? 'Verificando tentativas...'
-                : tentativaAtual === 1 ? 'Segunda tentativa' : 'Terceira, última tentativa'}
+                : tentativaAtual === 1 ? 'Segunda tentativa'
+                : tentativaAtual === 2 && MAX_TENTATIVAS === 3 ? 'Terceira, última tentativa' : 'Fazer mais uma tentativa'}
             </button>
           )}
 
