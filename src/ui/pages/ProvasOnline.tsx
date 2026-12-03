@@ -8,6 +8,8 @@ import {
 import mammoth from 'mammoth';
 import { FormularioRegraAtraso, TabelaPrazos, erroNasFaixas } from './RegraAtraso';
 import { FaltaSemEnvio, FaltaJustificada } from './FaltaSemEnvio';
+import { TentativaExtra } from './TentativaExtra';
+import { bimestreDoTitulo, limiteBaseTentativas, tabelaInexistente } from '../../domain/tentativasProva';
 import {
   FAIXAS_PADRAO, FaixaAtraso, dataDoServidor, entregueComAtraso, formatarDataAcre, formatarHoraAcre,
   formatarNota1, isoParaLocalAcre, localAcreParaISO, notaEfetiva, temDesconto,
@@ -79,6 +81,8 @@ interface Prova {
 }
 
 const MIGRACAO_PENDENTE = 'Rode no Supabase o arquivo sql/prova_online_prazo_atraso.sql para usar prazo e descontos.';
+
+const MIGRACAO_TENTATIVAS = 'Rode no Supabase o arquivo sql/prova_online_tentativas_extras.sql para liberar tentativas.';
 
 const GRUPOS = [
   { id: '6-7', label: '6º e 7º Ano', turmas: ['6F','7A','7B','7C','7D','7E','7F'] },
@@ -292,6 +296,9 @@ export function ProvasOnline() {
   const [erroRegra, setErroRegra] = useState('');
   const [faltas, setFaltas] = useState<FaltaJustificada[]>([]);
   const [salvandoFalta, setSalvandoFalta] = useState(false);
+  // Tentativas extras liberadas, por "turma|número".
+  const [extras, setExtras] = useState<Record<string, number>>({});
+  const [salvandoExtra, setSalvandoExtra] = useState(false);
   const [avisoFalta, setAvisoFalta] = useState('');
 
   useEffect(() => { carregarProvas(); }, []);
@@ -552,12 +559,44 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
     setFaltas(error ? [] : (data || []) as FaltaJustificada[]);
   };
 
+  const carregarExtras = async (provaId: string) => {
+    const { data, error } = await supabase.from('prova_tentativas_extras')
+      .select('turma_id, aluno_numero, quantidade').eq('prova_id', provaId);
+    if (error && !tabelaInexistente(error)) alert('Erro ao carregar as tentativas liberadas: ' + error.message);
+    setExtras(Object.fromEntries((data || []).map(x => [`${x.turma_id}|${x.aluno_numero}`, x.quantidade])));
+  };
+
+  // Define quantas tentativas além do limite o aluno tem (0 = nenhuma).
+  const alterarExtra = async (turma_id: string, aluno_numero: number, nome: string, quantidade: number) => {
+    if (!provaResultados) return;
+    const liberando = quantidade > (extras[`${turma_id}|${aluno_numero}`] || 0);
+    if (liberando && !confirm(`Liberar mais 1 tentativa para ${nome} (nº ${aluno_numero}, turma ${turma_id})? Vale a maior nota.`)) return;
+    setSalvandoExtra(true); setAvisoFalta('');
+    const chave = { prova_id: provaResultados.id, turma_id, aluno_numero };
+    const { data, error } = quantidade > 0
+      ? await supabase.from('prova_tentativas_extras')
+        .upsert({ ...chave, quantidade, atualizado_em: new Date().toISOString() }, { onConflict: 'prova_id,turma_id,aluno_numero' })
+        .select('turma_id')
+      : await supabase.from('prova_tentativas_extras').delete().match(chave).select('turma_id');
+    if (error || !data?.length) {
+      alert(tabelaInexistente(error) ? MIGRACAO_TENTATIVAS
+        : 'Nada foi salvo: ' + (error?.message || 'faça login novamente e tente de novo.'));
+    } else {
+      await carregarExtras(provaResultados.id);
+      setAvisoFalta(liberando
+        ? `Tentativa liberada para ${nome}. É só entrar de novo com o código ${provaResultados.codigo}.`
+        : `Tentativa extra de ${nome} cancelada.`);
+    }
+    setSalvandoExtra(false);
+  };
+
   const verResultados = async (prova: Prova) => {
     setProvaResultados(prova);
-    setResultados([]); setFaltas([]); setAvisoFalta('');
-    const [, , { data: qs }] = await Promise.all([
+    setResultados([]); setFaltas([]); setExtras({}); setAvisoFalta('');
+    const [, , , { data: qs }] = await Promise.all([
       carregarRespostas(prova.id),
       carregarFaltas(prova.id),
+      carregarExtras(prova.id),
       supabase.from('questoes').select('*').eq('prova_id', prova.id).order('ordem'),
     ]);
     setQuestoesProva((qs || []) as QuestaoCompleta[]);
@@ -1003,8 +1042,8 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
             return (
               <div key={`${g.turma_id}|${g.aluno_numero ?? g.aluno_nome}`} className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <p className="font-bold text-gray-800 text-sm">{g.aluno_nome}</p>
-                  <span className="text-xs text-gray-400">
+                  <p className="font-bold text-gray-800 text-sm min-w-0">{g.aluno_nome}</p>
+                  <span className="text-xs text-gray-500 shrink-0 whitespace-nowrap pl-2">
                     {g.aluno_numero ? `Nº ${g.aluno_numero} · ` : ''}{g.turma_id ? `Turma ${g.turma_id}` : ''}
                   </span>
                 </div>
@@ -1056,6 +1095,12 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                       ? 'bg-green-50 border-green-300 text-green-800' : 'bg-amber-100 border-amber-300 text-amber-800'}`}>
                     {justificada ? '✓ Falta justificada (100%) · tocar para desfazer' : 'Marcar falta justificada (vale 100%)'}
                   </button>
+                )}
+                {g.aluno_numero != null && (
+                  <TentativaExtra nome={g.aluno_nome} usadas={g.tentativas.length}
+                    limiteBase={limiteBaseTentativas(bimestreDoTitulo(provaResultados.titulo))}
+                    extras={extras[`${g.turma_id}|${g.aluno_numero}`] || 0} ocupado={salvandoExtra}
+                    onAlterar={q => alterarExtra(g.turma_id, g.aluno_numero!, g.aluno_nome, q)} />
                 )}
                 {g.tentativas.some(r => r.correcoes_dissertativas?.some(c => c.justificativa?.includes('Erro'))) && (
                   <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">

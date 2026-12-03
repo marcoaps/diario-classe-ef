@@ -5,6 +5,7 @@ import { TabelaPrazos } from './RegraAtraso';
 import {
   FaixaAtraso, MENSAGEM_PRAZO_ENCERRADO, notaEfetiva, prazoFinalPassou, temDesconto, formatarNota1,
 } from '../../domain/atrasoProva';
+import { bimestreDoTitulo, limiteBaseTentativas, tabelaInexistente } from '../../domain/tentativasProva';
 import { Search, CheckCircle, Send, BookOpen, AlertCircle, ChevronLeft, ChevronRight, Brain, Loader } from 'lucide-react';
 
 interface SubItem {
@@ -54,15 +55,7 @@ interface CorrecaoDissertativa {
 }
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
-const MAX_TENTATIVAS_PADRAO = 3;
 const NOTA_APROVACAO = 7;
-
-// Bimestre da prova, lido do título ("...4ºBimestre..."), igual ao servidor
-// (api/sincronizar-nota-online.ts).
-function bimestreDoTitulo(titulo: string): number | null {
-  const m = titulo.match(/([1-4])\s*[º°o]?\s*bim/i);
-  return m ? parseInt(m[1], 10) : null;
-}
 
 async function corrigirDissertativaComIA(
   enunciado: string,
@@ -131,7 +124,9 @@ export function ResponderProva() {
   // 4º Bimestre (2026): até 2 tentativas (vale a maior nota); quem gabaritar fica com 10,0.
   // Demais provas: até 3 tentativas e teto 9,5.
   const bimestreProva = prova ? bimestreDoTitulo(prova.titulo) : null;
-  const MAX_TENTATIVAS: number = bimestreProva === 4 ? 2 : MAX_TENTATIVAS_PADRAO;
+  // O professor pode liberar tentativas extras para um aluno.
+  const [tentativasExtras, setTentativasExtras] = useState(0);
+  const MAX_TENTATIVAS: number = limiteBaseTentativas(bimestreProva) + tentativasExtras;
   const NOTA_MAXIMA_PROVA = bimestreProva === 4 ? 10 : 9.5;
   const [questoes, setQuestoes] = useState<Questao[]>([]);
   const [nome, setNome] = useState('');
@@ -233,8 +228,19 @@ export function ResponderProva() {
         .eq('aluno_numero', parseInt(numero));
       if (error) throw error;
       const tentativasUsadas = count || 0;
-      if (tentativasUsadas >= MAX_TENTATIVAS) {
-        setErro(`Você já utilizou suas ${MAX_TENTATIVAS} tentativas para esta prova. Fale com seu professor.`);
+      const { data: liberacao, error: eExtra } = await supabase
+        .from('prova_tentativas_extras')
+        .select('quantidade')
+        .eq('prova_id', prova.id)
+        .eq('turma_id', turmaAluno)
+        .eq('aluno_numero', parseInt(numero, 10))
+        .maybeSingle();
+      if (eExtra && !tabelaInexistente(eExtra)) throw eExtra;
+      const extras = liberacao?.quantidade || 0;
+      setTentativasExtras(extras);
+      const limite = limiteBaseTentativas(bimestreProva) + extras;
+      if (tentativasUsadas >= limite) {
+        setErro(`Você já utilizou suas ${limite} tentativas para esta prova. Fale com seu professor.`);
         setVerificandoTentativas(false);
         return;
       }
