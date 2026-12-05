@@ -564,7 +564,13 @@ export function GradeReport() {
         doc.text(String(aluno.num || ''), xc + colNum / 2, base(), { align: 'center' });
         xc += colNum;
 
-        doc.text(caber(iniciaisMaiusculas(aluno.nome || ''), colNome - 3), xc + 1.5, base());
+        // Nome longo sai inteiro, com a letra um pouco menor (minimo 9)
+        const nome = iniciaisMaiusculas(aluno.nome || '');
+        const larguraNome = colNome - 3;
+        const fonteNome = Math.min(fonteTabela, fonteTabela * larguraNome / doc.getTextWidth(nome));
+        doc.setFontSize(Math.max(fonteNome, Math.min(9, fonteTabela)));
+        doc.text(caber(nome, larguraNome + 0.01), xc + 1.5, base());
+        doc.setFontSize(fonteTabela);
         xc += colNome;
 
         if (transferido) {
