@@ -468,18 +468,18 @@ export function GradeReport() {
 
       // Info turma
       doc.setFillColor(cinza);
-      doc.rect(mL, y, usableW, 18, 'F');
+      doc.rect(mL, y, usableW, 22, 'F');
       doc.setDrawColor(borda);
-      doc.rect(mL, y, usableW, 18, 'S');
+      doc.rect(mL, y, usableW, 22, 'S');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(azulEscuro);
       doc.text('Tipo de ensino:  ENSINO REGULAR', mL + 4, y + 6);
-      doc.text(`Serie/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1o Ano')}`, mL + usableW * 0.55, y + 6);
+      doc.text(`Serie/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1º Ano')}`, mL + usableW * 0.55, y + 6);
       doc.text('Turno:  TARDE', mL + 4, y + 12);
-      doc.text(`Turma:  ${turma.replace(/(\d+)([A-Z])/, '$1o $2')}`, mL + usableW * 0.55, y + 12);
+      doc.text(`Turma:  ${turma.replace(/(\d+)([A-Z])/, '$1º $2')}`, mL + usableW * 0.55, y + 12);
       doc.text('Disciplina:  EDUCACAO FISICA', mL + 4, y + 18);
-      y += 16;
+      y += 22;
 
       // Header bimestre
       doc.setFillColor(azulHeader);
@@ -489,7 +489,7 @@ export function GradeReport() {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(azulEscuro);
-      doc.text(`Divisao do periodo letivo:  ${bimestre}o BIMESTRE`, pW / 2, y + 4.8, { align: 'center' });
+      doc.text(`Divisao do periodo letivo:  ${bimestre}º BIMESTRE`, pW / 2, y + 4.8, { align: 'center' });
       y += 8;
 
       // Colunas da tabela
