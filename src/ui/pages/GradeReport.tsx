@@ -450,13 +450,13 @@ export function GradeReport() {
       doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
       doc.text('ESTADO DO ACRE', pW / 2, y + 3.5, { align: 'center' });
-      doc.text('SECRETARIA DE ESTADO DE EDUCACAO E CULTURA', pW / 2, y + 8.5, { align: 'center' });
+      doc.text('SECRETARIA DE ESTADO DE EDUCAÇÃO E CULTURA', pW / 2, y + 8.5, { align: 'center' });
       doc.text('ESC INSTITUTO ODILON PRATAGI', pW / 2, y + 13.5, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.text('RUA 12 DE OUTUBRO, 205, PREDIO, RAIMUNDO CHAAR, 69932-970, Brasileia/AC', pW / 2, y + 19.5, { align: 'center' });
+      doc.text('RUA 12 DE OUTUBRO, 205, PRÉDIO, RAIMUNDO CHAAR, 69932-970, Brasileia/AC', pW / 2, y + 19.5, { align: 'center' });
       doc.text('iop.escola@yahoo.com.br', pW / 2, y + 24.5, { align: 'center' });
       doc.setFont('helvetica', 'bold');
-      doc.text('RELACAO DE NOTAS E CONCEITOS', pW / 2, y + 30.5, { align: 'center' });
+      doc.text('RELAÇÃO DE NOTAS E CONCEITOS', pW / 2, y + 30.5, { align: 'center' });
       y += 32;
 
       // Borda ao redor do cabecalho institucional
@@ -474,10 +474,10 @@ export function GradeReport() {
       doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
       doc.text('Tipo de ensino:  ENSINO REGULAR', mL + 4, y + 5.5);
-      doc.text(`Serie/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1º Ano')}`, mL + usableW * 0.55, y + 5.5);
-      doc.text('Turno:  TARDE', mL + 4, y + 11);
+      doc.text(`Série/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1º Ano')}`, mL + usableW * 0.55, y + 5.5);
+      doc.text(`Turno:  ${/\d+\D*[ABC]/i.test(turma) ? 'Manhã' : 'Tarde'}`, mL + 4, y + 11);
       doc.text(`Turma:  ${turma.replace(/(\d+)([A-Z])/, '$1º $2')}`, mL + usableW * 0.55, y + 11);
-      doc.text('Disciplina:  EDUCACAO FISICA', mL + 4, y + 16.5);
+      doc.text('Disciplina:  EDUCAÇÃO FÍSICA', mL + 4, y + 16.5);
       y += 19;
 
       // Header bimestre
@@ -488,7 +488,7 @@ export function GradeReport() {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
-      doc.text(`Divisao do periodo letivo:  ${bimestre}º BIMESTRE`, pW / 2, y + 5, { align: 'center' });
+      doc.text(`Divisão do período letivo:  ${bimestre}º BIMESTRE`, pW / 2, y + 5, { align: 'center' });
       y += 7;
 
       // Colunas da tabela
@@ -503,6 +503,13 @@ export function GradeReport() {
       const altRow = Math.min(7, (297 - 7 - y) / (alunos.length + 1));
       const fonteTabela = Math.min(fonte, altRow * 2.6);
       const base = () => pos.y + altRow / 2 + fonteTabela * 0.125;
+      // Nomes com so as iniciais maiusculas; "da", "de", "dos" ficam minusculos
+      const iniciaisMaiusculas = (nome: string) =>
+        nome.trim().toLocaleLowerCase('pt-BR').split(/\s+/)
+          .map((p, i) => i > 0 && /^(da|das|de|do|dos|e)$/.test(p)
+            ? p
+            : p.replace(/(^|[-'’])(\p{L})/gu, (_, sep, letra) => sep + letra.toLocaleUpperCase('pt-BR')))
+          .join(' ');
       // Reduz o texto ate caber na coluna
       const caber = (texto: string, largura: number) => {
         let t = texto;
@@ -524,11 +531,11 @@ export function GradeReport() {
         doc.setFontSize(fonteTabela);
         doc.setTextColor(azulEscuro);
         xh = mL;
-        doc.text('Num.', xh + colNum / 2, base(), { align: 'center' }); xh += colNum;
+        doc.text('Núm.', xh + colNum / 2, base(), { align: 'center' }); xh += colNum;
         doc.text('Nome do aluno', xh + 2, base()); xh += colNome;
         doc.text('Nota', xh + colNota / 2, base(), { align: 'center' }); xh += colNota;
         doc.text('Faltas', xh + colFaltas / 2, base(), { align: 'center' }); xh += colFaltas;
-        doc.text('Situacao', xh + 2, base()); xh += colSituacao;
+        doc.text('Situação', xh + 2, base()); xh += colSituacao;
         doc.text('Data Sit.', xh + 2, base());
         pos.y += altRow;
       };
@@ -557,7 +564,7 @@ export function GradeReport() {
         doc.text(String(aluno.num || ''), xc + colNum / 2, base(), { align: 'center' });
         xc += colNum;
 
-        doc.text(caber((aluno.nome || '').toUpperCase(), colNome - 3), xc + 1.5, base());
+        doc.text(caber(iniciaisMaiusculas(aluno.nome || ''), colNome - 3), xc + 1.5, base());
         xc += colNome;
 
         if (transferido) {
