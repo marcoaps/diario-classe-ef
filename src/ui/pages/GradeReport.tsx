@@ -413,15 +413,17 @@ export function GradeReport() {
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
       const pW = 210;
-      const mL = 15;
-      const mR = 15;
-      const mT = 15;
+      const mL = 10;
+      const mR = 10;
+      const mT = 10;
       const usableW = pW - mL - mR;
 
       const cinza = '#F5F5F5';
       const azulEscuro = '#1F2937';
       const borda = '#CCCCCC';
       const azulHeader = '#E8F0FE';
+      // Fonte 12 (Helvetica do PDF, com as mesmas medidas da Arial)
+      const fonte = 12;
 
       let y = mT;
 
@@ -438,27 +440,24 @@ export function GradeReport() {
             b64 += String.fromCharCode(...bytes.subarray(i, i + chunk));
           }
           const imgData = 'data:image/png;base64,' + btoa(b64);
-          doc.addImage(imgData, 'PNG', mL, y, 18, 18);
+          doc.addImage(imgData, 'PNG', mL + 2, y, 15, 15);
           brasaoLoaded = true;
         }
       } catch (_) {}
 
       // Cabecalho institucional
-      const cxTexto = brasaoLoaded ? mL + 22 : mL;
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
-      doc.text('ESTADO DO ACRE', pW / 2, y + 4, { align: 'center' });
-      doc.text('SECRETARIA DE ESTADO DE EDUCACAO E CULTURA', pW / 2, y + 9, { align: 'center' });
-      doc.text('ESC INSTITUTO ODILON PRATAGI', pW / 2, y + 14, { align: 'center' });
+      doc.text('ESTADO DO ACRE', pW / 2, y + 3.5, { align: 'center' });
+      doc.text('SECRETARIA DE ESTADO DE EDUCACAO E CULTURA', pW / 2, y + 8.5, { align: 'center' });
+      doc.text('ESC INSTITUTO ODILON PRATAGI', pW / 2, y + 13.5, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.text('RUA 12 DE OUTUBRO, 205, PREDIO, RAIMUNDO CHAAR, 69932-970, Brasileia/AC', pW / 2, y + 19, { align: 'center' });
-      doc.text('iop.escola@yahoo.com.br', pW / 2, y + 23, { align: 'center' });
+      doc.text('RUA 12 DE OUTUBRO, 205, PREDIO, RAIMUNDO CHAAR, 69932-970, Brasileia/AC', pW / 2, y + 19.5, { align: 'center' });
+      doc.text('iop.escola@yahoo.com.br', pW / 2, y + 24.5, { align: 'center' });
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.text('RELACAO DE NOTAS E CONCEITOS', pW / 2, y + 29, { align: 'center' });
-      y += 30;
+      doc.text('RELACAO DE NOTAS E CONCEITOS', pW / 2, y + 30.5, { align: 'center' });
+      y += 32;
 
       // Borda ao redor do cabecalho institucional
       doc.setDrawColor(borda);
@@ -468,40 +467,49 @@ export function GradeReport() {
 
       // Info turma
       doc.setFillColor(cinza);
-      doc.rect(mL, y, usableW, 22, 'F');
+      doc.rect(mL, y, usableW, 19, 'F');
       doc.setDrawColor(borda);
-      doc.rect(mL, y, usableW, 22, 'S');
+      doc.rect(mL, y, usableW, 19, 'S');
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
-      doc.text('Tipo de ensino:  ENSINO REGULAR', mL + 4, y + 6);
-      doc.text(`Serie/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1º Ano')}`, mL + usableW * 0.55, y + 6);
-      doc.text('Turno:  TARDE', mL + 4, y + 12);
-      doc.text(`Turma:  ${turma.replace(/(\d+)([A-Z])/, '$1º $2')}`, mL + usableW * 0.55, y + 12);
-      doc.text('Disciplina:  EDUCACAO FISICA', mL + 4, y + 18);
-      y += 22;
+      doc.text('Tipo de ensino:  ENSINO REGULAR', mL + 4, y + 5.5);
+      doc.text(`Serie/etapa:  ${turma.replace(/(\d+)([A-Z])/, '$1º Ano')}`, mL + usableW * 0.55, y + 5.5);
+      doc.text('Turno:  TARDE', mL + 4, y + 11);
+      doc.text(`Turma:  ${turma.replace(/(\d+)([A-Z])/, '$1º $2')}`, mL + usableW * 0.55, y + 11);
+      doc.text('Disciplina:  EDUCACAO FISICA', mL + 4, y + 16.5);
+      y += 19;
 
       // Header bimestre
       doc.setFillColor(azulHeader);
-      doc.rect(mL, y, usableW, 8, 'F');
+      doc.rect(mL, y, usableW, 7, 'F');
       doc.setDrawColor(borda);
-      doc.rect(mL, y, usableW, 8, 'S');
+      doc.rect(mL, y, usableW, 7, 'S');
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
+      doc.setFontSize(fonte);
       doc.setTextColor(azulEscuro);
-      doc.text(`Divisao do periodo letivo:  ${bimestre}º BIMESTRE`, pW / 2, y + 4.8, { align: 'center' });
-      y += 8;
+      doc.text(`Divisao do periodo letivo:  ${bimestre}º BIMESTRE`, pW / 2, y + 5, { align: 'center' });
+      y += 7;
 
       // Colunas da tabela
-      const colNum = 12;
-      const colSituacao = 38;
-      const colData = 28;
-      const colFaltas = 14;
-      const colNota = 16;
+      const colNum = 13;
+      const colSituacao = 33;
+      const colData = 23;
+      const colFaltas = 16;
+      const colNota = 13;
       const colNome = usableW - colNum - colNota - colFaltas - colSituacao - colData;
-      const altRow = 7;
-
       const pos = { y };
+      // Altura da linha calculada para a turma inteira caber em uma pagina
+      const altRow = Math.min(7, (297 - 7 - y) / (alunos.length + 1));
+      const fonteTabela = Math.min(fonte, altRow * 2.6);
+      const base = () => pos.y + altRow / 2 + fonteTabela * 0.125;
+      // Reduz o texto ate caber na coluna
+      const caber = (texto: string, largura: number) => {
+        let t = texto;
+        if (doc.getTextWidth(t) <= largura) return t;
+        while (t && doc.getTextWidth(t + '.') > largura) t = t.slice(0, -1);
+        return t.trimEnd() + '.';
+      };
 
       const desenharHeader = () => {
         doc.setFillColor('#D1D5DB');
@@ -513,15 +521,15 @@ export function GradeReport() {
           xh += w;
         });
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8);
+        doc.setFontSize(fonteTabela);
         doc.setTextColor(azulEscuro);
         xh = mL;
-        doc.text('Num.', xh + colNum / 2, pos.y + 4.8, { align: 'center' }); xh += colNum;
-        doc.text('Nome do aluno', xh + 4, pos.y + 4.8); xh += colNome;
-        doc.text('Nota', xh + colNota / 2, pos.y + 4.8, { align: 'center' }); xh += colNota;
-        doc.text('Faltas', xh + colFaltas / 2, pos.y + 4.8, { align: 'center' }); xh += colFaltas;
-        doc.text('Situacao do Aluno', xh + 4, pos.y + 4.8); xh += colSituacao;
-        doc.text('Data Situacao', xh + 4, pos.y + 4.8);
+        doc.text('Num.', xh + colNum / 2, base(), { align: 'center' }); xh += colNum;
+        doc.text('Nome do aluno', xh + 2, base()); xh += colNome;
+        doc.text('Nota', xh + colNota / 2, base(), { align: 'center' }); xh += colNota;
+        doc.text('Faltas', xh + colFaltas / 2, base(), { align: 'center' }); xh += colFaltas;
+        doc.text('Situacao', xh + 2, base()); xh += colSituacao;
+        doc.text('Data Sit.', xh + 2, base());
         pos.y += altRow;
       };
 
@@ -529,12 +537,6 @@ export function GradeReport() {
 
       // Linhas dos alunos
       alunos.forEach((aluno, idx) => {
-        if (pos.y + altRow > 282) {
-          doc.addPage();
-          pos.y = mT;
-          desenharHeader();
-        }
-
         const bg = idx % 2 === 0 ? '#FFFFFF' : '#F9FAFB';
         doc.setFillColor(bg);
         doc.rect(mL, pos.y, usableW, altRow, 'F');
@@ -548,38 +550,35 @@ export function GradeReport() {
 
         const transferido = /transferi|remanej/.test(aluno.situacao?.toLowerCase() ?? '');
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
+        doc.setFontSize(fonteTabela);
         doc.setTextColor(azulEscuro);
 
         xc = mL;
-        doc.text(String(aluno.num || ''), xc + colNum / 2, pos.y + 4.8, { align: 'center' });
+        doc.text(String(aluno.num || ''), xc + colNum / 2, base(), { align: 'center' });
         xc += colNum;
 
-        const nomeDisplay = aluno.nome?.length > 32
-          ? aluno.nome.substring(0, 32) + '.'
-          : aluno.nome || '';
-        doc.text(nomeDisplay.toUpperCase(), xc + 2, pos.y + 4.8);
+        doc.text(caber((aluno.nome || '').toUpperCase(), colNome - 3), xc + 1.5, base());
         xc += colNome;
 
         if (transferido) {
           doc.setTextColor('#DC2626');
           doc.setFont('helvetica', 'bold');
-          doc.text(situacaoAbrev(aluno.situacao), xc + colNota / 2, pos.y + 4.8, { align: 'center' });
+          doc.text(situacaoAbrev(aluno.situacao), xc + colNota / 2, base(), { align: 'center' });
           doc.setTextColor(azulEscuro);
           doc.setFont('helvetica', 'normal');
         } else {
-          doc.text(fmtNota(aluno.nota), xc + colNota / 2, pos.y + 4.8, { align: 'center' });
+          doc.text(fmtNota(aluno.nota), xc + colNota / 2, base(), { align: 'center' });
         }
         xc += colNota;
 
-        doc.text(transferido ? '-' : String(aluno.faltas ?? 0), xc + colFaltas / 2, pos.y + 4.8, { align: 'center' });
+        doc.text(transferido ? '-' : String(aluno.faltas ?? 0), xc + colFaltas / 2, base(), { align: 'center' });
         xc += colFaltas;
 
         if (transferido) {
           doc.setTextColor('#DC2626');
           doc.setFont('helvetica', 'bold');
         }
-        doc.text(aluno.situacao || 'Em Curso', xc + 2, pos.y + 4.8);
+        doc.text(caber(aluno.situacao || 'Em Curso', colSituacao - 3), xc + 2, base());
         doc.setTextColor(azulEscuro);
         doc.setFont('helvetica', 'normal');
         xc += colSituacao;
@@ -587,7 +586,7 @@ export function GradeReport() {
         if (transferido && aluno.data_situacao) {
           doc.setTextColor('#DC2626');
         }
-        doc.text(aluno.data_situacao || '', xc + 2, pos.y + 4.8);
+        doc.text(aluno.data_situacao || '', xc + colData / 2, base(), { align: 'center', maxWidth: colData - 1 });
         doc.setTextColor(azulEscuro);
 
         pos.y += altRow;
