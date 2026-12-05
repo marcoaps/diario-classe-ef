@@ -7,7 +7,7 @@ import { ImagensTodasTurmas } from "./ImagensTodasTurmas";
 import { salvarNotas, buscarNotas, editarNota, sincronizarNomesAlunos, buscarAlunosEspeciais, supabase } from "../../data/supabase";
 import { EditorNota } from "./EditorNota";
 import { criarVerificadorAee } from "../../domain/alunosAee";
-import { buscarRemanejados, ehTransferenciaErroneaDeImportacao, chaveNomeSituacao, chavesCanonicasDeNomesCompativeis } from "../../domain/situacaoAluno";
+import { buscarRemanejados, ehTransferenciaErroneaDeImportacao, saidaAnterior, chaveNomeSituacao, chavesCanonicasDeNomesCompativeis } from "../../domain/situacaoAluno";
 import { bimestreAtual } from "../../domain/useRelatorioFrequencia";
 import { formatarNome } from "../../utils/formatarNome";
 import { lerArquivoNotas, escolherMaisRecentes, salvarNotasImportadas, type NotasTurmaImportada } from "../../domain/importarNotasExcel";
@@ -200,13 +200,28 @@ export function GradeReport() {
         ehTransferenciaErroneaDeImportacao({ nome: d.nome, turma, situacao: d.situacao, data_situacao: d.data_situacao }, remanejados)
           ? 'Em Curso' : (d.situacao || 'Em Curso');
 
-      setAlunos(data.map((d: any) => ({
+      // Linhas dos bimestres anteriores, para quem saiu antes e veio sem situação
+      const { data: anteriores, error: erroAnteriores } = await supabase
+        .from('notas').select('turma, bimestre, nome, nota, situacao, data_situacao')
+        .eq('turma', turma).lt('bimestre', bimestre);
+      if (erroAnteriores) throw erroAnteriores;
+
+      const linhas = data.map((d: any) => {
+        const situacao = situacaoReal(d);
+        if (d.nota != null || d.nota_ef != null || situacao !== 'Em Curso') return { ...d, situacao };
+        const saida = saidaAnterior<any>(d.nome, anteriores || [], remanejados);
+        return saida
+          ? { ...d, situacao: saida.situacao, data_situacao: saida.data_situacao }
+          : { ...d, situacao };
+      });
+
+      setAlunos(linhas.map((d: any) => ({
         num: d.numero,
         nome: d.nome,
         // Sem nota do Simaed, mostra a nota_ef calculada na tela de Relatórios.
         nota: d.nota ?? d.nota_ef ?? null,
         notaFrequencia: d.nota_ef ?? null,
-        situacao: situacaoReal(d),
+        situacao: d.situacao,
         data_situacao: d.data_situacao || '',
         faltas: faltasPorNome[d.nome?.toUpperCase()] ?? (d.faltas ?? 0),
       })));

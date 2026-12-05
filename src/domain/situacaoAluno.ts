@@ -154,3 +154,24 @@ export function chavesCanonicasDeNomesCompativeis(
   });
   return canonica;
 }
+
+// Aluno que saiu num bimestre anterior costuma vir do Simaed, nos seguintes,
+// sem nota e como "Em Curso". Procura, do bimestre anterior mais recente para
+// trás (só na mesma turma), a saída dele. Uma nota maior que zero no caminho
+// indica que continuou/voltou, e nada é herdado.
+export function saidaAnterior<T extends NotaSituacao & { bimestre: number; nota: number | null }>(
+  nome: string,
+  linhasAnteriores: T[],
+  remanejados: NotaSituacao[],
+): T | null {
+  const chave = normalizarNome(nome);
+  const doAluno = linhasAnteriores
+    .filter(l => l.nome && normalizarNome(l.nome) === chave)
+    .sort((a, b) => b.bimestre - a.bimestre);
+  for (const l of doAluno) {
+    const saiu = /transferi|remanej/i.test(l.situacao ?? '');
+    if (saiu && !ehTransferenciaErroneaDeImportacao(l, remanejados)) return l;
+    if (Number(l.nota) > 0) return null;
+  }
+  return null;
+}
