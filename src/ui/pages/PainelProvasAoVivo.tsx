@@ -297,7 +297,7 @@ export function PainelProvasAoVivo() {
           )}
         </aside>
 
-        <section aria-label="Alunos" className="lg:order-1 bg-surface rounded-3xl border border-outline-variant shadow-sm overflow-hidden min-w-0">
+        <section aria-label="Alunos" className="@container lg:order-1 bg-surface rounded-3xl border border-outline-variant shadow-sm overflow-hidden min-w-0">
           <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between gap-2 flex-wrap">
             <h3 className="text-sm font-bold text-on-surface">
               {visiveis.length} aluno{visiveis.length === 1 ? '' : 's'}
@@ -322,21 +322,21 @@ export function PainelProvasAoVivo() {
           ) : (
             <ul className="divide-y divide-outline-variant">
               {visiveis.map(l => (
-                <li key={`${l.turma}-${l.id}`} className="px-4 py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[3rem_1fr_10rem_3.5rem_7rem] items-center gap-x-3 gap-y-0.5">
-                  <span className="hidden sm:block text-xs font-bold text-on-surface-variant">{l.turma}</span>
+                <li key={`${l.turma}-${l.id}`} className="px-4 py-2.5 grid grid-cols-[1fr_auto] @xl:grid-cols-[3rem_1fr_10rem_3.5rem_7rem] items-center gap-x-3 gap-y-0.5">
+                  <span className="hidden @xl:block text-xs font-bold text-on-surface-variant">{l.turma}</span>
                   <span className="min-w-0 flex items-center gap-2">
-                    {l.numero ? <span className="hidden sm:block font-mono text-xs text-on-surface-variant w-5 text-right shrink-0">{l.numero}</span> : null}
+                    {l.numero ? <span className="hidden @xl:block font-mono text-xs text-on-surface-variant w-5 text-right shrink-0">{l.numero}</span> : null}
                     <span className="text-sm font-semibold text-on-surface truncate">{l.nome}</span>
                     {l.aee ? <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 shrink-0">AEE</span> : null}
                   </span>
-                  <span className={cn('justify-self-end sm:justify-self-start inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap',
+                  <span className={cn('justify-self-end @xl:justify-self-start inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap',
                     l.fez ? 'bg-green-50 text-green-800 border-green-200' : 'bg-amber-50 text-amber-800 border-amber-300')}>
                     {l.fez ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Printer className="w-3.5 h-3.5" />}
-                    {l.fez ? (<>Fez<span className="hidden sm:inline">{l.impressa ? ' (impressa)' : ' online'}</span></>) : (<>Pendente<span className="hidden sm:inline"> · impressa</span></>)}
+                    {l.fez ? (<>Fez<span className="hidden @xl:inline">{l.impressa ? ' (impressa)' : ' online'}</span></>) : (<>Pendente<span className="hidden @xl:inline"> · impressa</span></>)}
                   </span>
-                  <span className="hidden sm:block text-sm font-black tabular-nums text-on-surface text-right">{l.fez ? fmtNota(l.nota) : ''}</span>
-                  <span className="hidden sm:block text-xs text-on-surface-variant text-right">{l.fez ? fmtHora(l.enviadoEm) : ''}</span>
-                  <span className="sm:hidden col-span-2 flex items-center justify-between text-xs text-on-surface-variant">
+                  <span className="hidden @xl:block text-sm font-black tabular-nums text-on-surface text-right">{l.fez ? fmtNota(l.nota) : ''}</span>
+                  <span className="hidden @xl:block text-xs text-on-surface-variant text-right">{l.fez ? fmtHora(l.enviadoEm) : ''}</span>
+                  <span className="@xl:hidden col-span-2 flex items-center justify-between text-xs text-on-surface-variant">
                     <span>{l.turma}{l.numero ? ` · nº ${l.numero}` : ''}</span>
                     {l.fez ? <span><b className="text-on-surface tabular-nums">{fmtNota(l.nota)}</b>{l.enviadoEm ? ` · ${fmtHora(l.enviadoEm)}` : ''}</span> : null}
                   </span>
