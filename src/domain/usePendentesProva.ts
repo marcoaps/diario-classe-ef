@@ -1,5 +1,5 @@
 import { notaEfetiva } from './atrasoProva';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../data/supabase';
 import { filtrarTransferenciasEfetivas } from './situacaoAluno';
 import { useRelatorioFrequencia, type Bimestre, type AlunoFrequencia } from './useRelatorioFrequencia';
@@ -33,7 +33,7 @@ export function chaveTurma(t: string | null | undefined) { return String(t ?? ''
 export function normNome(s: string) { return s.toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
 export type ProvaOnline = { id: string; titulo: string; turma_id?: string | null };
-export type Envio = { prova_id: string; turma_id: string; aluno_numero: number | null; aluno_nome: string | null; nota: number | null };
+export type Envio = { prova_id: string; turma_id: string; aluno_numero: number | null; aluno_nome: string | null; nota: number | null; enviado_em?: string | null };
 // Prova IMPRESSA já corrigida e vinculada a um aluno (tela "Correções
 // realizadas"). Correções ainda anônimas (aluno_id nulo) não entram aqui.
 export type AvaliacaoImpressa = { id: string; titulo: string; bimestre: string | null; valor_total_objetivas: number | null; valor_total_discursivas: number | null };
@@ -51,6 +51,8 @@ export interface ContextoPendentesProva {
   pronto?: boolean;
   /** Falha ao ler as provas ou os envios. */
   erro?: string | null;
+  /** Rebusca só as respostas da prova online (usado pelo Painel ao Vivo). */
+  recarregarEnvios?: () => Promise<void>;
 }
 
 // Busca uma vez (independe de turma/bimestre) os dados compartilhados entre
@@ -67,6 +69,12 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
 
   const [terminadas, setTerminadas] = useState(0);
   const [erro, setErro] = useState<string | null>(null);
+
+  const recarregarEnvios = useCallback(async () => {
+    const { data: resp, error } = await supabase.from('respostas').select('*');
+    if (error || !resp) return;
+    setEnvios(resp.map((r: any) => ({ ...r, nota: notaEfetiva(r) })));
+  }, []);
 
   useEffect(() => {
     const terminou = () => setTerminadas(n => n + 1);
@@ -111,7 +119,7 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
     })().finally(terminou);
   }, []);
 
-  return { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, pronto: terminadas >= 3, erro };
+  return { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, pronto: terminadas >= 3, erro, recarregarEnvios };
 }
 
 // Pra uma turma+bimestre, calcula quem precisa fazer a prova (farao), quem
@@ -142,17 +150,23 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
   // regra usada em AvaliacaoResultados.tsx. O nome digitado tem prioridade:
   // se bater (mesmo parcialmente) com um aluno da turma, o nº de chamada é
   // ignorado. Sem nome reconhecível, vale o nº de chamada.
-  const { notasOnline, origens } = useMemo(() => {
+  const { notasOnline, origens, datas } = useMemo(() => {
     const re = new RegExp(String.raw`(^|\D)${bimestre}\s*[º°o]?\s*bim`, 'i');
     const provaIds = new Set(provasOnline.filter(p => re.test(p.titulo)).map(p => p.id));
     const turma = chaveTurma(turmaId);
     const tokens = (n: string) => normNome(n).split(/\s+/).filter(t => t.length > 1);
     const mapa = new Map<string, number | null>();
     const origens = new Map<string, Set<OrigemProva>>();
+    // Horário do envio online mais recente de cada aluno (só informativo).
+    const datas = new Map<string, string>();
     const registrar = (id: string, nota: number | null, origem: OrigemProva = 'online') => {
       origens.set(id, (origens.get(id) ?? new Set<OrigemProva>()).add(origem));
       const atual = mapa.get(id);
       if (!mapa.has(id) || (nota ?? -1) > (atual ?? -1)) mapa.set(id, nota);
+    };
+    const registrarOnline = (id: string, e: Envio) => {
+      registrar(id, e.nota);
+      if (e.enviado_em && (!datas.has(id) || e.enviado_em > datas.get(id)!)) datas.set(id, e.enviado_em);
     };
     for (const e of envios) {
       if (!provaIds.has(e.prova_id) || chaveTurma(e.turma_id) !== turma) continue;
@@ -162,17 +176,17 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
         return digitado.every(d => t.has(d));
       });
       const porNumero = alunosBrutos.filter(a => e.aluno_numero != null && a.numero_chamada != null && Number(a.numero_chamada) === e.aluno_numero);
-      if (porNome.length === 1) registrar(porNome[0].id, e.nota);
+      if (porNome.length === 1) registrarOnline(porNome[0].id, e);
       else if (porNome.length > 1) {
         const desempate = porNome.find(a => porNumero.some(n => n.id === a.id));
-        if (desempate) registrar(desempate.id, e.nota);
+        if (desempate) registrarOnline(desempate.id, e);
       } else {
         // Sem nome reconhecível: usa o nº de chamada, mas só se o nome digitado
         // tiver alguma palavra em comum com o dono do número (evita excluir outro aluno).
         const sig = (t: string) => t.length > 2 && !['dos', 'das'].includes(t);
         porNumero.forEach(a => {
           const t = new Set(tokens(a.nome));
-          if (digitado.length === 0 || digitado.some(d => sig(d) && t.has(d))) registrar(a.id, e.nota);
+          if (digitado.length === 0 || digitado.some(d => sig(d) && t.has(d))) registrarOnline(a.id, e);
         });
       }
     }
@@ -190,12 +204,12 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
       const nota = c.nota_final == null ? null : total > 0 ? Math.round((c.nota_final / total) * 100) / 10 : c.nota_final;
       registrar(c.aluno_id, nota, 'impressa');
     }
-    return { notasOnline: mapa, origens };
+    return { notasOnline: mapa, origens, datas };
   }, [provasOnline, envios, avaliacoesImpressas, correcoesImpressas, bimestre, turmaId, alunosBrutos]);
 
   const fizeramOnline = alunos
     .filter(a => precisaFazerProva(a) && notasOnline.has(a.id))
-    .map(a => ({ ...a, nota: notasOnline.get(a.id) ?? null }));
+    .map(a => ({ ...a, nota: notasOnline.get(a.id) ?? null, enviado_em: datas.get(a.id) ?? null }));
   const farao = alunos.filter(a => precisaFazerProva(a) && !notasOnline.has(a.id));
   const dispensados = alunos.filter(a => !precisaFazerProva(a));
 

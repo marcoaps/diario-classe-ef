@@ -3,7 +3,7 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CheckSquare, GraduationCap,
   CalendarSearch, CalendarRange, BarChart3, QrCode, ClipboardList, CalendarDays,
-  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake
+  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio
 } from 'lucide-react';
 import { aoMudarFila, listarFila, sincronizarFila } from '../data/filaChamada';
 import { sincronizarSumulas } from '../data/filaSumula';
@@ -32,6 +32,7 @@ const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [
       { to: '/exercicios', icon: <NotebookPen className="w-5 h-5" />, label: 'Exercícios de Fixação' },
       { to: '/trabalhos', icon: <ClipboardCheck className="w-5 h-5" />, label: 'Trabalhos' },
       { to: '/prova-alunos', icon: <UserCheck className="w-5 h-5" />, label: 'Alunos para a Prova' },
+      { to: '/acompanhamento-provas', icon: <Radio className="w-5 h-5" />, label: 'Painel ao Vivo - Provas' },
     ],
   },
   {
@@ -53,7 +54,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/alunos-especiais', '/exercicios'];
+const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/acompanhamento-provas', '/alunos-especiais', '/exercicios'];
 
 function useOnline() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);

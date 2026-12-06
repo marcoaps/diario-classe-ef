@@ -57,6 +57,7 @@ const InscricaoTime = lazy(() => import('./ui/pages/InscricaoTime').then(m => ({
 const RodizioFutsal = lazy(() => import('./ui/pages/rodizio/RodizioFutsal').then(m => ({ default: m.RodizioFutsal })));
 const AgendaHoje = lazy(() => import('./ui/pages/AgendaHoje').then(m => ({ default: m.AgendaHoje })));
 const AlunosProva = lazy(() => import('./ui/pages/AlunosProva').then(m => ({ default: m.AlunosProva })));
+const PainelProvasAoVivo = lazy(() => import('./ui/pages/PainelProvasAoVivo').then(m => ({ default: m.PainelProvasAoVivo })));
 const LideresProva = lazy(() => import('./ui/pages/LideresProva').then(m => ({ default: m.LideresProva })));
 const AlunosEspeciais = lazy(() => import('./ui/pages/AlunosEspeciais').then(m => ({ default: m.AlunosEspeciais })));
 import { supabase } from './data/supabase';
@@ -139,6 +140,7 @@ export default function App() {
           <Route path="/avaliacoes/correcoes/:id" element={<AvaliacaoCorrecoes />} />
           <Route path="/avaliacoes/formatar/:id" element={<AvaliacaoFormatar />} />
           <Route path="/prova-alunos" element={<AlunosProva />} />
+          <Route path="/acompanhamento-provas" element={<PainelProvasAoVivo />} />
           <Route path="/avaliacoes/gerador" element={<GeradorQuestoes />} />
           <Route path="/avaliacoes/banco" element={<BancoQuestoes />} />
           <Route path="/avaliacoes/gabarito-rapido" element={<AvaliacaoGabaritoRapido />} />
