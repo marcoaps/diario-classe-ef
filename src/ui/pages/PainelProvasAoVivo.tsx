@@ -4,7 +4,7 @@ import { supabase } from '../../data/supabase';
 import { Radio, RefreshCw, Search, Printer, CheckCircle2, ArrowDownUp, Loader2, Clock } from 'lucide-react';
 import { cn } from '../AppLayout';
 import { type Bimestre, type AlunoFrequencia, bimestreAtual } from '../../domain/useRelatorioFrequencia';
-import { useContextoPendentesProva, usePendentesProva, chaveTurma, normNome } from '../../domain/usePendentesProva';
+import { useContextoPendentesProva, usePendentesProva, chaveTurma, normNome, TURMAS_PADRAO } from '../../domain/usePendentesProva';
 
 // Painel ao vivo das provas: junta todas as turmas numa tela só. A regra de
 // quem é pendente/concluído vem do MESMO hook usado por "Alunos para a Prova"
@@ -57,7 +57,9 @@ export function PainelProvasAoVivo() {
   const { recarregarEnvios } = contexto;
 
   const turmas = useMemo(
-    () => Array.from(new Set<string>(classRooms.map((cr: any) => cr.name as string))).sort(
+    // Só as 18 turmas do professor (fora 6ºA–E e 7ºA, que não são dele).
+    () => Array.from(new Set<string>(classRooms.map((cr: any) => cr.name as string)))
+      .filter(n => TURMAS_PADRAO.includes(chaveTurma(n))).sort(
       (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }),
     ),
     [classRooms],
