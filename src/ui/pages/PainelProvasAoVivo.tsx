@@ -5,6 +5,7 @@ import { Radio, RefreshCw, Search, Printer, CheckCircle2, ArrowDownUp, Loader2, 
 import { cn } from '../AppLayout';
 import { type Bimestre, type AlunoFrequencia, bimestreAtual } from '../../domain/useRelatorioFrequencia';
 import { useContextoPendentesProva, usePendentesProva, chaveTurma, normNome, TURMAS_PADRAO } from '../../domain/usePendentesProva';
+import { dataDoServidor, formatarDataAcre, formatarHoraAcre } from '../../domain/atrasoProva';
 
 // Painel ao vivo das provas: junta todas as turmas numa tela só. A regra de
 // quem é pendente/concluído vem do MESMO hook usado por "Alunos para a Prova"
@@ -40,14 +41,15 @@ function Coletor({ turmaId, bimestre, contexto, onResultado }: {
 }
 
 const fmtNota = (n: number | null) => (n == null ? '—' : n.toFixed(1).replace('.', ','));
+// `enviado_em` vem do banco em UTC sem o "Z": interpreta como UTC e mostra
+// sempre no horário do Acre, seja qual for o fuso do aparelho.
 const fmtHora = (iso: string | null) => {
   if (!iso) return '—';
-  const d = new Date(iso);
+  const d = dataDoServidor(iso);
   if (isNaN(d.getTime())) return '—';
-  const hoje = new Date();
-  const mesmoDia = d.toDateString() === hoje.toDateString();
-  const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  return mesmoDia ? `hoje ${hm}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hm}`;
+  const mesmoDia = formatarDataAcre(d) === formatarDataAcre(new Date());
+  const hm = formatarHoraAcre(d);
+  return mesmoDia ? `hoje ${hm}` : `${formatarDataAcre(d).slice(0, 5)} ${hm}`;
 };
 const nomeTurma = (t: string) => t;
 
@@ -229,7 +231,7 @@ export function PainelProvasAoVivo() {
           {carregando ? <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> : null}
           {escopo === 'todas as turmas' ? 'Bate com o Word “só pendentes” de Alunos para a Prova.' : `Recorte: ${escopo}. Escolha “Todas” para bater com o Word “só pendentes”.`}
           {' '}“Concluíram” inclui prova impressa já corrigida.
-          {ultimaAtualizacao ? ` Atualizado às ${ultimaAtualizacao.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : ''}
+          {ultimaAtualizacao ? ` Atualizado às ${formatarHoraAcre(ultimaAtualizacao)}.` : ''}
         </p>
       </section>
 
