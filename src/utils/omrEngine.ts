@@ -30,6 +30,7 @@ import {
   centroBolha,
   centrosAncorasColuna,
   centrosAncorasPagina,
+  layoutCardV3,
   type GeometriaQuestoes,
 } from '../ui/pages/avaliacoes/geometriaFolha';
 
@@ -251,19 +252,10 @@ function detectarAncoras(mask: Uint8Array, largura: number, altura: number): { t
  * grupo de candidatos: o centro de massa de todos os blobs quadrados
  * encontrados vira a referência, e escolhe o mais extremo de cada quadrante.
  */
-function detectarAncorasPorCentroide(mask: Uint8Array, largura: number, altura: number, filtrarPorTamanho = false): { tl: Blob; tr: Blob; bl: Blob; br: Blob } | null {
+function detectarAncorasPorCentroide(mask: Uint8Array, largura: number, altura: number): { tl: Blob; tr: Blob; bl: Blob; br: Blob } | null {
   const areaImagem = largura * altura;
-  let blobs = rotularComponentes(mask, largura, altura, areaImagem * 0.00015, areaImagem * 0.02)
+  const blobs = rotularComponentes(mask, largura, altura, areaImagem * 0.00015, areaImagem * 0.02)
     .filter(b => cantosDoBoundingBoxEscuros(b, mask, largura) && pontuarQuadratude(b) >= LIMIAR_QUALIDADE_ANCORA);
-  if (filtrarPorTamanho && blobs.length > 4) {
-    // Folha v3: o QR (módulos e padrões de localização) fica colado na barra de
-    // respostas e também tem quadrados pretos. As âncoras são os MAIORES quadrados
-    // sólidos (6 mm) — descarta os menores (< 70% da área da 4ª maior: módulos do QR, bolhas marcadas).
-    const areas = blobs.map(b => b.area).sort((a, b) => b - a);
-    // O 4º maior é o piso de referência: as 4 âncoras têm área parecida.
-    const ref = areas[3];
-    blobs = blobs.filter(b => b.area >= ref * 0.7);
-  }
   if (blobs.length < 4) return null;
 
   const cx = blobs.reduce((s, b) => s + b.cx, 0) / blobs.length;
@@ -492,6 +484,119 @@ function desenharOverlay(
   return canvas.toDataURL('image/jpeg', 0.85);
 }
 
+// ─── Folha v3: âncoras conferidas pelas próprias bolhas ────────────────────
+// Bolha pintada à mão também é uma mancha escura "quadrada" e do tamanho de
+// uma âncora, e sombra/mesa/QR geram outras. Em vez de escolher por tamanho ou
+// posição, testa os grupos de 4 manchas com o formato da barra de respostas e
+// fica com o que faz os CÍRCULOS IMPRESSOS caírem onde deveriam.
+
+export interface FolhaCard { qtdObjetivas: number; qtdAlternativas: number; }
+
+/** Quantas manchas (as maiores) entram nas combinações. */
+const MAX_CANDIDATOS_V3 = 32;
+/** Fração mínima do contorno das bolhas que precisa aparecer escura. */
+const NOTA_MINIMA_BOLHAS = 0.6;
+
+function notaDasBolhas(
+  cinza: Float32Array, largura: number, altura: number,
+  h: number[], geo: GeometriaQuestoes, folha: FolhaCard
+): number {
+  const amostra = (x: number, y: number): number => {
+    const p = aplicarHomografia(h, { x, y });
+    const px = Math.round(p.x), py = Math.round(p.y);
+    return px < 0 || py < 0 || px >= largura || py >= altura ? -1 : cinza[py * largura + px];
+  };
+  const PONTOS = 16;
+  let escuros = 0, total = 0;
+  for (let q = 0; q < folha.qtdObjetivas; q++) {
+    for (let a = 0; a < folha.qtdAlternativas; a++) {
+      const c = centroBolha(geo, q, a);
+      // Papel logo fora da bolha: referência local, que acompanha a sombra.
+      const fora: number[] = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i + 0.5) * Math.PI / 4;
+        fora.push(amostra(c.x + Math.cos(ang) * geo.BUBBLE_R * 1.3, c.y + Math.sin(ang) * geo.BUBBLE_R * 1.3));
+      }
+      fora.sort((x, y) => x - y);
+      const papel = fora[5];
+      for (let i = 0; i < PONTOS; i++) {
+        const ang = i * 2 * Math.PI / PONTOS;
+        let minimo = 255;
+        for (const r of [0.86, 0.93, 1, 1.07]) {
+          const v = amostra(c.x + Math.cos(ang) * geo.BUBBLE_R * r, c.y + Math.sin(ang) * geo.BUBBLE_R * r);
+          if (v >= 0 && v < minimo) minimo = v;
+        }
+        total++;
+        if (papel > 0 && minimo < papel * 0.75) escuros++;
+      }
+    }
+  }
+  return total ? escuros / total : 0;
+}
+
+function detectarAncorasV3(
+  cinza: Float32Array, largura: number, altura: number, folha: FolhaCard
+): { tl: Ponto; tr: Ponto; bl: Ponto; br: Ponto } | null {
+  const geo = calcularGeometriaQuestoes(folha.qtdObjetivas, 0, folha.qtdAlternativas, true, true);
+  const marca = layoutCardV3(folha.qtdObjetivas, folha.qtdAlternativas).marca;
+  const ref = centrosAncorasColuna(geo, marca);
+  const refLargura = ref.tr.x - ref.tl.x;
+  const proporcaoRef = refLargura / (ref.bl.y - ref.tl.y);
+  const areaImagem = largura * altura;
+
+  // Duas binarizações: a global (Otsu) e a local, que aguenta sombra forte.
+  const limiar = limiarOtsu(cinza);
+  const global = new Uint8Array(cinza.length);
+  for (let i = 0; i < cinza.length; i++) global[i] = cinza[i] < limiar ? 1 : 0;
+  const mascaras = [global, limiarAdaptativo(cinza, largura, altura, 60, 25)];
+
+  let melhor: { tl: Ponto; tr: Ponto; bl: Ponto; br: Ponto } | null = null;
+  let melhorNota = NOTA_MINIMA_BOLHAS;
+  const dist = (a: Blob, b: Blob) => Math.hypot(a.cx - b.cx, a.cy - b.cy);
+  const parecidos = (a: number, b: number) => Math.min(a, b) / Math.max(a, b) > 0.75;
+
+  for (const mask of mascaras) {
+    const c = rotularComponentes(mask, largura, altura, areaImagem * 0.00015, areaImagem * 0.02)
+      .filter(b => cantosDoBoundingBoxEscuros(b, mask, largura) && pontuarQuadratude(b) >= LIMIAR_QUALIDADE_ANCORA)
+      .sort((a, b) => b.area - a.area)
+      .slice(0, MAX_CANDIDATOS_V3);
+
+    for (let i = 0; i < c.length; i++)
+      for (let j = i + 1; j < c.length; j++)
+        for (let k = j + 1; k < c.length; k++)
+          for (let l = k + 1; l < c.length; l++) {
+            // c está em ordem decrescente de área: i é a maior, l a menor.
+            if (c[i].area > c[l].area * 2.5) continue;
+            const porAltura = [c[i], c[j], c[k], c[l]].sort((a, b) => a.cy - b.cy);
+            const [tl, tr] = porAltura.slice(0, 2).sort((a, b) => a.cx - b.cx);
+            const [bl, br] = porAltura.slice(2).sort((a, b) => a.cx - b.cx);
+            const cima = dist(tl, tr), baixo = dist(bl, br), esq = dist(tl, bl), dir = dist(tr, br);
+            if (!parecidos(cima, baixo) || !parecidos(esq, dir)) continue;
+            const larg = (cima + baixo) / 2, alt = (esq + dir) / 2;
+            if (Math.abs(larg / alt / proporcaoRef - 1) > 0.25) continue;
+            // O tamanho da mancha tem que bater com o da âncora nessa distância.
+            const areaEsperada = (marca * larg / refLargura) ** 2;
+            const areaMedia = (c[i].area + c[j].area + c[k].area + c[l].area) / 4;
+            if (areaMedia < areaEsperada * 0.45 || areaMedia > areaEsperada * 1.8) continue;
+
+            const pontos = {
+              tl: { x: tl.cx, y: tl.cy }, tr: { x: tr.cx, y: tr.cy },
+              bl: { x: bl.cx, y: bl.cy }, br: { x: br.cx, y: br.cy },
+            };
+            let h: number[];
+            try {
+              h = resolverHomografia([ref.tl, ref.tr, ref.bl, ref.br], [pontos.tl, pontos.tr, pontos.bl, pontos.br]);
+            } catch {
+              continue;
+            }
+            const nota = notaDasBolhas(cinza, largura, altura, h, geo, folha);
+            if (nota > melhorNota) { melhorNota = nota; melhor = pontos; }
+          }
+    if (melhorNota > 0.9) break;
+  }
+  return melhor;
+}
+
 // ─── Localização de âncoras (compartilhada entre o indicativo ao vivo e a leitura completa) ──
 
 /**
@@ -508,15 +613,23 @@ function desenharOverlay(
  *    etapa pra confundir, e o professor naturalmente enquadra com alguma
  *    margem ao redor (cabeçalho, sobra de página), então os marcadores nem
  *    sempre ficam coladinhos nos cantos da foto.
+ *
+ * `folhaCard` (folha v3): confere as âncoras pela posição das bolhas.
  */
 export function localizarAncorasNaFoto(
   canvasFoto: HTMLCanvasElement,
   modo: 'pagina' | 'coluna' = 'coluna',
-  folhaV3 = false
+  folhaCard?: FolhaCard
 ): { tl: Ponto; tr: Ponto; bl: Ponto; br: Ponto } | null {
   const { canvas: buscaCanvas, escala: escalaBusca } = criarCopiaReduzida(canvasFoto, LADO_MAX_BUSCA_ANCORAS);
   const buscaImgData = buscaCanvas.getContext('2d')!.getImageData(0, 0, buscaCanvas.width, buscaCanvas.height);
   const cinzaBusca = paraCinza(buscaImgData);
+  if (folhaCard) {
+    const achadas = detectarAncorasV3(cinzaBusca, buscaCanvas.width, buscaCanvas.height, folhaCard);
+    if (!achadas) return null;
+    const volta = (p: Ponto): Ponto => ({ x: p.x / escalaBusca, y: p.y / escalaBusca });
+    return { tl: volta(achadas.tl), tr: volta(achadas.tr), bl: volta(achadas.bl), br: volta(achadas.br) };
+  }
   const mask = (() => {
     const limiar = limiarOtsu(cinzaBusca);
     const out = new Uint8Array(cinzaBusca.length);
@@ -525,7 +638,7 @@ export function localizarAncorasNaFoto(
   })();
   const ancoras = modo === 'pagina'
     ? detectarAncoras(mask, buscaCanvas.width, buscaCanvas.height)
-    : detectarAncorasPorCentroide(mask, buscaCanvas.width, buscaCanvas.height, folhaV3);
+    : detectarAncorasPorCentroide(mask, buscaCanvas.width, buscaCanvas.height);
   if (!ancoras) return null;
 
   const paraFotoOriginal = (b: Blob): Ponto => ({ x: b.cx / escalaBusca, y: b.cy / escalaBusca });
@@ -560,7 +673,10 @@ export function processarFolhaOMR(
   const fotoImgData = ctxFoto.getImageData(0, 0, canvasFoto.width, canvasFoto.height);
 
   // 1) Localizar as 4 âncoras numa cópia reduzida (mais rápido).
-  const ancorasFoto = localizarAncorasNaFoto(canvasFoto, modoAncora, params.folhaV3 ?? false);
+  const ancorasFoto = localizarAncorasNaFoto(
+    canvasFoto, modoAncora,
+    params.folhaV3 ? { qtdObjetivas, qtdAlternativas: alternativas.length } : undefined
+  );
   if (!ancorasFoto) {
     return { ok: false, motivo: 'ancoras_nao_encontradas', respostas: {}, confiancaPorQuestao: {} };
   }

@@ -268,7 +268,8 @@ export function AvaliacaoCorrigir() {
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
+          // Sem pedir resolução, muitos celulares entregam 640x480 — pouco para as bolhas.
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
           audio: false,
         });
         if (cancelado) { stream.getTracks().forEach(t => t.stop()); return; }
@@ -366,7 +367,9 @@ export function AvaliacaoCorrigir() {
           framesDesdeChecagemRef.current += 1;
           if (framesDesdeChecagemRef.current >= INTERVALO_CHECAGEM_MARCADORES) {
             framesDesdeChecagemRef.current = 0;
-            setMarcadoresVisiveis(!!localizarAncorasNaFoto(canvas, 'coluna', !!avaliacao && folhaV3(avaliacao)));
+            setMarcadoresVisiveis(!!localizarAncorasNaFoto(canvas, 'coluna', avaliacao && folhaV3(avaliacao)
+              ? { qtdObjetivas: avaliacao.quantidade_objetivas, qtdAlternativas: avaliacao.alternativas?.length || 4 }
+              : undefined));
           }
         }
 
