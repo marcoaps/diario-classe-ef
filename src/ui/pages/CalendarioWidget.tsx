@@ -6,8 +6,8 @@ import {
 } from '../../data/calendarioEscolar';
 
 const ANO = 2026;
-const TINTA = '#10231A';
-const TINTA_SUAVE = '#5B6B63';
+const TINTA = '#0A1461';
+const TINTA_SUAVE = '#4E5887';
 
 function dataLonga(dia: string) {
   const [a, m, d] = dia.split('-').map(Number);
@@ -27,7 +27,7 @@ function Marca({ cat }: { cat: CatId }) {
     <span
       aria-hidden
       className="shrink-0 w-3.5 h-3.5 rounded-[4px]"
-      style={c.cor === 'transparent' ? { border: '1.5px dashed #5B6B63' } : { background: c.cor, border: '1px solid rgba(16,35,26,0.18)' }}
+      style={c.cor === 'transparent' ? { border: '1.5px dashed #4E5887' } : { background: c.cor, border: '1px solid rgba(10,20,97,0.18)' }}
     />
   );
 }
@@ -63,23 +63,23 @@ export function CalendarioWidget() {
     <div
       className={fundo
         ? 'h-screen overflow-hidden p-8 flex justify-end'
-        : 'min-h-screen lg:h-screen lg:overflow-hidden bg-[#F3F7F4] p-3 sm:p-4'}
-      style={{ color: TINTA, ...(fundo ? { background: 'linear-gradient(135deg,#06281a 0%,#0b3d29 55%,#0f4d34 100%)' } : {}) }}
+        : 'min-h-screen lg:h-screen lg:overflow-hidden bg-[#EEF1FB] p-3 sm:p-4'}
+      style={{ color: TINTA, ...(fundo ? { background: 'linear-gradient(135deg,#0A1461 0%,#14249F 60%,#2433B8 100%)' } : {}) }}
     >
       <div className={fundo
         ? 'h-full w-[52%] grid gap-4 grid-cols-[1.1fr_1fr]'
         : 'h-full grid gap-3 sm:gap-4 lg:grid-cols-[minmax(320px,1.1fr)_minmax(300px,1fr)]'}>
         {/* Mês */}
-        <section className={`bg-white rounded-[20px] border border-[#DCEBE2] p-3 sm:p-4 flex flex-col min-h-0 ${fundo ? 'self-start' : ''}`}>
+        <section className={`bg-white rounded-[20px] border border-[#D5DBF5] p-3 sm:p-4 flex flex-col min-h-0 ${fundo ? 'self-start' : ''}`}>
           <header className="text-center pb-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold leading-tight">{MESES[mes]} de {ANO}</h1>
+            <h1 className="text-xl sm:text-2xl font-extrabold leading-tight text-[#14249F] pb-1 border-b-[3px] border-[#E40520] inline-block">{MESES[mes]} de {ANO}</h1>
             <p className="text-xs tabular-nums" style={{ color: TINTA_SUAVE }}>
               {LETIVOS_MES[mes] > 0 ? `${LETIVOS_MES[mes]} dias letivos · ${acumulado} de ${TOTAL_LETIVOS} no ano` : 'Sem dias letivos'}
             </p>
           </header>
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5 flex-1 min-h-0 content-start">
             {DIAS_SEMANA_CURTO.map((d, i) => (
-              <div key={d} className={`text-center text-[11px] font-bold pb-0.5 ${i === 0 || i === 6 ? 'text-[#8A8456]' : 'text-[#5B6B63]'}`}>{d}</div>
+              <div key={d} className={`text-center text-[11px] font-bold pb-0.5 ${i === 0 || i === 6 ? 'text-[#8A8456]' : 'text-[#4E5887]'}`}>{d}</div>
             ))}
             {celulasDoMes(mes).map((dia, i) => {
               if (dia === null) return <div key={`v${i}`} />;
@@ -96,12 +96,12 @@ export function CalendarioWidget() {
                   style={{
                     background: cat ? cat.cor : fds ? FIM_DE_SEMANA : '#fff',
                     color: cat ? cat.texto : fds ? '#6B6637' : TINTA,
-                    border: cat ? '1px solid rgba(16,35,26,0.14)' : `1px solid ${fds ? '#EDEBC2' : '#E4EEE8'}`,
-                    boxShadow: ehHoje ? '0 0 0 3px #10231A' : undefined,
+                    border: cat ? '1px solid rgba(10,20,97,0.14)' : `1px solid ${fds ? '#EDEBC2' : '#E1E5F6'}`,
+                    boxShadow: ehHoje ? '0 0 0 3px #0A1461' : undefined,
                   }}
                 >
                   {dia}
-                  {ehHoje && <span aria-hidden className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#10231A] border-2 border-white" />}
+                  {ehHoje && <span aria-hidden className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#0A1461] border-2 border-white" />}
                 </div>
               );
             })}
@@ -111,11 +111,11 @@ export function CalendarioWidget() {
         {/* Hoje + eventos + legenda */}
         <div className="flex flex-col gap-3 sm:gap-4 min-h-0">
           {diaDestaque && (
-            <section className="bg-white rounded-[20px] border border-[#DCEBE2] p-3 sm:p-4 flex flex-col gap-2 shrink-0">
+            <section className="bg-white rounded-[20px] border border-[#D5DBF5] p-3 sm:p-4 flex flex-col gap-2 shrink-0">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-[15px] font-extrabold leading-tight">Hoje · {dataLonga(diaDestaque).replace(/^./, c => c.toUpperCase())}</h2>
                 {status && (
-                  <span className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${ehSemAula(status) ? 'bg-[#FDECEA] text-[#8A1C12]' : 'bg-[#E3F8EC] text-[#0B5C31]'}`}>{status}</span>
+                  <span className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${ehSemAula(status) ? 'bg-[#FDECEA] text-[#8A1C12]' : 'bg-[#E4E8FB] text-[#14249F]'}`}>{status}</span>
                 )}
               </div>
               {evsHoje.length > 0 ? (
@@ -133,7 +133,7 @@ export function CalendarioWidget() {
             </section>
           )}
 
-          <section className="bg-white rounded-[20px] border border-[#DCEBE2] p-3 sm:p-4 flex flex-col gap-1.5 flex-1 min-h-0">
+          <section className="bg-white rounded-[20px] border border-[#D5DBF5] p-3 sm:p-4 flex flex-col gap-1.5 flex-1 min-h-0">
             <h2 className="text-[13px] font-extrabold" style={{ color: TINTA_SUAVE }}>Neste mês</h2>
             {eventosMes.length === 0 ? (
               <p className="text-sm" style={{ color: TINTA_SUAVE }}>Nenhum evento registrado em {MESES[mes].toLowerCase()}.</p>
@@ -146,7 +146,7 @@ export function CalendarioWidget() {
                     <li key={`${ev.ini}-${i}`} className={`flex items-stretch gap-2.5 ${passou ? 'opacity-50' : ''}`}>
                       <span
                         className="shrink-0 min-w-[3.4rem] px-2 rounded-xl flex items-center justify-center text-[13px] font-extrabold tabular-nums text-center"
-                        style={c.cor === 'transparent' ? { border: '1.5px dashed #9AA8A0', color: TINTA } : { background: c.cor, color: c.texto }}
+                        style={c.cor === 'transparent' ? { border: '1.5px dashed #9AA2C4', color: TINTA } : { background: c.cor, color: c.texto }}
                       >
                         {rotuloIntervalo(ev)}
                       </span>
@@ -159,7 +159,7 @@ export function CalendarioWidget() {
           </section>
 
           {mostrarLegenda && (
-            <section className="bg-white rounded-[20px] border border-[#DCEBE2] p-3 shrink-0">
+            <section className="bg-white rounded-[20px] border border-[#D5DBF5] p-3 shrink-0">
               <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
                 <li className="flex items-center gap-2 text-[11px] font-semibold">
                   <span aria-hidden className="w-3.5 h-3.5 rounded-[4px] shrink-0" style={{ background: FIM_DE_SEMANA, border: '1px solid #EDEBC2' }} />
