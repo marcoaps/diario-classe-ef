@@ -57,6 +57,14 @@ async function comprimirImagemParaIA(file: File, maxLado = 1600, qualidade = 0.7
   }
 }
 
+// "8º Ano E", "8°E", "8 E" -> "8E" (mesma regra do normalizarTurma das outras telas).
+function turmaCurta(turma: string): string {
+  const t = turma.trim();
+  if (/^\d+[A-Z]$/i.test(t)) return t.toUpperCase();
+  const m = t.match(/(\d+).*?([A-Z])$/i);
+  return m ? `${m[1]}${m[2].toUpperCase()}` : t.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+}
+
 function lerConteudoQr(lido: string): { codigo: string; turma: string } {
   const [codigo, turma] = lido.trim().split('|');
   return { codigo: codigo.trim(), turma: (turma || '').trim() };
@@ -183,14 +191,17 @@ export function AvaliacaoCorrigir() {
       setLoading(false);
       setProfessorNome(prev => prev || av?.professor || '');
       if (av) {
+        // No cadastro a turma pode estar como "8E" ou "8º Ano E": busca todos
+        // e compara pela forma curta, senão algumas turmas vêm sem alunos.
+        const turmas = turmasDoValor(av.turma_id);
         const { data: als } = await supabase
           .from('alunos')
-          .select('id, nome, numero_chamada, turma_id')
-          .in('turma_id', turmasDoValor(av.turma_id))
-          .order('turma_id')
-          .order('numero_chamada');
-        setAlunosAv(als || []);
-        const turmas = turmasDoValor(av.turma_id);
+          .select('id, nome, numero_chamada, turma_id');
+        const daAvaliacao = ((als || []) as Aluno[])
+          .map(a => ({ ...a, turma_id: turmaCurta(a.turma_id || '') }))
+          .filter(a => turmas.includes(a.turma_id))
+          .sort((a, b) => a.turma_id.localeCompare(b.turma_id) || (a.numero_chamada ?? 999) - (b.numero_chamada ?? 999));
+        setAlunosAv(daAvaliacao);
         if (turmas.length === 1) setTurmaFiltro(turmas[0]);
         await carregarAlunosJaCorrigidos();
       }
