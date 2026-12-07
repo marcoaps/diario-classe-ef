@@ -623,8 +623,11 @@ export function GradeReport() {
       const nomeTurma = turma.replace(/([0-9]+)([A-Z])/, '$1o-$2'); // eslint-disable-line
       doc.save('Notas-' + bimestre + 'oBimestre-' + nomeTurma + '.pdf');
     } catch (err) {
-      alert('Erro ao gerar PDF.');
       console.error(err);
+      const msg = (err as Error)?.message || String(err);
+      alert(/dynamically imported module|Failed to fetch|Importing a module script/i.test(msg)
+        ? 'O app foi atualizado. Recarregue a página (F5) e gere o PDF de novo.'
+        : 'Erro ao gerar PDF: ' + msg);
     } finally {
       setGerandoPdf(false);
     }
