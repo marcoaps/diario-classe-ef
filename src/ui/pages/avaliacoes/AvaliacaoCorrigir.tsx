@@ -23,6 +23,40 @@ import { discursivasNaFolha, marcaColunaDe, folhaV2, folhaV3, layoutCardV3 } fro
 // ============================================================================
 
 /** O QR da folha é "codigo" (formato antigo) ou "codigo|turma" (folha de uma turma). */
+// Reduz a foto antes de mandar pra IA (limite de 4,5 MB por requisição na
+// Vercel). Devolve o base64 puro de um JPEG com no máximo `maxLado` px no
+// lado maior. Se o navegador não conseguir processar, usa o arquivo original.
+async function comprimirImagemParaIA(file: File, maxLado = 1600, qualidade = 0.75): Promise<string> {
+  const lerOriginal = () => new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve((reader.result as string).split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    URL.revokeObjectURL(url);
+    const escala = Math.min(1, maxLado / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * escala);
+    canvas.height = Math.round(img.naturalHeight * escala);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return lerOriginal();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', qualidade).split(',')[1];
+  } catch {
+    return lerOriginal();
+  }
+}
+
 function lerConteudoQr(lido: string): { codigo: string; turma: string } {
   const [codigo, turma] = lido.trim().split('|');
   return { codigo: codigo.trim(), turma: (turma || '').trim() };
@@ -561,12 +595,11 @@ export function AvaliacaoCorrigir() {
     setJustificativaIA('');
     setSugerindoNotaIA(true);
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve((reader.result as string).split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      // A foto da câmera do celular (vários MB) em base64 passa do limite de
+      // 4,5 MB das funções da Vercel ("Request Entity Too Large"). Reduz pra
+      // no máximo 1600 px no lado maior em JPEG — fica com algumas centenas
+      // de KB e a letra manuscrita continua legível pra IA.
+      const base64 = await comprimirImagemParaIA(file);
 
       const numeros = Array.from({ length: avaliacao.quantidade_discursivas }, (_, i) => avaliacao.quantidade_objetivas + i + 1);
       const valorMax = avaliacao.valor_total_discursivas;
@@ -595,14 +628,21 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
           messages: [{
             role: 'user',
             content: [
-              { type: 'image', source: { type: 'base64', media_type: file.type || 'image/jpeg', data: base64 } },
+              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64 } },
               { type: 'text', text: prompt },
             ],
           }],
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data?.error?.message || data?.error || `erro ${resp.status}`);
+      // Lê como texto primeiro: quando a Vercel recusa a requisição, ela
+      // responde em texto puro, e resp.json() quebraria com "not valid JSON".
+      const corpo = await resp.text();
+      let data: any = null;
+      try { data = JSON.parse(corpo); } catch { /* resposta não-JSON */ }
+      if (!resp.ok || !data) {
+        if (resp.status === 413) throw new Error('a foto ficou grande demais. Tente recortar só a área das discursivas.');
+        throw new Error(data?.error?.message || data?.error || corpo.slice(0, 120) || `erro ${resp.status}`);
+      }
       const texto = (data.content?.[0]?.text || '').trim();
       if (!texto) throw new Error('a IA devolveu uma resposta vazia');
       const semCercas = texto.replace(/```json|```/gi, '').trim();
