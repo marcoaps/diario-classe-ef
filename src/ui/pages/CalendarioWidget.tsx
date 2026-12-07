@@ -62,15 +62,15 @@ export function CalendarioWidget() {
   return (
     <div
       className={fundo
-        ? 'h-screen overflow-hidden p-8 flex justify-end'
+        ? 'h-screen overflow-hidden p-8 pb-16 flex justify-end'
         : 'min-h-screen lg:h-screen lg:overflow-hidden bg-[#EEF1FB] p-3 sm:p-4'}
       style={{ color: TINTA, ...(fundo ? { background: 'linear-gradient(135deg,#0A1461 0%,#14249F 60%,#2433B8 100%)' } : {}) }}
     >
       <div className={fundo
         ? 'h-full w-[52%] grid gap-4 grid-cols-[1.1fr_1fr]'
         : 'h-full grid gap-3 sm:gap-4 lg:grid-cols-[minmax(320px,1.1fr)_minmax(300px,1fr)]'}>
-        {/* Mês (no modo papel de parede, com a logo da escola logo abaixo) */}
-        <div className="flex flex-col min-h-0">
+        {/* Mês (no modo papel de parede, com a logo da escola ao lado, no topo) */}
+        <div className="relative flex flex-col min-h-0">
         <section className={`bg-white rounded-[20px] border border-[#D5DBF5] p-3 sm:p-4 flex flex-col min-h-0 ${fundo ? 'shrink-0' : 'flex-1'}`}>
           <header className="text-center pb-2">
             <h1 className="text-xl sm:text-2xl font-extrabold leading-tight text-[#14249F] pb-1 border-b-[3px] border-[#E40520] inline-block">{MESES[mes]} de {ANO}</h1>
@@ -109,13 +109,11 @@ export function CalendarioWidget() {
           </div>
         </section>
         {fundo && (
-          <div className="flex-1 min-h-0 flex items-center justify-center py-6">
-            <img
-              src="/logo-iop.png"
-              alt="Escola Estadual Instituto Odilon Pratagi"
-              className="h-full max-h-[400px] aspect-square object-contain rounded-full bg-white p-2"
-            />
-          </div>
+          <img
+            src="/logo-iop.png"
+            alt="Escola Estadual Instituto Odilon Pratagi"
+            className="absolute top-0 right-full mr-6 w-[300px] h-[300px] object-contain rounded-full bg-white p-1.5"
+          />
         )}
         </div>
 
