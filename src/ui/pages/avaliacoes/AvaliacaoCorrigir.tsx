@@ -925,7 +925,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     return { left: '22%', right: '22%', top: '8%', bottom: '8%' };
   })();
   return (
-    <div className={['py-4 space-y-4', (etapa === 'identificar' || etapa === 'lendo_bolhas') && modoCamera ? 'pb-24' : ''].join(' ')}>
+    <div className="py-4 pb-32 space-y-4">
       <div className="flex items-center gap-2">
         <button onClick={() => { pararCamera(); navigate('/avaliacoes'); }} className="p-1 rounded-lg text-on-surface-variant">
           <ArrowLeft className="w-5 h-5" />
@@ -1298,7 +1298,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
             </button>
             <button onClick={salvar} disabled={salvando}
               className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-on-primary font-semibold disabled:opacity-60">
-              <Save className="w-4 h-4" /> {salvando ? 'Salvando...' : 'Confirmar e salvar'}
+              <Save className="w-4 h-4" /> {salvando ? 'Salvando...' : alunoSelecionado ? 'Salvar e lançar nota' : 'Confirmar e salvar'}
             </button>
           </div>
         </div>
