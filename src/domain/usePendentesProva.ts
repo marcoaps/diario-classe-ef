@@ -1,7 +1,7 @@
 import { notaEfetiva } from './atrasoProva';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../data/supabase';
-import { filtrarTransferenciasEfetivas } from './situacaoAluno';
+import { filtrarTransferenciasEfetivas, chaveNomeSituacao } from './situacaoAluno';
 import { useRelatorioFrequencia, type Bimestre, type AlunoFrequencia } from './useRelatorioFrequencia';
 import type { OrigemProva } from './resumoProvasTurma';
 
@@ -39,7 +39,28 @@ export type Envio = { prova_id: string; turma_id: string; aluno_numero: number |
 export type AvaliacaoImpressa = { id: string; titulo: string; bimestre: string | null; valor_total_objetivas: number | null; valor_total_discursivas: number | null };
 export type CorrecaoImpressa = { avaliacao_id: string; aluno_id: string; nota_final: number | null };
 
+export type NotaDoDiario = { turma: string; bimestre: number; nome: string; nota: number | null; nota_ef: number | null };
+
+// Todas as notas já gravadas no Diário. O Supabase devolve no máximo 1000
+// linhas por consulta, e são 18 turmas x 4 bimestres: lê em páginas.
+async function buscarNotasDoDiario(): Promise<NotaDoDiario[]> {
+  const PAGINA = 1000;
+  const todas: NotaDoDiario[] = [];
+  for (let de = 0; ; de += PAGINA) {
+    const { data, error } = await supabase.from('notas')
+      .select('turma, bimestre, nome, nota, nota_ef')
+      .or('nota.gt.0,nota_ef.gt.0')
+      .order('turma').order('bimestre').order('nome')
+      .range(de, de + PAGINA - 1);
+    if (error) throw error;
+    todas.push(...((data || []) as NotaDoDiario[]));
+    if (!data || data.length < PAGINA) return todas;
+  }
+}
+
 export interface ContextoPendentesProva {
+  /** Notas já gravadas no Diário (quem tem nota não fica pendente). */
+  notasDiario: NotaDoDiario[];
   nomesExcluidos: Set<string>; // transferidos/remanejados — turma|nome
   nomesTransferidos: Set<string>; // só os transferidos — turma|nome
   aeeNomes: Set<string>;
@@ -51,7 +72,7 @@ export interface ContextoPendentesProva {
   pronto?: boolean;
   /** Falha ao ler as provas ou os envios. */
   erro?: string | null;
-  /** Rebusca só as respostas da prova online (usado pelo Painel ao Vivo). */
+  /** Rebusca as respostas da prova online e as notas (usado pelo Painel ao Vivo). */
   recarregarEnvios?: () => Promise<void>;
 }
 
@@ -67,10 +88,14 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
   const [avaliacoesImpressas, setAvaliacoesImpressas] = useState<AvaliacaoImpressa[]>([]);
   const [correcoesImpressas, setCorrecoesImpressas] = useState<CorrecaoImpressa[]>([]);
 
+  const [notasDiario, setNotasDiario] = useState<NotaDoDiario[]>([]);
+
   const [terminadas, setTerminadas] = useState(0);
   const [erro, setErro] = useState<string | null>(null);
 
   const recarregarEnvios = useCallback(async () => {
+    // Se a leitura falhar, mantém as notas que já estavam na tela.
+    await buscarNotasDoDiario().then(setNotasDiario).catch(() => {});
     const { data: resp, error } = await supabase.from('respostas').select('*');
     if (error || !resp) return;
     setEnvios(resp.map((r: any) => ({ ...r, nota: notaEfetiva(r) })));
@@ -78,6 +103,7 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
 
   useEffect(() => {
     const terminou = () => setTerminadas(n => n + 1);
+    buscarNotasDoDiario().then(setNotasDiario).catch(e => setErro(e.message)).finally(terminou);
     (async () => {
       const { data: aee } = await supabase.from('alunos_especiais').select('nome');
       const { data: transf } = await supabase.from('notas').select('nome, turma, situacao, data_situacao').or('situacao.ilike.%transferi%,situacao.ilike.%remanej%');
@@ -119,16 +145,17 @@ export function useContextoPendentesProva(): ContextoPendentesProva {
     })().finally(terminou);
   }, []);
 
-  return { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, pronto: terminadas >= 3, erro, recarregarEnvios };
+  return { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, notasDiario, pronto: terminadas >= 4, erro, recarregarEnvios };
 }
 
 // Pra uma turma+bimestre, calcula quem precisa fazer a prova (farao), quem
 // está dispensado pela presença (naoFarao) e quem já fez a prova -- online
 // ou impressa já corrigida e vinculada (fizeramOnline, nome mantido; não
-// entra em farao nem em naoFarao).
+// entra em farao nem em naoFarao). Quem não fez mas já tem nota no Diário
+// por outro caminho (lançamento, frequência, trabalho) vai pra comNota.
 export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: ContextoPendentesProva) {
   const { alunos: alunosBrutos, loading, erro } = useRelatorioFrequencia(turmaId, bimestre);
-  const { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas } = ctx;
+  const { nomesExcluidos, nomesTransferidos, aeeNomes, provasOnline, envios, avaliacoesImpressas, correcoesImpressas, notasDiario } = ctx;
 
   // Transferido/remanejado: exclui de vez, só vale na turma em que a situação
   // foi registrada (quem mudou de turma continua fazendo a prova na atual).
@@ -210,8 +237,21 @@ export function usePendentesProva(turmaId: string, bimestre: Bimestre, ctx: Cont
   const fizeramOnline = alunos
     .filter(a => precisaFazerProva(a) && notasOnline.has(a.id))
     .map(a => ({ ...a, nota: notasOnline.get(a.id) ?? null, enviado_em: datas.get(a.id) ?? null }));
-  const farao = alunos.filter(a => precisaFazerProva(a) && !notasOnline.has(a.id));
+  // A mesma nota que a tela Notas mostra (nota; sem ela, nota_ef). 0,0 não conta.
+  const notaPorNome = new Map<string, number>();
+  for (const n of notasDiario) {
+    if (chaveTurma(n.turma) !== turmaChave || Number(n.bimestre) !== Number(bimestre)) continue;
+    const valor = Number(n.nota ?? n.nota_ef ?? 0);
+    const k = chaveNomeSituacao(n.nome);
+    if (valor > (notaPorNome.get(k) ?? 0)) notaPorNome.set(k, valor);
+  }
+  const semProva = alunos.filter(a => precisaFazerProva(a) && !notasOnline.has(a.id));
+  const comNota = semProva
+    .filter(a => notaPorNome.has(chaveNomeSituacao(a.nome)))
+    .map(a => ({ ...a, nota: notaPorNome.get(chaveNomeSituacao(a.nome))! }));
+  const farao = semProva.filter(a => !notaPorNome.has(chaveNomeSituacao(a.nome)));
   const dispensados = alunos.filter(a => !precisaFazerProva(a));
 
-  return { loading, erro, alunos, transferidos, isAEE, farao, dispensados, fizeramOnline, notasOnline, origens };
+  // Antes das notas chegarem, a lista mostraria como pendente quem já tem nota.
+  return { loading: loading || ctx.pronto === false, erro, alunos, transferidos, isAEE, farao, comNota, dispensados, fizeramOnline, notasOnline, origens };
 }

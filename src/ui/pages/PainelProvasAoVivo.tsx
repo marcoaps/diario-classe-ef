@@ -17,10 +17,10 @@ const ANOS = ['6', '7', '8', '9'];
 const POLL_MS = 45_000;
 
 type FezAluno = AlunoFrequencia & { nota: number | null; enviado_em?: string | null; impressa?: boolean };
-type ResultadoTurma = { loading: boolean; farao: AlunoFrequencia[]; fizeram: FezAluno[]; aee: Set<string> };
+type ResultadoTurma = { loading: boolean; farao: AlunoFrequencia[]; fizeram: FezAluno[]; comNota: FezAluno[]; aee: Set<string> };
 type Linha = {
   id: string; turma: string; numero: number | null; nome: string; aee: boolean;
-  fez: boolean; impressa: boolean; nota: number | null; enviadoEm: string | null;
+  fez: boolean; outraNota: boolean; impressa: boolean; nota: number | null; enviadoEm: string | null;
 };
 type StatusFiltro = 'todos' | 'pendentes' | 'fizeram';
 type Ordem = 'nome' | 'turma' | 'status' | 'nota' | 'hora';
@@ -29,12 +29,12 @@ function Coletor({ turmaId, bimestre, contexto, onResultado }: {
   turmaId: string; bimestre: Bimestre; contexto: ReturnType<typeof useContextoPendentesProva>;
   onResultado: (turma: string, r: ResultadoTurma) => void;
 }) {
-  const { loading, farao, fizeramOnline, isAEE, origens } = usePendentesProva(turmaId, bimestre, contexto);
+  const { loading, farao, comNota, fizeramOnline, isAEE, origens } = usePendentesProva(turmaId, bimestre, contexto);
   // A chave inclui nota e horário: um reenvio com nota maior também precisa atualizar a tela.
-  const chave = `${loading}|${farao.map(a => a.id).join(',')}|${fizeramOnline.map(a => `${a.id}:${a.nota}:${a.enviado_em ?? ''}`).join(',')}`;
+  const chave = `${loading}|${farao.map(a => a.id).join(',')}|${fizeramOnline.map(a => `${a.id}:${a.nota}:${a.enviado_em ?? ''}`).join(',')}|${comNota.map(a => `${a.id}:${a.nota}`).join(',')}`;
   useEffect(() => {
-    const aee = new Set<string>([...farao, ...fizeramOnline].filter(a => isAEE(a)).map(a => a.id));
-    onResultado(turmaId, { loading, farao, fizeram: fizeramOnline.map(a => ({ ...a, impressa: !origens.get(a.id)?.has('online') })) as FezAluno[], aee });
+    const aee = new Set<string>([...farao, ...comNota, ...fizeramOnline].filter(a => isAEE(a)).map(a => a.id));
+    onResultado(turmaId, { loading, farao, fizeram: fizeramOnline.map(a => ({ ...a, impressa: !origens.get(a.id)?.has('online') })) as FezAluno[], comNota, aee });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave, turmaId]);
   return null;
@@ -52,6 +52,8 @@ const fmtHora = (iso: string | null) => {
   return mesmoDia ? `hoje ${hm}` : `${formatarDataAcre(d).slice(0, 5)} ${hm}`;
 };
 const nomeTurma = (t: string) => t;
+// Fora da lista de pendentes: fez a prova ou já tem nota no Diário.
+const resolvido = (l: Linha) => l.fez || l.outraNota;
 
 export function PainelProvasAoVivo() {
   const { classRooms } = useStore();
@@ -128,13 +130,17 @@ export function PainelProvasAoVivo() {
     if (!r) return [];
     const pend = r.farao.map(a => ({
       id: a.id, turma: t, numero: a.numero_chamada != null ? Number(a.numero_chamada) : null, nome: a.nome,
-      aee: r.aee.has(a.id), fez: false, impressa: false, nota: null, enviadoEm: null,
+      aee: r.aee.has(a.id), fez: false, outraNota: false, impressa: false, nota: null, enviadoEm: null,
+    }));
+    const tem = r.comNota.map(a => ({
+      id: a.id, turma: t, numero: a.numero_chamada != null ? Number(a.numero_chamada) : null, nome: a.nome,
+      aee: r.aee.has(a.id), fez: false, outraNota: true, impressa: false, nota: a.nota, enviadoEm: null,
     }));
     const fez = r.fizeram.map(a => ({
       id: a.id, turma: t, numero: a.numero_chamada != null ? Number(a.numero_chamada) : null, nome: a.nome,
-      aee: r.aee.has(a.id), fez: true, impressa: !!a.impressa, nota: a.nota, enviadoEm: a.enviado_em ?? null,
+      aee: r.aee.has(a.id), fez: true, outraNota: false, impressa: !!a.impressa, nota: a.nota, enviadoEm: a.enviado_em ?? null,
     }));
-    return [...pend, ...fez];
+    return [...pend, ...tem, ...fez];
   }), [turmas, resultados]);
 
   const turmasDoAno = useMemo(() => ano === 'todos' ? turmas : turmas.filter(t => chaveTurma(t).startsWith(ano)), [turmas, ano]);
@@ -143,7 +149,7 @@ export function PainelProvasAoVivo() {
     (turma !== 'todas' ? l.turma === turma : ano === 'todos' || chaveTurma(l.turma).startsWith(ano))), [linhas, turma, ano]);
 
   const total = noEscopo.length;
-  const fizeram = noEscopo.filter(l => l.fez).length;
+  const fizeram = noEscopo.filter(resolvido).length;
   const restam = total - fizeram;
   const pct = total === 0 ? 0 : Math.round((fizeram / total) * 100);
   const escopo = turma !== 'todas' ? nomeTurma(turma) : ano !== 'todos' ? `${ano}º ano` : 'todas as turmas';
@@ -151,7 +157,7 @@ export function PainelProvasAoVivo() {
   const visiveis = useMemo(() => {
     const q = normNome(busca);
     const lista = noEscopo.filter(l =>
-      (status === 'todos' || (status === 'pendentes' ? !l.fez : l.fez)) && (!q || normNome(l.nome).includes(q)));
+      (status === 'todos' || (status === 'pendentes' ? !resolvido(l) : resolvido(l))) && (!q || normNome(l.nome).includes(q)));
     const dir = desc ? -1 : 1;
     const cmpNome = (a: Linha, b: Linha) => a.nome.localeCompare(b.nome, 'pt-BR');
     const cmpTurma = (a: Linha, b: Linha) => a.turma.localeCompare(b.turma, 'pt-BR', { numeric: true }) || (a.numero ?? 999) - (b.numero ?? 999);
@@ -159,7 +165,7 @@ export function PainelProvasAoVivo() {
       let c = 0;
       if (ordem === 'nome') c = cmpNome(a, b);
       else if (ordem === 'turma') c = cmpTurma(a, b);
-      else if (ordem === 'status') c = (Number(a.fez) - Number(b.fez)) || cmpTurma(a, b);
+      else if (ordem === 'status') c = (Number(resolvido(a)) - Number(resolvido(b))) || cmpTurma(a, b);
       else if (ordem === 'nota') c = ((a.nota ?? -1) - (b.nota ?? -1)) || cmpNome(a, b);
       else c = (a.enviadoEm ?? '').localeCompare(b.enviadoEm ?? '') || cmpNome(a, b);
       return c * dir;
@@ -217,7 +223,7 @@ export function PainelProvasAoVivo() {
           </div>
           <div>
             <p className="text-2xl sm:text-3xl font-black text-green-700 tabular-nums whitespace-nowrap">{fizeram}<span className="text-sm font-bold text-green-700"> {pct}%</span></p>
-            <p className="text-xs font-semibold text-on-surface-variant leading-tight">Concluíram (online)</p>
+            <p className="text-xs font-semibold text-on-surface-variant leading-tight">Fizeram ou têm nota</p>
           </div>
           <div>
             <p className="text-2xl sm:text-3xl font-black text-amber-700 tabular-nums">{restam}</p>
@@ -230,7 +236,7 @@ export function PainelProvasAoVivo() {
         <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5 flex-wrap">
           {carregando ? <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> : null}
           {escopo === 'todas as turmas' ? 'Bate com o Word “só pendentes” de Alunos para a Prova.' : `Recorte: ${escopo}. Escolha “Todas” para bater com o Word “só pendentes”.`}
-          {' '}“Concluíram” inclui prova impressa já corrigida.
+          {' '}Quem já tem nota no Diário não fica pendente.
           {ultimaAtualizacao ? ` Atualizado às ${formatarHoraAcre(ultimaAtualizacao)}.` : ''}
         </p>
       </section>
@@ -269,7 +275,7 @@ export function PainelProvasAoVivo() {
               className="w-full min-h-11 bg-surface-container border border-outline-variant rounded-xl pl-9 pr-3 text-sm font-medium text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary" />
           </label>
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Situação">
-            {([['todos', 'Todos'], ['pendentes', 'Pendentes'], ['fizeram', 'Fizeram']] as [StatusFiltro, string][]).map(([v, l]) => (
+            {([['todos', 'Todos'], ['pendentes', 'Pendentes'], ['fizeram', 'Com nota']] as [StatusFiltro, string][]).map(([v, l]) => (
               <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)} className={cn(chip(status === v), 'min-h-11')}>{l}</button>
             ))}
           </div>
@@ -332,15 +338,15 @@ export function PainelProvasAoVivo() {
                     {l.aee ? <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 shrink-0">AEE</span> : null}
                   </span>
                   <span className={cn('justify-self-end @xl:justify-self-start inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap',
-                    l.fez ? 'bg-green-50 text-green-800 border-green-200' : 'bg-amber-50 text-amber-800 border-amber-300')}>
-                    {l.fez ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Printer className="w-3.5 h-3.5" />}
-                    {l.fez ? (<>Fez<span className="hidden @xl:inline">{l.impressa ? ' (impressa)' : ' online'}</span></>) : (<>Pendente<span className="hidden @xl:inline"> · impressa</span></>)}
+                    resolvido(l) ? 'bg-green-50 text-green-800 border-green-200' : 'bg-amber-50 text-amber-800 border-amber-300')}>
+                    {resolvido(l) ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Printer className="w-3.5 h-3.5" />}
+                    {l.outraNota ? 'Tem nota' : l.fez ? (<>Fez<span className="hidden @xl:inline">{l.impressa ? ' (impressa)' : ' online'}</span></>) : (<>Pendente<span className="hidden @xl:inline"> · impressa</span></>)}
                   </span>
-                  <span className="hidden @xl:block text-sm font-black tabular-nums text-on-surface text-right">{l.fez ? fmtNota(l.nota) : ''}</span>
+                  <span className="hidden @xl:block text-sm font-black tabular-nums text-on-surface text-right">{resolvido(l) ? fmtNota(l.nota) : ''}</span>
                   <span className="hidden @xl:block text-xs text-on-surface-variant text-right">{l.fez ? fmtHora(l.enviadoEm) : ''}</span>
                   <span className="@xl:hidden col-span-2 flex items-center justify-between text-xs text-on-surface-variant">
                     <span>{l.turma}{l.numero ? ` · nº ${l.numero}` : ''}</span>
-                    {l.fez ? <span><b className="text-on-surface tabular-nums">{fmtNota(l.nota)}</b>{l.enviadoEm ? ` · ${fmtHora(l.enviadoEm)}` : ''}</span> : null}
+                    {resolvido(l) ? <span><b className="text-on-surface tabular-nums">{fmtNota(l.nota)}</b>{l.enviadoEm ? ` · ${fmtHora(l.enviadoEm)}` : ''}</span> : null}
                   </span>
                 </li>
               ))}

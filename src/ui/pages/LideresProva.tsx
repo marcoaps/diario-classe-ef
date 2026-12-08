@@ -16,6 +16,7 @@ function formatarTurma(t: string) { return t.replace(/(\d+)/, '$1º'); }
 type StatusAluno =
   | { tipo: 'fez'; nota: number | null }
   | { tipo: 'pendente' }
+  | { tipo: 'temNota' }
   | { tipo: 'dispensado' };
 
 // Página pública (sem login), pros líderes de turma acompanharem a prova
@@ -24,7 +25,7 @@ type StatusAluno =
 // Acesso: /lideres-prova/:turma (link individual, travado numa turma só —
 // pra distribuir um link por líder) ou /lideres-prova (escolhe a turma).
 function PainelTurma({ turmaId, bimestre, contexto }: { turmaId: string; bimestre: Bimestre; contexto: ContextoPendentesProva }) {
-  const { loading, erro, alunos, isAEE, farao, dispensados, fizeramOnline } = usePendentesProva(turmaId, bimestre, contexto);
+  const { loading, erro, alunos, isAEE, farao, comNota, dispensados, fizeramOnline } = usePendentesProva(turmaId, bimestre, contexto);
 
   if (loading) return (
     <div className="flex items-center justify-center py-10 text-on-surface-variant"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
@@ -36,12 +37,13 @@ function PainelTurma({ turmaId, bimestre, contexto }: { turmaId: string; bimestr
   // já fez a prova online, ou um selo de status (Pendente/Dispensado).
   const statusPorAluno = new Map<string, StatusAluno>();
   farao.forEach(a => statusPorAluno.set(a.id, { tipo: 'pendente' }));
+  comNota.forEach(a => statusPorAluno.set(a.id, { tipo: 'temNota' }));
   dispensados.forEach(a => statusPorAluno.set(a.id, { tipo: 'dispensado' }));
   fizeramOnline.forEach(a => statusPorAluno.set(a.id, { tipo: 'fez', nota: a.nota }));
 
   const cards = [
     { label: 'Pendentes', n: farao.length, bg: 'bg-red-50', border: 'border-red-200', texto: 'text-red-700' },
-    { label: 'Já fizeram', n: fizeramOnline.length, bg: 'bg-green-50', border: 'border-green-200', texto: 'text-green-700' },
+    { label: 'Já têm nota', n: fizeramOnline.length + comNota.length, bg: 'bg-green-50', border: 'border-green-200', texto: 'text-green-700' },
     { label: 'Dispensados', n: dispensados.length, bg: 'bg-surface-container', border: 'border-outline-variant', texto: 'text-on-surface-variant' },
   ];
 
@@ -75,6 +77,8 @@ function PainelTurma({ turmaId, bimestre, contexto }: { turmaId: string; bimestr
                 </span>
                 {status?.tipo === 'fez' ? (
                   <span className="text-sm font-black text-green-700 shrink-0">{status.nota != null ? status.nota.toFixed(1).replace('.', ',') : '—'}</span>
+                ) : status?.tipo === 'temNota' ? (
+                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 shrink-0">Tem nota</span>
                 ) : status?.tipo === 'dispensado' ? (
                   <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant shrink-0">Dispensado</span>
                 ) : (

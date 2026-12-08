@@ -15,18 +15,18 @@ import {
 
 const BIMESTRES: Bimestre[] = [1, 2, 3, 4];
 
-type ResultadoTurma = { loading: boolean; farao: AlunoFrequencia[]; dispensados: AlunoFrequencia[]; fizeramOnline: (AlunoFrequencia & { nota: number | null })[] };
+type ResultadoTurma = { loading: boolean; farao: AlunoFrequencia[]; dispensados: AlunoFrequencia[]; comNota: (AlunoFrequencia & { nota: number })[]; fizeramOnline: (AlunoFrequencia & { nota: number | null })[] };
 
 function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
   turmaId: string; bimestre: Bimestre; contexto: ContextoPendentesProva;
   onResultado: (turma: string, r: ResultadoTurma) => void;
 }) {
-  const { loading, erro, alunos, isAEE, farao, dispensados, fizeramOnline } = usePendentesProva(turmaId, bimestre, contexto);
+  const { loading, erro, alunos, isAEE, farao, comNota, dispensados, fizeramOnline } = usePendentesProva(turmaId, bimestre, contexto);
   const naoFarao = dispensados.length;
 
-  const chave = `${loading}|${naoFarao}|${farao.map(a => a.id).join(',')}`;
+  const chave = `${loading}|${naoFarao}|${farao.map(a => a.id).join(',')}|${comNota.map(a => `${a.id}:${a.nota}`).join(',')}`;
   React.useEffect(() => {
-    onResultado(turmaId, { loading, farao, dispensados, fizeramOnline });
+    onResultado(turmaId, { loading, farao, comNota, dispensados, fizeramOnline });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave, turmaId]);
 
@@ -36,7 +36,7 @@ function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
         <Users className="w-4 h-4 text-on-surface-variant" />
         <h3 className="text-sm font-bold text-on-surface">{turmaId}</h3>
         <span className="text-xs text-on-surface-variant">
-          {loading ? 'calculando...' : `${farao.length} vão fazer • ${naoFarao} dispensados • ${fizeramOnline.length} já fizeram`}
+          {loading ? 'calculando...' : `${farao.length} vão fazer • ${naoFarao} dispensados • ${fizeramOnline.length} já fizeram • ${comNota.length} já têm nota`}
         </span>
       </div>
       {erro ? <p className="px-4 py-3 text-sm text-on-error-container bg-error-container">{erro}</p> : null}
@@ -45,7 +45,7 @@ function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
       ) : alunos.length === 0 ? (
         <p className="px-4 py-4 text-sm text-on-surface-variant text-center">Nenhum aluno encontrado para essa turma.</p>
       ) : farao.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-on-surface-variant text-center">Nenhum aluno com {LIMITE_PRESENCAS} presenças ({LIMITE_PRESENCAS / 2} dias de aula) ou menos.</p>
+        <p className="px-4 py-4 text-sm text-on-surface-variant text-center">Nenhum aluno pendente de prova.</p>
       ) : (
         <ul className="divide-y divide-outline-variant">
           {farao.map(a => (
@@ -64,6 +64,23 @@ function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
           ))}
         </ul>
       )}
+      {!loading && comNota.length > 0 ? (
+        <div className="border-t border-outline-variant bg-green-50/60 px-4 py-2.5">
+          <p className="text-[11px] font-bold text-green-800 flex items-center gap-1 mb-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Já têm nota no Diário ({comNota.length}) — não entram na lista nem no Word
+          </p>
+          <ul className="flex flex-col gap-1">
+            {comNota.map(a => (
+              <li key={a.id} className="flex items-center gap-2 text-xs text-green-900">
+                {a.numero_chamada ? <span className="font-mono text-green-700 w-6 text-right shrink-0">{a.numero_chamada}</span> : <span className="w-6 shrink-0" />}
+                <span className="truncate">{a.nome}</span>
+                <span className="font-bold tabular-nums ml-auto">{a.nota.toFixed(1).replace('.', ',')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {fizeramOnline.length > 0 ? (
         <div className="border-t border-outline-variant bg-green-50/60 px-4 py-2.5">
           <p className="text-[11px] font-bold text-green-800 flex items-center gap-1 mb-1.5">
@@ -194,6 +211,7 @@ export function AlunosProva() {
         const linhas: AlunoSituacaoExport[] = [
           ...r.farao.map(a => ({ numero_chamada: a.numero_chamada, nome: a.nome, situacao: 'Pendente', corFundo: COR_PENDENTE, corTexto: BRANCO })),
           ...r.dispensados.map(a => ({ numero_chamada: a.numero_chamada, nome: a.nome, situacao: 'Dispensado', corFundo: COR_DISPENSADO, corTexto: BRANCO })),
+          ...r.comNota.map(a => ({ numero_chamada: a.numero_chamada, nome: a.nome, situacao: a.nota.toFixed(1).replace('.', ','), corFundo: COR_FEZ })),
           ...r.fizeramOnline.map(a => ({ numero_chamada: a.numero_chamada, nome: a.nome, situacao: a.nota != null ? a.nota.toFixed(1).replace('.', ',') : '—', corFundo: COR_FEZ })),
         ].sort((a, b) => (a.numero_chamada ?? 999) - (b.numero_chamada ?? 999));
         return { turma: t, alunos: linhas };
