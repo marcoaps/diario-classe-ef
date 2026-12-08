@@ -15,9 +15,14 @@ export interface NotasTurmaImportada {
 
 const semAcentoMaiusculo = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
-export async function lerArquivoNotas(file: File): Promise<NotasTurmaImportada> {
+// Cada aba é uma turma (o arquivo das 18 turmas tem várias).
+export async function lerArquivoNotas(file: File): Promise<NotasTurmaImportada[]> {
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-  const linhas = XLSX.utils.sheet_to_json<any[]>(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: null });
+  return wb.SheetNames.map(aba => lerAba(file, wb.Sheets[aba]));
+}
+
+function lerAba(file: File, aba: XLSX.WorkSheet): NotasTurmaImportada {
+  const linhas = XLSX.utils.sheet_to_json<any[]>(aba, { header: 1, defval: null });
 
   // "Turma: 6ºF" -> "6F"
   const cab = linhas[1] || [];
@@ -51,12 +56,10 @@ export async function lerArquivoNotas(file: File): Promise<NotasTurmaImportada> 
   return { turma, bimestre, arquivo: file.name, modificadoEm: file.lastModified, alunos };
 }
 
-// Baixa a lista da tela Notas no mesmo formato que lerArquivoNotas entende.
-export function exportarNotasTurma(
-  turma: string,
-  bimestre: number,
-  alunos: { numero: number; nome: string; nota: number | null; faltas: number; situacao: string }[],
-) {
+export type AlunoExportado = { numero: number; nome: string; nota: number | null; faltas: number; situacao: string };
+
+// Lista da tela Notas no mesmo formato que lerArquivoNotas entende.
+function planilhaDaTurma(turma: string, bimestre: number, alunos: AlunoExportado[]): XLSX.WorkSheet {
   const linhas = alunos.map(a => {
     const fora = /transferi|remanej/i.test(a.situacao);
     const nota = fora
@@ -76,9 +79,19 @@ export function exportarNotasTurma(
   linhas.forEach((l, i) => {
     if (typeof l[2] === 'number') ws[XLSX.utils.encode_cell({ r: 4 + i, c: 2 })].z = '0.0';
   });
+  return ws;
+}
+
+export function exportarNotasTurma(turma: string, bimestre: number, alunos: AlunoExportado[]) {
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, `Bimestre ${bimestre}`);
+  XLSX.utils.book_append_sheet(wb, planilhaDaTurma(turma, bimestre, alunos), turma);
   XLSX.writeFile(wb, `Notas-${bimestre}BM-${turma}.xlsx`);
+}
+
+export function exportarNotasTodas(bimestre: number, turmas: { turma: string; alunos: AlunoExportado[] }[]) {
+  const wb = XLSX.utils.book_new();
+  turmas.forEach(t => XLSX.utils.book_append_sheet(wb, planilhaDaTurma(t.turma, bimestre, t.alunos), t.turma));
+  XLSX.writeFile(wb, `Notas-${bimestre}BM-todas.xlsx`);
 }
 
 // Várias versões da mesma turma/bimestre ("(1)", "(2)"…): fica a mais recente.

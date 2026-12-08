@@ -10,7 +10,7 @@ import { criarVerificadorAee } from "../../domain/alunosAee";
 import { buscarRemanejados, ehTransferenciaErroneaDeImportacao, saidaAnterior, chaveNomeSituacao, chavesCanonicasDeNomesCompativeis } from "../../domain/situacaoAluno";
 import { bimestreAtual } from "../../domain/useRelatorioFrequencia";
 import { formatarNome } from "../../utils/formatarNome";
-import { lerArquivoNotas, escolherMaisRecentes, salvarNotasImportadas, exportarNotasTurma, type NotasTurmaImportada } from "../../domain/importarNotasExcel";
+import { lerArquivoNotas, escolherMaisRecentes, salvarNotasImportadas, exportarNotasTurma, exportarNotasTodas, type NotasTurmaImportada, type AlunoExportado } from "../../domain/importarNotasExcel";
 
 const TURMAS = ["6F", "7B", "7C", "7D", "7E", "7F", "8A", "8B", "8C", "8D", "8E", "8F", "9A", "9B", "9C", "9D", "9E", "9F"];
 
@@ -96,6 +96,52 @@ async function buscarFaltasBimestre(turma: string, bimestre: number): Promise<Re
   }
 }
 
+// Lista de uma turma como aparece na tela Notas.
+async function montarListaNotas(turma: string, bimestre: number): Promise<AlunoNota[]> {
+  const data = await buscarNotas(turma, bimestre);
+  if (data.length === 0) return [];
+
+  // Busca faltas do app para o bimestre
+  const faltasPorNome = await buscarFaltasBimestre(turma, bimestre);
+
+  // "Foi Transferido" sem data em aluno remanejado de outra turma é erro de
+  // importação do Simaed (ver situacaoAluno.ts) — mostra como Em Curso.
+  const remanejados = await buscarRemanejados();
+  const situacaoReal = (d: any) =>
+    ehTransferenciaErroneaDeImportacao({ nome: d.nome, turma, situacao: d.situacao, data_situacao: d.data_situacao }, remanejados)
+      ? 'Em Curso' : (d.situacao || 'Em Curso');
+
+  // Linhas dos bimestres anteriores, para quem saiu antes e veio sem situação
+  const { data: anteriores, error: erroAnteriores } = await supabase
+    .from('notas').select('turma, bimestre, nome, nota, situacao, data_situacao')
+    .eq('turma', turma).lt('bimestre', bimestre);
+  if (erroAnteriores) throw erroAnteriores;
+
+  const linhas = data.map((d: any) => {
+    const situacao = situacaoReal(d);
+    if (d.nota != null || d.nota_ef != null || situacao !== 'Em Curso') return { ...d, situacao };
+    const saida = saidaAnterior<any>(d.nome, anteriores || [], remanejados);
+    return saida
+      ? { ...d, situacao: saida.situacao, data_situacao: saida.data_situacao }
+      : { ...d, situacao };
+  });
+
+  return linhas.map((d: any) => ({
+    num: d.numero,
+    nome: d.nome,
+    // Sem nota do Simaed, mostra a nota_ef calculada na tela de Relatórios.
+    nota: d.nota ?? d.nota_ef ?? null,
+    notaFrequencia: d.nota_ef ?? null,
+    situacao: d.situacao,
+    data_situacao: d.data_situacao || '',
+    faltas: faltasPorNome[d.nome?.toUpperCase()] ?? (d.faltas ?? 0),
+  }));
+}
+
+const paraExcel = (lista: AlunoNota[]): AlunoExportado[] => lista.map(a => ({
+  numero: a.num, nome: a.nome, nota: a.nota, faltas: a.faltas ?? 0, situacao: a.situacao,
+}));
+
 // Nota mínima para aprovação (a mesma da prova online).
 const NOTA_APROVACAO = 7;
 
@@ -128,12 +174,33 @@ export function GradeReport() {
     const lidos: NotasTurmaImportada[] = [];
     const erros: string[] = [];
     for (const f of files) {
-      try { lidos.push(await lerArquivoNotas(f)); } catch (err: any) { erros.push(err.message); }
+      try { lidos.push(...await lerArquivoNotas(f)); } catch (err: any) { erros.push(err.message); }
     }
     setExcelTurmas(escolherMaisRecentes(lidos));
     setExcelMsg(erros.length ? erros.join("\n") : null);
     setExcelBusy(false);
     e.target.value = "";
+  };
+
+  const [baixandoTodas, setBaixandoTodas] = useState(false);
+  const [avisoTodas, setAvisoTodas] = useState<string | null>(null);
+  const baixarExcelTodas = async () => {
+    setBaixandoTodas(true); setAvisoTodas(null);
+    try {
+      const turmas: { turma: string; alunos: AlunoExportado[] }[] = [];
+      const semNotas: string[] = [];
+      for (const t of TURMAS) {
+        const lista = await montarListaNotas(t, bimestre);
+        if (lista.length === 0) semNotas.push(t);
+        else turmas.push({ turma: t, alunos: paraExcel(lista) });
+      }
+      if (turmas.length > 0) exportarNotasTodas(bimestre, turmas);
+      if (semNotas.length > 0) setAvisoTodas(`Sem notas no ${bimestre}º bimestre (fora do arquivo): ${semNotas.join(", ")}.`);
+    } catch (e: any) {
+      setAvisoTodas("Excel não gerado: " + e.message);
+    } finally {
+      setBaixandoTodas(false);
+    }
   };
 
   const salvarExcel = async () => {
@@ -187,44 +254,9 @@ export function GradeReport() {
   const carregarNotas = async () => {
     setIsLoading(true);
     try {
-      const data = await buscarNotas(turma, bimestre);
-      if (data.length === 0) { setAlunos([]); return; }
-
-      // Busca faltas do app para o bimestre
-      const faltasPorNome = await buscarFaltasBimestre(turma, bimestre);
-
-      // "Foi Transferido" sem data em aluno remanejado de outra turma é erro de
-      // importação do Simaed (ver situacaoAluno.ts) — mostra como Em Curso.
-      const remanejados = await buscarRemanejados();
-      const situacaoReal = (d: any) =>
-        ehTransferenciaErroneaDeImportacao({ nome: d.nome, turma, situacao: d.situacao, data_situacao: d.data_situacao }, remanejados)
-          ? 'Em Curso' : (d.situacao || 'Em Curso');
-
-      // Linhas dos bimestres anteriores, para quem saiu antes e veio sem situação
-      const { data: anteriores, error: erroAnteriores } = await supabase
-        .from('notas').select('turma, bimestre, nome, nota, situacao, data_situacao')
-        .eq('turma', turma).lt('bimestre', bimestre);
-      if (erroAnteriores) throw erroAnteriores;
-
-      const linhas = data.map((d: any) => {
-        const situacao = situacaoReal(d);
-        if (d.nota != null || d.nota_ef != null || situacao !== 'Em Curso') return { ...d, situacao };
-        const saida = saidaAnterior<any>(d.nome, anteriores || [], remanejados);
-        return saida
-          ? { ...d, situacao: saida.situacao, data_situacao: saida.data_situacao }
-          : { ...d, situacao };
-      });
-
-      setAlunos(linhas.map((d: any) => ({
-        num: d.numero,
-        nome: d.nome,
-        // Sem nota do Simaed, mostra a nota_ef calculada na tela de Relatórios.
-        nota: d.nota ?? d.nota_ef ?? null,
-        notaFrequencia: d.nota_ef ?? null,
-        situacao: d.situacao,
-        data_situacao: d.data_situacao || '',
-        faltas: faltasPorNome[d.nome?.toUpperCase()] ?? (d.faltas ?? 0),
-      })));
+      const lista = await montarListaNotas(turma, bimestre);
+      if (lista.length === 0) { setAlunos([]); return; }
+      setAlunos(lista);
       setSaved(true);
     } catch (e) {
       setAlunos([]);
@@ -781,9 +813,7 @@ export function GradeReport() {
             </button>
             {alunos.length > 0 && !isLoading && (
               <button
-                onClick={() => exportarNotasTurma(turma, bimestre, alunos.map(a => ({
-                  numero: a.num, nome: a.nome, nota: a.nota, faltas: a.faltas ?? 0, situacao: a.situacao,
-                })))}
+                onClick={() => exportarNotasTurma(turma, bimestre, paraExcel(alunos))}
                 aria-label="Baixar Excel das notas"
                 className="h-[46px] px-3.5 border border-white/35 text-white rounded-[13px] text-[13px] font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5"
               >
@@ -813,6 +843,15 @@ export function GradeReport() {
       <div className="p-4 pb-20">
         {view === "notas" && (
           <div className="print:hidden">
+            <div className="mb-3">
+              <button type="button" onClick={baixarExcelTodas} disabled={baixandoTodas} aria-busy={baixandoTodas}
+                className="w-full min-h-11 px-3 py-2 rounded-xl bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                {baixandoTodas
+                  ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Montando o Excel das {TURMAS.length} turmas...</>
+                  : <><FileDown className="w-4 h-4" aria-hidden /> Excel das notas ({TURMAS.length} turmas)</>}
+              </button>
+              {avisoTodas && <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B42318]">{avisoTodas}</p>}
+            </div>
             <BaixarListasImpressa bimestre={bimestre} />
             <div key={bimestre}><ImagensTodasTurmas bimestre={bimestre} /></div>
             <button type="button" onClick={atualizarProvas}
