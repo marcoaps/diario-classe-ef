@@ -49,6 +49,9 @@ export interface Avaliacao {
    * (evita gerar um código diferente a cada clique/recarregamento). */
   prova_online_id?: string | null;
   prova_online_codigo?: string | null;
+  /** Prazo e desconto por atraso da prova impressa (sql/prova_impressa_prazo_atraso.sql). */
+  prazo_integral?: string | null;
+  faixas_atraso?: { dias: number; percentual: number }[] | null;
   /** campos legados, mantidos só para não quebrar leituras antigas */
   num_questoes?: number;
   valor_questao?: number;

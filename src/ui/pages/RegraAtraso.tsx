@@ -6,7 +6,7 @@ import {
   FaixaAtraso, RegraAtraso, tabelaDePrazos,
 } from '../../domain/atrasoProva';
 
-export function TabelaPrazos({ regra }: { regra: RegraAtraso }) {
+export function TabelaPrazos({ regra, rotulo = 'Quando você envia' }: { regra: RegraAtraso; rotulo?: string }) {
   const linhas = tabelaDePrazos(regra);
   if (linhas.length === 0) return null;
   return (
@@ -14,7 +14,7 @@ export function TabelaPrazos({ regra }: { regra: RegraAtraso }) {
       <caption className="sr-only">Prazo de entrega e quanto a nota vale em cada dia</caption>
       <thead>
         <tr className="text-left text-gray-500 text-xs">
-          <th scope="col" className="font-bold pb-1">Quando você envia</th>
+          <th scope="col" className="font-bold pb-1">{rotulo}</th>
           <th scope="col" className="font-bold pb-1 text-right">A nota vale</th>
         </tr>
       </thead>

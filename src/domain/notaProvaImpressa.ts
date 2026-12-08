@@ -1,6 +1,7 @@
 import { lancarNotaCorretorProva } from '../data/supabase';
 import { supabase } from '../data/supabase';
 import { chaveTurma } from './usePendentesProva';
+import { percentualPorEntrega, notaComDesconto, type RegraAtraso } from './atrasoProva';
 
 // Prova impressa corrigida e vinculada a um aluno -> nota vai para o Diário
 // (tabela `notas`), igual à prova online (api/sincronizar-nota-online.ts):
@@ -18,6 +19,28 @@ export function normalizarNotaImpressa(nota: number, fezOnline = false): number 
   if (!(nota >= NOTA_MINIMA)) return NOTA_MINIMA;
   if (nota >= teto) return teto;
   return Math.min(Math.ceil(Math.round(nota * 100) / 100), teto);
+}
+
+/** Quando a folha foi entregue (informado pelo professor na correção). */
+export interface EntregaImpressa {
+  entregue_em?: string | null;
+  falta_justificada?: boolean | null;
+}
+
+export const MENSAGEM_FORA_DO_PRAZO = 'Entregue depois do prazo final: a nota não vai para o Diário.';
+
+/** Percentual que a nota vale. Sem regra, sem data ou com falta justificada = 100. null = fora do prazo. */
+export function percentualDaEntrega(av: RegraAtraso, e?: EntregaImpressa | null): number | null {
+  if (!av.prazo_integral || !e?.entregue_em || e.falta_justificada) return 100;
+  return percentualPorEntrega(av, new Date(e.entregue_em));
+}
+
+/** Nota que vai para o Diário. Com atraso não há piso de 7,0. null = fora do prazo. */
+export function notaImpressaParaDiario(av: RegraAtraso, nota: number, fezOnline = false, e?: EntregaImpressa | null): number | null {
+  const percentual = percentualDaEntrega(av, e);
+  if (percentual === null) return null;
+  if (percentual >= 100) return normalizarNotaImpressa(nota, fezOnline);
+  return Math.min(notaComDesconto(nota, percentual), fezOnline ? NOTA_MAXIMA : NOTA_MAXIMA_SO_IMPRESSA);
 }
 
 /** Chave "turma|nº" dos alunos que já enviaram a prova ONLINE ligada a esta avaliação. */
@@ -51,16 +74,18 @@ export interface ResultadoLancamento {
 
 /** Lança a nota da correção no Diário (sem rebaixar uma nota maior que já esteja lá). */
 export async function lancarNotaImpressaNoDiario(
-  av: { bimestre: string | null; titulo: string; prova_online_id?: string | null },
+  av: { bimestre: string | null; titulo: string; prova_online_id?: string | null } & RegraAtraso,
   aluno: { nome: string; numero_chamada: number; turma_id?: string },
   notaFinal: number,
+  entrega?: EntregaImpressa | null,
 ): Promise<ResultadoLancamento> {
+  if (percentualDaEntrega(av, entrega) === null) return { erro: MENSAGEM_FORA_DO_PRAZO, nota: null };
   const bimestre = bimestreDaAvaliacao(av);
   if (!bimestre) return { erro: 'Não identifiquei o bimestre desta avaliação (campo bimestre ou título); a nota não foi para o Diário.', nota: null };
   if (!aluno.turma_id) return { erro: 'Aluno sem turma; a nota não foi para o Diário.', nota: null };
   try {
     const fezOnline = (await alunosQueFizeramOnline(av)).has(chaveAlunoOnline(aluno));
-    const nota = await lancarNotaCorretorProva(aluno.turma_id, bimestre, { numero: aluno.numero_chamada, nome: aluno.nome }, normalizarNotaImpressa(notaFinal, fezOnline));
+    const nota = await lancarNotaCorretorProva(aluno.turma_id, bimestre, { numero: aluno.numero_chamada, nome: aluno.nome }, notaImpressaParaDiario(av, notaFinal, fezOnline, entrega)!);
     return { erro: null, nota, fezOnline };
   } catch (e) {
     return { erro: 'A correção foi salva, mas a nota não foi para o Diário: ' + ((e as Error)?.message || 'erro desconhecido'), nota: null };
@@ -70,10 +95,13 @@ export async function lancarNotaImpressaNoDiario(
 const fmt = (n: number) => n.toFixed(1).replace('.', ',');
 
 /** Texto de confirmação: "Nota 9,5 lançada no Diário (3º bim)" ou "Mantida a nota 8,5 …". */
-export function textoLancamento(av: { bimestre: string | null; titulo: string }, notaFinal: number, notaNoDiario?: number | null, fezOnline = false): string {
-  const corr = normalizarNotaImpressa(notaFinal, fezOnline);
+export function textoLancamento(av: { bimestre: string | null; titulo: string } & RegraAtraso, notaFinal: number, notaNoDiario?: number | null, fezOnline = false, entrega?: EntregaImpressa | null): string {
+  const corr = notaImpressaParaDiario(av, notaFinal, fezOnline, entrega);
+  if (corr === null) return MENSAGEM_FORA_DO_PRAZO;
+  const percentual = percentualDaEntrega(av, entrega)!;
+  const atraso = percentual < 100 ? ` Com atraso: vale ${percentual}%.` : '';
   if (notaNoDiario != null && notaNoDiario > corr + 0.001) {
-    return `Mantida a nota ${fmt(notaNoDiario)} do Diário (${bimestreDaAvaliacao(av)}º bim): a correção deu ${fmt(corr)} e vale a maior.`;
+    return `Mantida a nota ${fmt(notaNoDiario)} do Diário (${bimestreDaAvaliacao(av)}º bim): a correção deu ${fmt(corr)} e vale a maior.${atraso}`;
   }
-  return `Nota ${fmt(corr)} lançada no Diário (${bimestreDaAvaliacao(av)}º bim).`;
+  return `Nota ${fmt(corr)} lançada no Diário (${bimestreDaAvaliacao(av)}º bim).${atraso}`;
 }

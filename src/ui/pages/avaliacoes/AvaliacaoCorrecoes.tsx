@@ -3,7 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
 import { ArrowLeft, Download, ClipboardList, Trash2 } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { lancarNotaImpressaNoDiario, normalizarNotaImpressa, textoLancamento, bimestreDaAvaliacao, alunosQueFizeramOnline, chaveAlunoOnline } from '../../../domain/notaProvaImpressa';
+import { lancarNotaImpressaNoDiario, notaImpressaParaDiario, percentualDaEntrega, textoLancamento, bimestreDaAvaliacao, alunosQueFizeramOnline, chaveAlunoOnline } from '../../../domain/notaProvaImpressa';
+import { formatarDataAcre, formatarHoraAcre } from '../../../domain/atrasoProva';
+import { PrazoImpressa } from './PrazoImpressa';
 
 import type { Avaliacao, Aluno } from './tiposCorretorProvas';
 import { labelTurmaOuGrupo, ehGrupoDeTurmas, turmasParaCorrigir } from './tiposCorretorProvas';
@@ -28,6 +30,8 @@ interface Correcao {
   escaneado_em: string | null;
   aluno_id: string | null;
   respostas: Record<string, string> | null;
+  entregue_em?: string | null;
+  falta_justificada?: boolean | null;
 }
 
 export function AvaliacaoCorrecoes() {
@@ -58,7 +62,8 @@ export function AvaliacaoCorrecoes() {
 
       const { data: cor } = await supabase
         .from('avaliacoes_respostas')
-        .select('id, codigo_anonimo, acertos, erros, brancas, nota_final, nota_discursiva, escaneado_em, aluno_id, respostas')
+        // '*' porque entregue_em/falta_justificada só existem depois do SQL do prazo.
+        .select('*')
         .eq('avaliacao_id', id)
         .not('codigo_anonimo', 'is', null)
         .order('codigo_anonimo');
@@ -93,9 +98,9 @@ export function AvaliacaoCorrecoes() {
     const aluno = alunoId ? alunoPorId.get(alunoId) : null;
     const corr = correcoes.find(c => c.id === correcaoId);
     if (aluno && corr && avaliacao) {
-      const r = await lancarNotaImpressaNoDiario(avaliacao, aluno, corr.nota_final ?? 0);
+      const r = await lancarNotaImpressaNoDiario(avaliacao, aluno, corr.nota_final ?? 0, corr);
       if (r.erro) setErro(r.erro);
-      else setMsgLancamento(`${aluno.nome}: ${textoLancamento(avaliacao, corr.nota_final ?? 0, r.nota, r.fezOnline)}`);
+      else setMsgLancamento(`${aluno.nome}: ${textoLancamento(avaliacao, corr.nota_final ?? 0, r.nota, r.fezOnline, corr)}`);
       carregarNotasDiario();
     }
   }
@@ -125,12 +130,15 @@ export function AvaliacaoCorrecoes() {
     const a = c.aluno_id ? alunoPorId.get(c.aluno_id) : null;
     return !!a && onlineSet.has(chaveAlunoOnline(a));
   };
+  const percentualC = (c: Correcao) => avaliacao ? percentualDaEntrega(avaliacao, c) : 100;
+  const notaParaDiario = (c: Correcao) => avaliacao ? notaImpressaParaDiario(avaliacao, c.nota_final ?? 0, fezOnlineC(c), c) : null;
   const jaNoDiario = (c: Correcao) => {
     const a = c.aluno_id ? alunoPorId.get(c.aluno_id) : null;
     if (!a) return false;
     const n = notasDiario.get(`${a.turma_id}|${a.numero_chamada}`);
     // Vale a maior nota: Diário com nota MAIOR que a da correção também conta como resolvido.
-    return n != null && n >= normalizarNotaImpressa(c.nota_final ?? 0, fezOnlineC(c)) - 0.001;
+    const devida = notaParaDiario(c);
+    return n != null && devida != null && n >= devida - 0.001;
   };
   // Aviso fixo no rodapé (a lista é longa: a mensagem do topo some da vista).
   useEffect(() => {
@@ -140,18 +148,18 @@ export function AvaliacaoCorrecoes() {
   }, [msgLancamento, erro]);
   async function lancarVinculadasNoDiario() {
     if (!avaliacao) return;
-    const vinculadas = correcoes.filter(c => c.aluno_id && alunoPorId.get(c.aluno_id) && !jaNoDiario(c));
+    const vinculadas = correcoes.filter(c => c.aluno_id && alunoPorId.get(c.aluno_id) && percentualC(c) !== null && !jaNoDiario(c));
     if (!vinculadas.length) { setMsgLancamento('Nenhuma nota pendente: todas as correções vinculadas já estão no Diário.'); return; }
     const lista = vinculadas.map(c => {
       const a = alunoPorId.get(c.aluno_id!)!;
-      return `${a.turma_id} ${a.numero_chamada} ${a.nome}: ${(c.nota_final ?? 0).toFixed(1)} → ${normalizarNotaImpressa(c.nota_final ?? 0, fezOnlineC(c)).toFixed(1)}`;
+      return `${a.turma_id} ${a.numero_chamada} ${a.nome}: ${(c.nota_final ?? 0).toFixed(1)} → ${notaParaDiario(c)!.toFixed(1)}`;
     }).join('\n');
     if (!window.confirm(`Lançar no Diário (vale a maior nota: nunca rebaixa) estas ${vinculadas.length} notas?\n\n${lista}`)) return;
     setLancandoTodas(true); setMsgLancamento(null);
     let ok = 0; const falhas: string[] = [];
     for (const c of vinculadas) {
       const a = alunoPorId.get(c.aluno_id!)!;
-      const r = await lancarNotaImpressaNoDiario(avaliacao, a, c.nota_final ?? 0);
+      const r = await lancarNotaImpressaNoDiario(avaliacao, a, c.nota_final ?? 0, c);
       if (r.erro) falhas.push(`${a.nome}: ${r.erro}`); else ok++;
     }
     setLancandoTodas(false);
@@ -217,6 +225,12 @@ export function AvaliacaoCorrecoes() {
     ? new Date(c.escaneado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     : '';
 
+  const textoEntrega = (c: Correcao) => {
+    if (!c.entregue_em) return '';
+    const d = new Date(c.entregue_em);
+    return `${formatarDataAcre(d).slice(0, 5)} ${formatarHoraAcre(d)}`;
+  };
+
   // Exclui UMA correção (pra corrigir a folha de novo, já escolhendo o aluno).
   // Pede confirmação; o histórico de ajustes de bolha fica preservado.
   async function excluirCorrecao(c: Correcao) {
@@ -244,6 +258,7 @@ export function AvaliacaoCorrecoes() {
       'Nota': c.nota_final ?? '',
       'Marcadas': marcadas(c),
       'Corrigida em': horaCorrecao(c),
+      ...(avaliacao.prazo_integral ? { 'Entregue em': textoEntrega(c), 'Vale (%)': percentualC(c) ?? 'fora do prazo' } : {}),
       'Aluno': c.aluno_id ? (alunoPorId.get(c.aluno_id) ? rotuloAluno(alunoPorId.get(c.aluno_id)!) : c.aluno_id) : '',
     }));
     const ws = XLSX.utils.json_to_sheet(dados);
@@ -265,7 +280,7 @@ export function AvaliacaoCorrecoes() {
   const valorTotal = (avaliacao.valor_total_objetivas || 0) + (avaliacao.valor_total_discursivas || 0);
   const media = correcoes.length > 0 ? correcoes.reduce((s, c) => s + (c.nota_final || 0), 0) / correcoes.length : 0;
   const vinculadas = correcoes.filter(c => c.aluno_id).length;
-  const naoLancadas = notasCarregadas ? correcoes.filter(c => c.aluno_id && alunoPorId.has(c.aluno_id) && !jaNoDiario(c)) : [];
+  const naoLancadas = notasCarregadas ? correcoes.filter(c => c.aluno_id && alunoPorId.has(c.aluno_id) && percentualC(c) !== null && !jaNoDiario(c)) : [];
   const semAluno = correcoes.filter(c => !c.aluno_id).length;
   const visiveis = soNaoLancadas ? correcoes.filter(c => !c.aluno_id || naoLancadas.includes(c)) : correcoes;
   const idsVinculados = new Set(correcoes.map(c => c.aluno_id).filter(Boolean) as string[]);
@@ -308,6 +323,8 @@ export function AvaliacaoCorrecoes() {
           <p className="text-2xl font-bold text-primary">{vinculadas}/{correcoes.length}</p>
         </div>
       </div>
+
+      <PrazoImpressa avaliacao={avaliacao} onSalvo={regra => setAvaliacao(av => av && { ...av, ...regra })} />
 
       {correcoes.length > 0 && (
         <p className="text-xs text-on-surface-variant">
@@ -377,16 +394,21 @@ export function AvaliacaoCorrecoes() {
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {visiveis.map(c => (
-                <tr key={c.id} className={c.aluno_id && notasCarregadas && !jaNoDiario(c) ? 'bg-amber-50' : undefined}>
+                <tr key={c.id} className={c.aluno_id && notasCarregadas && percentualC(c) !== null && !jaNoDiario(c) ? 'bg-amber-50' : undefined}>
                   <td className="py-2 pr-2 font-mono text-xs text-on-surface">
                     {c.codigo_anonimo}
                     <div className="mt-1 text-[10px] leading-snug text-on-surface-variant whitespace-normal break-words max-w-[9rem]">{marcadas(c)}</div>
                     {horaCorrecao(c) && <div className="text-[10px] text-on-surface-variant">{horaCorrecao(c)}</div>}
+                    {avaliacao.prazo_integral && c.entregue_em && (
+                      <div className={`text-[10px] font-semibold ${percentualC(c) === null ? 'text-red-700' : percentualC(c)! < 100 ? 'text-amber-800' : 'text-on-surface-variant'}`}>
+                        Entregue {textoEntrega(c)} · {c.falta_justificada ? 'justificada, 100%' : percentualC(c) === null ? 'fora do prazo' : `${percentualC(c)}%`}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2 pr-2 text-on-surface">{c.acertos ?? '—'}/{avaliacao.quantidade_objetivas}</td>
                   <td className="py-2 pr-2 font-bold text-primary">
                     {(c.nota_final ?? 0).toFixed(1)} / {valorTotal.toFixed(1)}
-                    {c.aluno_id && (jaNoDiario(c)
+                    {c.aluno_id && percentualC(c) !== null && (jaNoDiario(c)
                       ? <div className="text-[10px] font-semibold text-green-700" title="A nota já está no Diário (aba Notas)">✓ no Diário</div>
                       : <div className="text-[10px] font-semibold text-amber-600" title="A nota ainda não está no Diário (aba Notas)">○ não lançada</div>)}
                   </td>

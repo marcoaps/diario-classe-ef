@@ -5,7 +5,8 @@ import { ArrowLeft, Upload, Camera, CheckCircle2, AlertCircle, Save, RefreshCw, 
 import jsQR from 'jsqr';
 import type { Avaliacao, Aluno } from './tiposCorretorProvas';
 import { arredondar, valorPorQuestaoObjetiva, labelTurmaOuGrupo, ehGrupoDeTurmas, turmasParaCorrigir } from './tiposCorretorProvas';
-import { lancarNotaImpressaNoDiario, textoLancamento } from '../../../domain/notaProvaImpressa';
+import { lancarNotaImpressaNoDiario, textoLancamento, percentualDaEntrega, type EntregaImpressa } from '../../../domain/notaProvaImpressa';
+import { localAcreParaISO, isoParaLocalAcre, notaComDesconto, formatarNota1 } from '../../../domain/atrasoProva';
 import { processarFolhaOMR, localizarAncorasNaFoto } from '../../../utils/omrEngine';
 import type { MotivoFalhaOMR } from '../../../utils/omrEngine';
 import { discursivasNaFolha, marcaColunaDe, folhaV2, folhaV3, layoutCardV3 } from './geometriaFolha';
@@ -175,6 +176,10 @@ export function AvaliacaoCorrigir() {
   // Resultado do lançamento da nota no Diário (tabela notas): sucesso ou falha.
   const [msgDiario, setMsgDiario] = useState<{ ok: boolean; texto: string } | null>(null);
   const [vinculando, setVinculando] = useState(false);
+  // Entrega da folha (só com prazo na avaliação). '' = agora. A data digitada
+  // continua valendo nas próximas folhas (pilha entregue no mesmo dia).
+  const [entregaManual, setEntregaManual] = useState('');
+  const [faltaJustificada, setFaltaJustificada] = useState(false);
 
   // Modo de captura: câmera ao vivo (padrão, ganha tempo) ou arquivo/galeria.
   const [modoCamera, setModoCamera] = useState(true);
@@ -743,8 +748,21 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     setResultados(novos);
   }
 
+  function entregaDaFolha(): EntregaImpressa | null {
+    if (!avaliacao?.prazo_integral) return null;
+    return {
+      entregue_em: localAcreParaISO(entregaManual) ?? new Date().toISOString(),
+      falta_justificada: faltaJustificada,
+    };
+  }
+
   async function salvar() {
     if (!avaliacao || !id || !codigoCorrecao) return;
+    const entrega = entregaDaFolha();
+    if (percentualDaEntrega(avaliacao, entrega) === null) {
+      setErro('Prazo encerrado para essa data de entrega. Confira a data ou marque falta justificada.');
+      return;
+    }
     setSalvando(true);
     setErro('');
     setMsgDiario(null);
@@ -777,6 +795,8 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
       metodo_scan: 'qr',
       escaneado_em: new Date().toISOString(),
       professor_nome: professorNome.trim() || null,
+      // Colunas só existem depois do SQL, que é também o que cria o prazo.
+      ...(entrega ?? {}),
     }).select('id').single();
 
     if (error) {
@@ -791,8 +811,8 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     setAlunoGravado(alunoId);
     const alunoLancar = alunoId ? alunosAv.find(a => a.id === alunoId) : null;
     if (alunoLancar) {
-      const r = await lancarNotaImpressaNoDiario(avaliacao, alunoLancar, notaFinal);
-      setMsgDiario(r.erro ? { ok: false, texto: r.erro } : { ok: true, texto: textoLancamento(avaliacao, notaFinal, r.nota, r.fezOnline) });
+      const r = await lancarNotaImpressaNoDiario(avaliacao, alunoLancar, notaFinal, entrega);
+      setMsgDiario(r.erro ? { ok: false, texto: r.erro } : { ok: true, texto: textoLancamento(avaliacao, notaFinal, r.nota, r.fezOnline, entrega) });
     }
 
     if (ajustesFeitos.length > 0) {
@@ -830,9 +850,14 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     setAlunoGravado(alunoSelecionado);
     const alunoLancar = alunosAv.find(a => a.id === alunoSelecionado);
     if (alunoLancar && avaliacao) {
-      const { data: salva } = await supabase.from('avaliacoes_respostas').select('nota_final').eq('id', ultimaCorrecaoId).single();
-      const r = await lancarNotaImpressaNoDiario(avaliacao, alunoLancar, salva?.nota_final ?? 0);
-      setMsgDiario(r.erro ? { ok: false, texto: r.erro } : { ok: true, texto: textoLancamento(avaliacao, salva?.nota_final ?? 0, r.nota, r.fezOnline) });
+      const { data: salva, error: erroLeitura } = await supabase.from('avaliacoes_respostas').select('*').eq('id', ultimaCorrecaoId).single();
+      // Sem ler a correção não dá para saber a nota nem a entrega: não lança.
+      if (erroLeitura || !salva) {
+        setMsgDiario({ ok: false, texto: 'Vinculado, mas a nota não foi para o Diário. Use "Lançar no Diário as pendentes" em Correções realizadas.' });
+        return;
+      }
+      const r = await lancarNotaImpressaNoDiario(avaliacao, alunoLancar, salva.nota_final ?? 0, salva);
+      setMsgDiario(r.erro ? { ok: false, texto: r.erro } : { ok: true, texto: textoLancamento(avaliacao, salva.nota_final ?? 0, r.nota, r.fezOnline, salva) });
     }
   }
 
@@ -846,6 +871,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     setArquivoHash('');
     setAjustesFeitos([]);
     setAlunoSelecionado('');
+    setFaltaJustificada(false);
     setUltimaCorrecaoId(null);
     setAlunoGravado(null);
     setErro('');
@@ -888,6 +914,8 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
       </div>
     );
   }
+
+  const percentualAtual = avaliacao ? percentualDaEntrega(avaliacao, entregaDaFolha()) : 100;
 
   const alunoEscolhido = alunosAv.find(a => a.id === alunoSelecionado) || null;
   const rotuloAlunoEscolhido = alunoEscolhido ? `${alunoEscolhido.turma_id} · ${alunoEscolhido.numero_chamada ?? '?'} — ${alunoEscolhido.nome}` : '';
@@ -1299,6 +1327,37 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
             <span className="text-lg font-bold text-primary">{notaFinal.toFixed(1)} pts</span>
           </div>
 
+          {avaliacao.prazo_integral && (
+            <fieldset className="bg-surface border border-outline-variant rounded-2xl p-4 space-y-2">
+              <legend className="sr-only">Entrega da prova</legend>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-on-surface-variant">Quando o aluno entregou (horário do Acre)</span>
+                <input type="datetime-local"
+                  value={entregaManual || isoParaLocalAcre(new Date().toISOString())}
+                  onChange={e => { setEntregaManual(e.target.value); setErro(''); }}
+                  className="w-full px-3 py-2 rounded-xl border border-outline-variant bg-background text-sm text-on-surface" />
+              </label>
+              {entregaManual && (
+                <p className="text-xs text-amber-800">
+                  Data escolhida por você; vale também para as próximas folhas.{' '}
+                  <button type="button" onClick={() => setEntregaManual('')} className="font-semibold underline py-1">Voltar para agora</button>
+                </p>
+              )}
+              <label className="flex items-center gap-2 py-1 text-xs text-on-surface">
+                <input type="checkbox" checked={faltaJustificada}
+                  onChange={e => { setFaltaJustificada(e.target.checked); setErro(''); }} className="w-4 h-4" />
+                Falta justificada (vale 100%)
+              </label>
+              <p role="status" className={`text-sm font-semibold ${percentualAtual === null ? 'text-red-700' : percentualAtual < 100 ? 'text-amber-800' : 'text-green-800'}`}>
+                {percentualAtual === null
+                  ? 'Prazo encerrado: não dá para salvar com essa data.'
+                  : percentualAtual < 100
+                    ? `Com atraso, vale ${percentualAtual}%: ${formatarNota1(notaFinal)} vira ${formatarNota1(notaComDesconto(notaFinal, percentualAtual))}`
+                    : 'No prazo: vale 100%'}
+              </p>
+            </fieldset>
+          )}
+
 
           {erro && (
             <div className="flex items-center gap-2 text-sm text-error bg-error-container rounded-xl px-3 py-2">
@@ -1310,7 +1369,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
             <button onClick={() => proximaFolha()} className="px-4 py-3 rounded-2xl border border-outline-variant text-on-surface-variant text-sm">
               Ler outro gabarito
             </button>
-            <button onClick={salvar} disabled={salvando}
+            <button onClick={salvar} disabled={salvando || percentualAtual === null}
               className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-on-primary font-semibold disabled:opacity-60">
               <Save className="w-4 h-4" /> {salvando ? 'Salvando...' : alunoSelecionado ? 'Salvar e lançar nota' : 'Confirmar e salvar'}
             </button>

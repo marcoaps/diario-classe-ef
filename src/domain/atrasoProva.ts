@@ -114,5 +114,24 @@ export function prazoFinalPassou(regra: RegraAtraso, agora = new Date()): boolea
   return agora.getTime() >= limite.getTime() + 60 * 1000 + dias * UM_DIA;
 }
 
+/** Quanto a nota vale para uma entrega nesse momento. null = prazo encerrado.
+ *  Mesma conta do banco da Prova Online: o minuto do prazo conta inteiro e cada
+ *  bloco de 24 h depois dele é mais um dia. */
+export function percentualPorEntrega(regra: RegraAtraso, momento: Date): number | null {
+  if (!regra.prazo_integral) return 100;
+  const prazo = new Date(regra.prazo_integral);
+  prazo.setUTCSeconds(0, 0);
+  const atraso = momento.getTime() - (prazo.getTime() + 60 * 1000);
+  if (atraso < 0) return 100;
+  const dias = Math.floor(atraso / UM_DIA) + 1;
+  return faixasOrdenadas(regra).find(f => f.dias >= dias)?.percentual ?? null;
+}
+
+/** Com desconto: arredonda para cima, para o próximo 0,5 (como no banco). */
+export function notaComDesconto(nota: number, percentual: number): number {
+  const valor = Math.round(nota * percentual) / 100;
+  return Math.min(10, Math.max(0, Math.ceil(valor * 2) / 2));
+}
+
 export const formatarNota1 = (n: number | null | undefined) =>
   n === null || n === undefined ? '—' : n.toFixed(1).replace('.', ',');
