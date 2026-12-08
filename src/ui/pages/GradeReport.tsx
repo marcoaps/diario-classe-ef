@@ -10,7 +10,7 @@ import { criarVerificadorAee } from "../../domain/alunosAee";
 import { buscarRemanejados, ehTransferenciaErroneaDeImportacao, saidaAnterior, chaveNomeSituacao, chavesCanonicasDeNomesCompativeis } from "../../domain/situacaoAluno";
 import { bimestreAtual } from "../../domain/useRelatorioFrequencia";
 import { formatarNome } from "../../utils/formatarNome";
-import { lerArquivoNotas, escolherMaisRecentes, salvarNotasImportadas, type NotasTurmaImportada } from "../../domain/importarNotasExcel";
+import { lerArquivoNotas, escolherMaisRecentes, salvarNotasImportadas, exportarNotasTurma, type NotasTurmaImportada } from "../../domain/importarNotasExcel";
 
 const TURMAS = ["6F", "7B", "7C", "7D", "7E", "7F", "8A", "8B", "8C", "8D", "8E", "8F", "9A", "9B", "9C", "9D", "9E", "9F"];
 
@@ -777,8 +777,19 @@ export function GradeReport() {
             </button>
             <button onClick={() => { setShowExcel(true); setExcelTurmas([]); setExcelMsg(null); }}
               className="h-[46px] px-3.5 border border-white/35 text-white rounded-[13px] text-[13px] font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5">
-              <FileDown className="w-4 h-4" /> Excel
+              <Upload className="w-4 h-4" /> Importar
             </button>
+            {alunos.length > 0 && !isLoading && (
+              <button
+                onClick={() => exportarNotasTurma(turma, bimestre, alunos.map(a => ({
+                  numero: a.num, nome: a.nome, nota: a.nota, faltas: a.faltas ?? 0, situacao: a.situacao,
+                })))}
+                aria-label="Baixar Excel das notas"
+                className="h-[46px] px-3.5 border border-white/35 text-white rounded-[13px] text-[13px] font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5"
+              >
+                <FileDown className="w-4 h-4" /> Excel
+              </button>
+            )}
             {alunos.length > 0 && !saved && (
               <button onClick={handleSalvar} disabled={isSaving}
                 className="h-[46px] px-3.5 bg-white text-[#0B4F2E] rounded-[13px] text-[13px] font-extrabold active:scale-95 transition-all flex items-center justify-center gap-1.5">
@@ -792,7 +803,7 @@ export function GradeReport() {
                 aria-label="Baixar PDF das notas"
                 className="w-[46px] h-[46px] border border-white/35 text-white rounded-[13px] active:scale-95 transition-all flex items-center justify-center disabled:opacity-50"
               >
-                {gerandoPdf ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <FileDown className="w-[18px] h-[18px]" />}
+                {gerandoPdf ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <span className="text-[11px] font-extrabold">PDF</span>}
               </button>
             )}
           </div>

@@ -30,12 +30,16 @@ export async function lerArquivoNotas(file: File): Promise<NotasTurmaImportada> 
   const iCab = linhas.findIndex(l => l && l[0] === 'No' && l[1] === 'Nome');
   if (iCab < 0) throw new Error(`${file.name}: cabeçalho "No / Nome" não encontrado.`);
 
+  // A coluna da nota muda com a origem: "Nota EF" (Relatórios) ou "Nota" (tela Notas).
+  const iNota = linhas[iCab].findIndex(c => c === 'Nota EF' || c === 'Nota');
+  if (iNota < 0) throw new Error(`${file.name}: coluna da nota não encontrada.`);
+
   const alunos: NotasTurmaImportada['alunos'] = [];
   for (const l of linhas.slice(iCab + 1)) {
     if (!l || l[0] == null || l[1] == null) continue;
     const numero = Number(l[0]);
     if (!Number.isFinite(numero)) continue;
-    const bruto = String(l[9] ?? '').trim();
+    const bruto = String(l[iNota] ?? '').trim();
     const nota = /^\d+([.,]\d+)?$/.test(bruto) ? parseFloat(bruto.replace(',', '.')) : null;
     const transferido = /^transf/i.test(bruto) || /^remanej/i.test(bruto);
     alunos.push({
@@ -45,6 +49,36 @@ export async function lerArquivoNotas(file: File): Promise<NotasTurmaImportada> 
     });
   }
   return { turma, bimestre, arquivo: file.name, modificadoEm: file.lastModified, alunos };
+}
+
+// Baixa a lista da tela Notas no mesmo formato que lerArquivoNotas entende.
+export function exportarNotasTurma(
+  turma: string,
+  bimestre: number,
+  alunos: { numero: number; nome: string; nota: number | null; faltas: number; situacao: string }[],
+) {
+  const linhas = alunos.map(a => {
+    const fora = /transferi|remanej/i.test(a.situacao);
+    const nota = fora
+      ? (/remanej/i.test(a.situacao) ? 'Remanej.' : 'Transf.')
+      : a.nota === null ? '' : Number(Number(a.nota).toFixed(1));
+    return [a.numero, a.nome, nota, fora ? '-' : a.faltas, a.situacao];
+  });
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['Notas - E.E. Instituto Odilon Pratagi'],
+    [`Turma: ${turma.replace(/^(\d)/, '$1º')}`, `Bimestre: ${bimestre}o`],
+    [],
+    ['No', 'Nome', 'Nota', 'Faltas', 'Situacao'],
+    ...linhas,
+  ]);
+  ws['!cols'] = [{ wch: 14 }, { wch: 42 }, { wch: 12 }, { wch: 8 }, { wch: 16 }];
+  // Mostra 7 como "7,0", igual à tela.
+  linhas.forEach((l, i) => {
+    if (typeof l[2] === 'number') ws[XLSX.utils.encode_cell({ r: 4 + i, c: 2 })].z = '0.0';
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, `Bimestre ${bimestre}`);
+  XLSX.writeFile(wb, `Notas-${bimestre}BM-${turma}.xlsx`);
 }
 
 // Várias versões da mesma turma/bimestre ("(1)", "(2)"…): fica a mais recente.
