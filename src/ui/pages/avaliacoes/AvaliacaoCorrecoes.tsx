@@ -6,7 +6,7 @@ import * as XLSX from 'xlsx';
 import { lancarNotaImpressaNoDiario, normalizarNotaImpressa, textoLancamento, bimestreDaAvaliacao, alunosQueFizeramOnline, chaveAlunoOnline } from '../../../domain/notaProvaImpressa';
 
 import type { Avaliacao, Aluno } from './tiposCorretorProvas';
-import { labelTurmaOuGrupo, ehGrupoDeTurmas, turmasDoValor } from './tiposCorretorProvas';
+import { labelTurmaOuGrupo, ehGrupoDeTurmas, turmasParaCorrigir } from './tiposCorretorProvas';
 
 // ============================================================================
 // "Correções realizadas" — lista TODA correção anônima desta avaliação
@@ -50,7 +50,7 @@ export function AvaliacaoCorrecoes() {
         const { data: als } = await supabase
           .from('alunos')
           .select('id, nome, numero_chamada, turma_id')
-          .in('turma_id', turmasDoValor(av.turma_id))
+          .in('turma_id', turmasParaCorrigir(av.turma_id))
           .order('turma_id')
           .order('numero_chamada');
         setAlunos(als || []);

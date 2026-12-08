@@ -4,7 +4,7 @@ import { supabase } from '../../../data/supabase';
 import { ArrowLeft, Upload, Camera, CheckCircle2, AlertCircle, Save, RefreshCw, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import jsQR from 'jsqr';
 import type { Avaliacao, Aluno } from './tiposCorretorProvas';
-import { arredondar, valorPorQuestaoObjetiva, labelTurmaOuGrupo, ehGrupoDeTurmas, turmasDoValor } from './tiposCorretorProvas';
+import { arredondar, valorPorQuestaoObjetiva, labelTurmaOuGrupo, ehGrupoDeTurmas, turmasParaCorrigir } from './tiposCorretorProvas';
 import { lancarNotaImpressaNoDiario, textoLancamento } from '../../../domain/notaProvaImpressa';
 import { processarFolhaOMR, localizarAncorasNaFoto } from '../../../utils/omrEngine';
 import type { MotivoFalhaOMR } from '../../../utils/omrEngine';
@@ -193,7 +193,7 @@ export function AvaliacaoCorrigir() {
       if (av) {
         // No cadastro a turma pode estar como "8E" ou "8º Ano E": busca todos
         // e compara pela forma curta, senão algumas turmas vêm sem alunos.
-        const turmas = turmasDoValor(av.turma_id);
+        const turmas = turmasParaCorrigir(av.turma_id);
         const { data: als } = await supabase
           .from('alunos')
           .select('id, nome, numero_chamada, turma_id');
@@ -436,7 +436,7 @@ export function AvaliacaoCorrigir() {
   // das turmas desta avaliação e mudou). Folha antiga não traz: fica manual.
   function aplicarTurmaDoQr(turma: string) {
     const av = avaliacaoRef.current;
-    if (!turma || !av || !turmasDoValor(av.turma_id).includes(turma)) return;
+    if (!turma || !av || !turmasParaCorrigir(av.turma_id).includes(turma)) return;
     // Só aplica uma vez por folha: enquanto o QR segue na imagem, não
     // sobrescreve uma troca manual de turma feita pelo professor.
     if (turmaQrAplicadaRef.current === turma) return;
@@ -861,7 +861,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
   // salva sem aluno, também na tela "PROVA CORRIGIDA" pra vincular na hora.
   function seletorAluno(titulo: string, extra?: React.ReactNode) {
     if (!avaliacao || alunosAv.length === 0) return null;
-    const turmas = turmasDoValor(avaliacao.turma_id);
+    const turmas = turmasParaCorrigir(avaliacao.turma_id);
     const disponiveis = alunosAv.filter(a =>
       (!turmaFiltro || a.turma_id === turmaFiltro) && !alunosJaCorrigidos.has(a.id));
     return (
@@ -947,7 +947,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
         <div>
           <h1 className="text-base font-bold text-on-surface">Corrigir Prova</h1>
           <p className="text-xs text-on-surface-variant">
-            {avaliacao.titulo} · {ehGrupoDeTurmas(avaliacao.turma_id) ? labelTurmaOuGrupo(avaliacao.turma_id) : `Turma ${avaliacao.turma_id}`} · {avaliacao.codigo_avaliacao}
+            {avaliacao.titulo} · {ehGrupoDeTurmas(avaliacao.turma_id) ? labelTurmaOuGrupo(avaliacao.turma_id) : `${avaliacao.turma_id.charAt(0)}º ano`} · {avaliacao.codigo_avaliacao}
           </p>
         </div>
       </div>

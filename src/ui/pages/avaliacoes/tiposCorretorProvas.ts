@@ -82,6 +82,18 @@ export function turmasDoValor(turmaIdOuGrupo: string): string[] {
   return grupo ? grupo.turmas : [turmaIdOuGrupo];
 }
 
+/**
+ * Turmas oferecidas ao vincular uma prova corrigida a um aluno. A mesma prova
+ * costuma valer pro ano inteiro mesmo cadastrada numa turma só (ex.:
+ * "AVA-8ºanos" na 8A), então uma turma só abre todas as turmas do mesmo ano.
+ */
+export function turmasParaCorrigir(turmaIdOuGrupo: string): string[] {
+  if (ehGrupoDeTurmas(turmaIdOuGrupo)) return turmasDoValor(turmaIdOuGrupo);
+  const ano = turmaIdOuGrupo.match(/\d/)?.[0];
+  const doAno = GRUPOS_CORRETOR.flatMap(g => g.turmas).filter(t => t.charAt(0) === ano);
+  return [...new Set([turmaIdOuGrupo, ...doAno])].sort();
+}
+
 /** true se `turma_id` for um ID de grupo (não uma turma real). */
 export function ehGrupoDeTurmas(turmaIdOuGrupo: string): boolean {
   return GRUPOS_CORRETOR.some(g => g.id === turmaIdOuGrupo);
