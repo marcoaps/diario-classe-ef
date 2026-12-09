@@ -1,4 +1,4 @@
-import { turmasDasSeries } from '../../../domain/turmasEf';
+import { turmasDaSerie, turmasDasSeries } from '../../../domain/turmasEf';
 // ============================================================================
 // Tipos compartilhados do Corretor de Provas (Avaliacoes.tsx / AvaliacaoFolha.tsx
 // / AvaliacaoCorrigir.tsx / AvaliacaoResultados.tsx). Antes cada tela tinha sua
@@ -76,7 +76,7 @@ export interface Aluno {
  * `turma_id` guarda um destes IDs de GRUPO em vez de uma turma real.
  */
 export const GRUPOS_CORRETOR: { id: string; label: string; turmas: string[] }[] = [
-  { id: 'GRUPO_6_7', label: '6º e 7º Ano', turmas: turmasDasSeries(['6', '7']) },
+  { id: 'GRUPO_6_7', label: '7º Ano', turmas: turmasDaSerie('7') },
   { id: 'GRUPO_8_9', label: '8º e 9º Ano', turmas: turmasDasSeries(['8', '9']) },
 ];
 

@@ -1,13 +1,13 @@
 import React from 'react';
 import { CalendarDays, CheckSquare, ChevronRight, Sun, Sunset } from 'lucide-react';
+import { SERIES_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
 
-const AGENDA: Record<number, {label: string; turmas: string[]}[]> = {
-  1: [{label:'Manha', turmas:['6F','7D','7E','7F']},{label:'Tarde', turmas:['7B','7C']}],
-  2: [{label:'Manha', turmas:['6D','6E']},{label:'Tarde', turmas:['6A','6B']}],
-  3: [{label:'Manha', turmas:['8D','8E','8F']},{label:'Tarde', turmas:['8A','8B','8C']}],
-  4: [{label:'Manha', turmas:['9D','9E','9F']},{label:'Tarde', turmas:['9A','9B','9C']}],
-  5: [{label:'Tarde', turmas:['6C','7A']}],
-};
+const AGENDA: Record<number, {label: string; turmas: string[]}[]> = Object.fromEntries(
+  Object.keys(SERIES_POR_DIA).map(d => {
+    const { manha, tarde } = turmasDoDiaPorTurno(Number(d));
+    return [Number(d), [{ label: 'Manha', turmas: manha }, { label: 'Tarde', turmas: tarde }]];
+  }),
+);
 
 const NOME_DIA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 

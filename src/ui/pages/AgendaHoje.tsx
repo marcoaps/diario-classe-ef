@@ -4,29 +4,15 @@ import { buscarAlunos } from '../../data/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { SERIES_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
 
 // ─── HORÁRIO SEMANAL ─────────────────────────────────────────────────────────
-const HORARIO: Record<number, { periodo: string; turmas: string[] }[]> = {
-  1: [ // Segunda-feira
-    { periodo: 'Manhã',  turmas: ['6F','7D','7E','7F'] },
-    { periodo: 'Tarde',  turmas: ['7B','7C'] },
-  ],
-  2: [ // Terça-feira (turmas da Jessiane)
-    { periodo: 'Manhã',  turmas: ['6D','6E'] },
-    { periodo: 'Tarde',  turmas: ['6A','6B'] },
-  ],
-  3: [ // Quarta-feira
-    { periodo: 'Manhã',  turmas: ['8D','8E','8F'] },
-    { periodo: 'Tarde',  turmas: ['8A','8B','8C'] },
-  ],
-  4: [ // Quinta-feira
-    { periodo: 'Manhã',  turmas: ['9D','9E','9F'] },
-    { periodo: 'Tarde',  turmas: ['9A','9B','9C'] },
-  ],
-  5: [ // Sexta-feira (turmas da Jessiane)
-    { periodo: 'Tarde',  turmas: ['6C','7A'] },
-  ],
-};
+const HORARIO: Record<number, { periodo: string; turmas: string[] }[]> = Object.fromEntries(
+  Object.keys(SERIES_POR_DIA).map(d => {
+    const { manha, tarde } = turmasDoDiaPorTurno(Number(d));
+    return [Number(d), [{ periodo: 'Manhã', turmas: manha }, { periodo: 'Tarde', turmas: tarde }]];
+  }),
+);
 
 const DIAS_PT = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 

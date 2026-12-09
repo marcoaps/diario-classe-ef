@@ -86,7 +86,7 @@ const MIGRACAO_PENDENTE = 'Rode no Supabase o arquivo sql/prova_online_prazo_atr
 const MIGRACAO_TENTATIVAS = 'Rode no Supabase o arquivo sql/prova_online_tentativas_extras.sql para liberar tentativas.';
 
 const GRUPOS = [
-  { id: '6-7', label: '6º e 7º Ano', turmas: turmasDasSeries(['6', '7']) },
+  { id: '6-7', label: '7º Ano', turmas: turmasDaSerie('7') },
   { id: '8',   label: '8º Ano',      turmas: turmasDaSerie('8') },
   { id: '9',   label: '9º Ano',      turmas: turmasDaSerie('9') },
   { id: '8-9', label: '8º e 9º Ano', turmas: turmasDasSeries(['8', '9']) },
