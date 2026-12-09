@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, Loader2, RefreshCw, Printer, FileText, Copy, Check, Upload, Clipboard } from 'lucide-react';
 import { supabase } from '../../../data/supabase';
+import { SERIES_EF, turmasDaSerie } from '../../../domain/turmasEf';
 import { bimestreAtual, getPeriodoBimestre, type Bimestre } from '../../../domain/useRelatorioFrequencia';
 import { imagemDeArquivo } from '../../../utils/imagemIA';
 import { htmlImpressao, type DadosProva } from './provaAdaptadaHtml';
@@ -22,13 +23,10 @@ interface Aluno {
 // ou gráfico, que pedem medidas e posições exatas; nenhuma = a imagem não ajuda.
 type TipoImagemSugerido = 'ilustracao' | 'svg' | 'nenhuma';
 
-// Turmas que o professor atende (18): 6ºF, 7ºB–7ºF, 8ºA–8ºF, 9ºA–9ºF.
-const TURMAS_DO_PROFESSOR: Record<string, string[]> = {
-  '6': ['F'],
-  '7': ['B', 'C', 'D', 'E', 'F'],
-  '8': ['A', 'B', 'C', 'D', 'E', 'F'],
-  '9': ['A', 'B', 'C', 'D', 'E', 'F'],
-};
+// Turmas que o professor atende: 6º ao 9º ano, A–F (ver turmasEf.ts).
+const TURMAS_DO_PROFESSOR: Record<string, string[]> = Object.fromEntries(
+  SERIES_EF.map(s => [s, turmasDaSerie(s)]),
+);
 
 const ROTULO_TIPO_IMAGEM: Record<TipoImagemSugerido, string> = {
   ilustracao: 'ilustração (banco ou Gemini)',

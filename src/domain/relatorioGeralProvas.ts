@@ -4,14 +4,10 @@ import { supabase } from '../data/supabase';
 import { getPeriodoBimestre, periodoParaNotas, type Bimestre } from './useRelatorioFrequencia';
 import { situacoesEfetivasDaTurma } from './situacaoAluno';
 import { formatarNome } from '../utils/formatarNome';
+import { TURMAS_EF } from './turmasEf';
 
-// Turmas do professor (6ºA–E e 7ºA não são dele).
-export const TURMAS_DO_PROFESSOR = [
-  '6F',
-  '7B', '7C', '7D', '7E', '7F',
-  '8A', '8B', '8C', '8D', '8E', '8F',
-  '9A', '9B', '9C', '9D', '9E', '9F',
-];
+// Turmas do professor (todas as turmas da escola — ver turmasEf.ts).
+export const TURMAS_DO_PROFESSOR = TURMAS_EF;
 
 const VERDE: [number, number, number] = [11, 107, 58];
 

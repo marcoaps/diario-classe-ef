@@ -2,8 +2,10 @@ import { useState } from "react";
 import { BookOpen, Loader2, FileDown } from "lucide-react";
 import { buscarNotas } from "../../data/supabase";
 import { cn } from "../AppLayout";
+import { TURMAS_EF } from '../../domain/turmasEf';
 
-const TURMAS = ["6F","7B","7C","7D","7E","7F","8A","8B","8C","8D","8E","8F","9A","9B","9C","9D","9E","9F"];
+
+const TURMAS = TURMAS_EF;
 
 async function gerarCadernetaExcel(turma: string) {
   const [b1, b2, b3, b4] = await Promise.all([

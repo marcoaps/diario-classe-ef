@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, Download, Loader2, Calendar } from 'lucide-react';
 import { supabase } from '../../data/supabase';
+import { turmasDaSerie, turmasDasSeries } from '../../domain/turmasEf';
 import { situacoesEfetivasDaTurma, buscarRemanejados, chaveNomeSituacao } from '../../domain/situacaoAluno';
 import ExcelJS from 'exceljs';
 import { chamarClaudeProxy } from '../../utils/claudeProxy';
@@ -102,17 +103,17 @@ function toTitleCase(nome: string): string {
 const GRUPOS = {
   'Segunda-Feira': {
     diaSemana: 1,
-    turmas: ['6F','7B','7C','7D','7E','7F'],
+    turmas: turmasDasSeries(['6', '7']),
     cor: '1a6b3a',
   },
   'Quarta-Feira': {
     diaSemana: 3,
-    turmas: ['8A','8B','8C','8D','8E','8F'],
+    turmas: turmasDaSerie('8'),
     cor: '1a2e6e',
   },
   'Quinta-Feira': {
     diaSemana: 4,
-    turmas: ['9A','9B','9C','9D','9E','9F'],
+    turmas: turmasDaSerie('9'),
     cor: '6b1a1a',
   },
 } as const;

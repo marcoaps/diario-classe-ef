@@ -13,8 +13,10 @@ import {
 import { chamarClaudeProxy } from '../../utils/claudeProxy';
 import { bimestreAtual } from '../../domain/useRelatorioFrequencia';
 import { exportarTrabalhoPDF } from '../../domain/exportarTrabalho';
+import { TURMAS_EF } from '../../domain/turmasEf';
 
-const TURMAS = ["6F", "7B", "7C", "7D", "7E", "7F", "8A", "8B", "8C", "8D", "8E", "8F", "9A", "9B", "9C", "9D", "9E", "9F"];
+
+const TURMAS = TURMAS_EF;
 
 const TURMAS_POR_ANO: Record<string, string[]> = TURMAS.reduce((acc, t) => {
   const ano = t[0];

@@ -7,6 +7,8 @@ import {
 } from '../../domain/atrasoProva';
 import { bimestreDoTitulo, limiteBaseTentativas, tabelaInexistente } from '../../domain/tentativasProva';
 import { Search, CheckCircle, Send, BookOpen, AlertCircle, ChevronLeft, ChevronRight, Brain, Loader } from 'lucide-react';
+import { TURMAS_EF } from '../../domain/turmasEf';
+
 
 interface SubItem {
   letra: string;
@@ -909,7 +911,7 @@ export function ResponderProva() {
   );
 }
 
-const TODAS_TURMAS = ['6F','7A','7B','7C','7D','7E','7F','8A','8B','8C','8D','8E','8F','9A','9B','9C','9D','9E','9F'];
+const TODAS_TURMAS = TURMAS_EF;
 
 function ConsultarPortal() {
   const [nome, setNome] = useState('');

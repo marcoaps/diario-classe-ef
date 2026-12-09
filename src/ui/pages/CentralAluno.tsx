@@ -7,12 +7,10 @@ import {
   ClipboardList, Link2, QrCode, Printer, Loader2,
   GraduationCap, Copy, CheckCircle, Share2, Users, ChevronDown, ChevronUp,
 } from 'lucide-react';
+import { TURMAS_EF } from '../../domain/turmasEf';
 
-const TURMAS = [
-  '6F','7A','7B','7C','7D','7E',
-  '8A','8B','8C','8D','8E','8F',
-  '9A','9B','9C','9D','9E','9F','9G',
-];
+
+const TURMAS = TURMAS_EF;
 
 interface Prova {
   id: string;

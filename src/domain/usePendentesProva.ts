@@ -1,4 +1,5 @@
 import { notaEfetiva } from './atrasoProva';
+import { TURMAS_EF } from './turmasEf';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../data/supabase';
 import { filtrarTransferenciasEfetivas, chaveNomeSituacao } from './situacaoAluno';
@@ -25,7 +26,7 @@ export const LIMITE_PRESENCAS_AEE = 8;
 // As 18 turmas de Educação Física do professor (mesma lista usada em
 // GradeReport.tsx) — usada onde não há uma lista de turmas vinda do banco
 // autenticado (ex.: páginas públicas, sem login).
-export const TURMAS_PADRAO = ['6F', '7B', '7C', '7D', '7E', '7F', '8A', '8B', '8C', '8D', '8E', '8F', '9A', '9B', '9C', '9D', '9E', '9F'];
+export const TURMAS_PADRAO = TURMAS_EF;
 
 // "8ºD" (nome no app) e "8D" (banco/prova online) viram a mesma chave: "8D".
 export function chaveTurma(t: string | null | undefined) { return String(t ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }

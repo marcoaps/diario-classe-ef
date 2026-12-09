@@ -5,6 +5,8 @@ import { ClipboardList, Plus, QrCode, Camera, Trash2, ChevronDown, ChevronUp, Ba
 import type { Avaliacao, QuestaoObjetiva } from './tiposCorretorProvas';
 import { ALTERNATIVAS_PADRAO, valorPorQuestaoObjetiva, arredondar, GRUPOS_CORRETOR, ehGrupoDeTurmas, labelTurmaOuGrupo } from './tiposCorretorProvas';
 import { getTurmasDoGrupo, getLabelGrupo } from '../ProvasOnline';
+import { TURMAS_EF } from '../../../domain/turmasEf';
+
 
 const GRUPOS_ONLINE = ['6-7', '8', '9', '8-9'];
 
@@ -27,7 +29,7 @@ function grupoDaTurma(turmaId: string): string {
   return GRUPOS_ONLINE.find(id => getTurmasDoGrupo(id).includes(turmaId)) || GRUPOS_ONLINE[0];
 }
 
-const TURMAS = ['6F','7B','7C','7D','7E','7F','8A','8B','8C','8D','8E','8F','9A','9B','9C','9D','9E','9F'];
+const TURMAS = TURMAS_EF;
 const BIMESTRES = ['1', '2', '3', '4'];
 const MAX_OBJETIVAS = 60;
 const MAX_DISCURSIVAS = 20;

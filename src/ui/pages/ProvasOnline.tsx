@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../data/supabase';
+import { turmasDaSerie, turmasDasSeries } from '../../domain/turmasEf';
 import {
   Plus, Trash2, Eye, Copy, CheckCircle, X,
   FileText, Users, Upload, Image as ImageIcon,
@@ -85,10 +86,10 @@ const MIGRACAO_PENDENTE = 'Rode no Supabase o arquivo sql/prova_online_prazo_atr
 const MIGRACAO_TENTATIVAS = 'Rode no Supabase o arquivo sql/prova_online_tentativas_extras.sql para liberar tentativas.';
 
 const GRUPOS = [
-  { id: '6-7', label: '6º e 7º Ano', turmas: ['6F','7A','7B','7C','7D','7E','7F'] },
-  { id: '8',   label: '8º Ano',      turmas: ['8A','8B','8C','8D','8E','8F'] },
-  { id: '9',   label: '9º Ano',      turmas: ['9A','9B','9C','9D','9E','9F'] },
-  { id: '8-9', label: '8º e 9º Ano', turmas: ['8A','8B','8C','8D','8E','8F','9A','9B','9C','9D','9E','9F'] },
+  { id: '6-7', label: '6º e 7º Ano', turmas: turmasDasSeries(['6', '7']) },
+  { id: '8',   label: '8º Ano',      turmas: turmasDaSerie('8') },
+  { id: '9',   label: '9º Ano',      turmas: turmasDaSerie('9') },
+  { id: '8-9', label: '8º e 9º Ano', turmas: turmasDasSeries(['8', '9']) },
 ];
 
 export function getTurmasDoGrupo(grupoId: string): string[] {
