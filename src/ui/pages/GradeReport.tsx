@@ -469,13 +469,13 @@ export function GradeReport() {
   };
 
   // Gera PDF no layout do Simaed
-  const gerarPdfSimaed = async () => {
-    if (alunos.length === 0) return;
-    setGerandoPdf(true);
-    try {
+  // Uma turma por página; serve tanto para a turma da tela quanto para as 18 de uma vez.
+  const gerarPdfNotas = async (turmasPdf: { turma: string; alunos: AlunoNota[] }[], arquivo: string) => {
       const { jsPDF } = await import('jspdf');
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      let brasaoImg: string | null | undefined;
 
+      const desenharTurma = async (turma: string, alunos: AlunoNota[]) => {
       const pW = 210;
       const mL = 10;
       const mR = 10;
@@ -494,17 +494,22 @@ export function GradeReport() {
       // Tenta carregar brasao
       let brasaoLoaded = false;
       try {
-        const res = await fetch('/brasao-acre.png');
-        if (res.ok) {
-          const buf = await res.arrayBuffer();
-          const bytes = new Uint8Array(buf);
-          let b64 = '';
-          const chunk = 8192;
-          for (let i = 0; i < bytes.length; i += chunk) {
-            b64 += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        if (brasaoImg === undefined) {
+          brasaoImg = null;
+          const res = await fetch('/brasao-acre.png');
+          if (res.ok) {
+            const buf = await res.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let b64 = '';
+            const chunk = 8192;
+            for (let i = 0; i < bytes.length; i += chunk) {
+              b64 += String.fromCharCode(...bytes.subarray(i, i + chunk));
+            }
+            brasaoImg = 'data:image/png;base64,' + btoa(b64);
           }
-          const imgData = 'data:image/png;base64,' + btoa(b64);
-          doc.addImage(imgData, 'PNG', mL + 2, y, 15, 15);
+        }
+        if (brasaoImg) {
+          doc.addImage(brasaoImg, 'PNG', mL + 2, y, 15, 15);
           brasaoLoaded = true;
         }
       } catch (_) {}
@@ -669,16 +674,52 @@ export function GradeReport() {
         pos.y += altRow;
       });
 
+      };
+
+      for (let i = 0; i < turmasPdf.length; i++) {
+        if (i > 0) doc.addPage();
+        await desenharTurma(turmasPdf[i].turma, turmasPdf[i].alunos);
+      }
+      doc.save(arquivo);
+  };
+
+  const avisarErroPdf = (err: unknown) => {
+    console.error(err);
+    const msg = (err as Error)?.message || String(err);
+    alert(/dynamically imported module|Failed to fetch|Importing a module script/i.test(msg)
+      ? 'O app foi atualizado. Recarregue a página (F5) e gere o PDF de novo.'
+      : 'Erro ao gerar PDF: ' + msg);
+  };
+
+  const gerarPdfSimaed = async () => {
+    if (alunos.length === 0) return;
+    setGerandoPdf(true);
+    try {
       const nomeTurma = turma.replace(/([0-9]+)([A-Z])/, '$1o-$2'); // eslint-disable-line
-      doc.save('Notas-' + bimestre + 'oBimestre-' + nomeTurma + '.pdf');
+      await gerarPdfNotas([{ turma, alunos }], 'Notas-' + bimestre + 'oBimestre-' + nomeTurma + '.pdf');
     } catch (err) {
-      console.error(err);
-      const msg = (err as Error)?.message || String(err);
-      alert(/dynamically imported module|Failed to fetch|Importing a module script/i.test(msg)
-        ? 'O app foi atualizado. Recarregue a página (F5) e gere o PDF de novo.'
-        : 'Erro ao gerar PDF: ' + msg);
+      avisarErroPdf(err);
     } finally {
       setGerandoPdf(false);
+    }
+  };
+
+  const [gerandoPdfTodas, setGerandoPdfTodas] = useState(false);
+  const gerarPdfTodas = async () => {
+    setGerandoPdfTodas(true); setAvisoTodas(null);
+    try {
+      const turmasPdf: { turma: string; alunos: AlunoNota[] }[] = [];
+      const semNotas: string[] = [];
+      for (const t of TURMAS) {
+        const lista = await montarListaNotas(t, bimestre);
+        if (lista.length === 0) semNotas.push(t); else turmasPdf.push({ turma: t, alunos: lista });
+      }
+      if (turmasPdf.length > 0) await gerarPdfNotas(turmasPdf, 'Notas-' + bimestre + 'oBimestre-' + TURMAS.length + '-turmas.pdf');
+      if (semNotas.length > 0) setAvisoTodas(`Sem notas no ${bimestre}º bimestre (fora do PDF): ${semNotas.join(", ")}.`);
+    } catch (err) {
+      avisarErroPdf(err);
+    } finally {
+      setGerandoPdfTodas(false);
     }
   };
 
@@ -866,6 +907,12 @@ export function GradeReport() {
                 {baixandoTodas
                   ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Montando o Excel das {TURMAS.length} turmas...</>
                   : <><FileDown className="w-4 h-4" aria-hidden /> Excel das notas ({TURMAS.length} turmas)</>}
+              </button>
+              <button type="button" onClick={gerarPdfTodas} disabled={gerandoPdfTodas} aria-busy={gerandoPdfTodas}
+                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                {gerandoPdfTodas
+                  ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Montando o PDF das {TURMAS.length} turmas...</>
+                  : <><FileDown className="w-4 h-4" aria-hidden /> PDF das notas ({TURMAS.length} turmas)</>}
               </button>
               {avisoTodas && <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B42318]">{avisoTodas}</p>}
               <button type="button" onClick={sincronizarNomesDasNotas} disabled={sincNomes.busy} aria-busy={sincNomes.busy}
