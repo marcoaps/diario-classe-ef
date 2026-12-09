@@ -4,7 +4,7 @@ import { X, FileDown, Save, Upload, Loader2, Check, RefreshCw } from "lucide-rea
 import { PainelProvasTurma } from "./PainelProvasTurma";
 import { BaixarListasImpressa } from "./BaixarListasImpressa";
 import { ImagensTodasTurmas } from "./ImagensTodasTurmas";
-import { salvarNotas, buscarNotas, editarNota, sincronizarNomesAlunos, buscarAlunosEspeciais, supabase } from "../../data/supabase";
+import { salvarNotas, buscarNotas, editarNota, sincronizarNomesAlunos, planejarSincroniaNomesNotas, aplicarSincroniaNomesNotas, buscarAlunosEspeciais, supabase } from "../../data/supabase";
 import { EditorNota } from "./EditorNota";
 import { criarVerificadorAee } from "../../domain/alunosAee";
 import { buscarRemanejados, ehTransferenciaErroneaDeImportacao, saidaAnterior, chaveNomeSituacao, chavesCanonicasDeNomesCompativeis } from "../../domain/situacaoAluno";
@@ -184,6 +184,23 @@ export function GradeReport() {
 
   const [baixandoTodas, setBaixandoTodas] = useState(false);
   const [avisoTodas, setAvisoTodas] = useState<string | null>(null);
+  const [sincNomes, setSincNomes] = useState<{ busy: boolean; msg: string | null }>({ busy: false, msg: null });
+
+  // Alinha o nome nas Notas (todos os bimestres) com o do cadastro dos alunos. Mostra a lista e só grava com OK.
+  const sincronizarNomesDasNotas = async () => {
+    setSincNomes({ busy: true, msg: null });
+    try {
+      const mudancas = await planejarSincroniaNomesNotas(TURMAS);
+      if (mudancas.length === 0) { setSincNomes({ busy: false, msg: "Os nomes nas Notas já estão iguais ao cadastro." }); return; }
+      const lista = mudancas.map(m => `${m.turma} · ${m.bimestre}º bim: ${m.de}  →  ${m.para}`).join("\n");
+      if (!window.confirm(`${mudancas.length} nome(s) nas Notas serão corrigidos:\n\n${lista}\n\nAplicar?`)) { setSincNomes({ busy: false, msg: "Nada foi alterado." }); return; }
+      const { ok, falhas } = await aplicarSincroniaNomesNotas(mudancas);
+      setSincNomes({ busy: false, msg: `${ok} nome(s) corrigido(s) nas Notas.` + (falhas ? ` ${falhas} falharam: faça login novamente e tente de novo.` : "") });
+      carregarNotas();
+    } catch (e: any) {
+      setSincNomes({ busy: false, msg: "Erro: " + e.message });
+    }
+  };
   const baixarExcelTodas = async () => {
     setBaixandoTodas(true); setAvisoTodas(null);
     try {
@@ -851,6 +868,12 @@ export function GradeReport() {
                   : <><FileDown className="w-4 h-4" aria-hidden /> Excel das notas ({TURMAS.length} turmas)</>}
               </button>
               {avisoTodas && <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B42318]">{avisoTodas}</p>}
+              <button type="button" onClick={sincronizarNomesDasNotas} disabled={sincNomes.busy} aria-busy={sincNomes.busy}
+                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl border border-[#0B6B3A] bg-white text-[#0B6B3A] text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                {sincNomes.busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <RefreshCw className="w-4 h-4" aria-hidden />}
+                Sincronizar nomes das Notas com o cadastro
+              </button>
+              {sincNomes.msg && <p role="status" className="mt-1.5 text-xs font-semibold text-[#0B6B3A]">{sincNomes.msg}</p>}
             </div>
             <BaixarListasImpressa bimestre={bimestre} />
             <div key={bimestre}><ImagensTodasTurmas bimestre={bimestre} /></div>

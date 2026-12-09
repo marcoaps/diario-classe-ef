@@ -350,6 +350,78 @@ export async function sincronizarNomesAlunos(
   return { changed, failed };
 }
 
+// Alinha o nome gravado na tabela `notas` (uma linha por bimestre) com o do
+// cadastro `alunos`. So troca quando a correspondencia e inequivoca: o nome das
+// notas nao existe no cadastro, e so UM aluno do cadastro, ainda sem linha
+// naquele bimestre, tem nome quase igual (grafia parecida ou sobrenome a mais).
+// Transferidos que ja nao estao no cadastro ficam como estao.
+const normNome = (s: string) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+
+function distanciaEdicao(a: string, b: string): number {
+  const d: number[] = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let anterior = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const temp = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, anterior + (a[i - 1] === b[j - 1] ? 0 : 1));
+      anterior = temp;
+    }
+  }
+  return d[b.length];
+}
+
+function nomesQuaseIguais(a: string, b: string): boolean {
+  const ta = a.split(' '), tb = b.split(' ');
+  const [curto, longo] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  if (curto.length >= 3 && longo.length - curto.length <= 2) {
+    let k = 0; // palavras do nome curto aparecem, em ordem, no longo ("de"/"da Silva" a mais)
+    for (const t of longo) if (k < curto.length && t === curto[k]) k++;
+    if (k === curto.length) return true;
+  }
+  const maior = Math.max(a.length, b.length);
+  return 1 - distanciaEdicao(a, b) / maior >= 0.9;
+}
+
+export type MudancaNomeNota = { id: string; turma: string; bimestre: number; de: string; para: string };
+
+export async function planejarSincroniaNomesNotas(turmas: string[]): Promise<MudancaNomeNota[]> {
+  const mudancas: MudancaNomeNota[] = [];
+  for (const turma of turmas) {
+    const [{ data: als, error: e1 }, { data: nts, error: e2 }] = await Promise.all([
+      supabase.from('alunos').select('nome').eq('turma_id', turma),
+      supabase.from('notas').select('id, bimestre, nome').eq('turma', turma).limit(2000),
+    ]);
+    if (e1) throw e1;
+    if (e2) throw e2;
+    const cadastro = (als ?? []).map((a: any) => String(a.nome));
+    const norms = new Set(cadastro.map(normNome));
+    for (let bim = 1; bim <= 4; bim++) {
+      const doBim = (nts ?? []).filter((n: any) => n.bimestre === bim);
+      const jaTem = new Set(doBim.map((n: any) => normNome(n.nome)));
+      const livres = cadastro.filter(n => !jaTem.has(normNome(n)));
+      for (const linha of doBim as any[]) {
+        const nn = normNome(linha.nome);
+        if (norms.has(nn)) continue; // mesmo aluno (so maiuscula/acento muda): nao mexe
+        const candidatos = livres.filter(c => nomesQuaseIguais(nn, normNome(c)));
+        if (candidatos.length === 1) {
+          livres.splice(livres.indexOf(candidatos[0]), 1);
+          mudancas.push({ id: linha.id, turma, bimestre: bim, de: linha.nome, para: candidatos[0] });
+        }
+      }
+    }
+  }
+  return mudancas;
+}
+
+export async function aplicarSincroniaNomesNotas(mudancas: MudancaNomeNota[]): Promise<{ ok: number; falhas: number }> {
+  let ok = 0, falhas = 0;
+  for (const m of mudancas) {
+    const { data, error } = await supabase.from('notas').update({ nome: m.para }).eq('id', m.id).select('id');
+    if (error || !data || data.length === 0) falhas++; else ok++;
+  }
+  return { ok, falhas };
+}
+
 // ------------------------------------------------------------
 // Trabalhos (registro de entregas dos alunos)
 // ------------------------------------------------------------
