@@ -547,6 +547,12 @@ export function Dashboard() {
       }
       setFetchedStudents(prev => prev.map(s => s.id === alunoId ? { ...s, name: nomeCorrigido } : s));
       setStudents(prev => prev.map(s => s.id === alunoId ? { ...s, name: nomeCorrigido } : s));
+      // A aba Notas guarda o nome em outra tabela (linha por bimestre): acompanha a correção.
+      if (classToConfirm) {
+        const { error: errNotas } = await supabase.from('notas').update({ nome: nomeCorrigido })
+          .eq('turma', chaveTurma(classToConfirm.name)).eq('nome', nomeAtual);
+        if (errNotas) alert('Nome corrigido no cadastro, mas não nas Notas: ' + errNotas.message);
+      }
     } catch (err: any) {
       alert('Erro ao renomear: ' + err.message);
     }
