@@ -1,4 +1,4 @@
-// Turmas do professor em 2027: 7º ao 9º ano, letras A–F (18 turmas) — as que já
+// Turmas do professor em 2027: 7º ao 9º ano, letras A–F, menos a 7C (17 turmas) — as que já
 // estão na escola. Os 6º anos novos ficam com outro professor; eles existem no
 // app só pelo botão "ver todas as turmas" (a escola tem 24). Esta é a ÚNICA
 // lista de turmas do app — as telas importam daqui em vez de escrever à mão.
@@ -7,11 +7,18 @@
 export const SERIES_EF = ['7', '8', '9'] as const;
 export const LETRAS_EF = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
-export const TURMAS_EF: string[] = SERIES_EF.flatMap(s => LETRAS_EF.map(l => `${s}${l}`));
+// Turmas que existem na escola mas passaram para outro professor em 2027.
+// Saem de todas as listas do app (continuam no cadastro e no "ver todas as turmas").
+// 7C: era o 6C de 2026 (turma da outra professora).
+export const TURMAS_DE_OUTRO_PROFESSOR: readonly string[] = ['7C'];
 
-/** Turmas de uma série ("7" → 7A…7F). */
+export const TURMAS_EF: string[] = SERIES_EF
+  .flatMap(s => LETRAS_EF.map(l => `${s}${l}`))
+  .filter(t => !TURMAS_DE_OUTRO_PROFESSOR.includes(t));
+
+/** Turmas de uma série ("7" → 7A, 7B, 7D…; sem as de outro professor). */
 export function turmasDaSerie(serie: string): string[] {
-  return LETRAS_EF.map(l => `${serie}${l}`);
+  return LETRAS_EF.map(l => `${serie}${l}`).filter(t => !TURMAS_DE_OUTRO_PROFESSOR.includes(t));
 }
 
 /** Turmas de várias séries juntas (["6","7"] → 6A…6F, 7A…7F). */
