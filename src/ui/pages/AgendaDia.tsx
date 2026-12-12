@@ -1,9 +1,9 @@
 import React from 'react';
 import { CalendarDays, CheckSquare, ChevronRight, Sun, Sunset } from 'lucide-react';
-import { SERIES_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
+import { TURMAS_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
 
 const AGENDA: Record<number, {label: string; turmas: string[]}[]> = Object.fromEntries(
-  Object.keys(SERIES_POR_DIA).map(d => {
+  Object.keys(TURMAS_POR_DIA).map(d => {
     const { manha, tarde } = turmasDoDiaPorTurno(Number(d));
     return [Number(d), [{ label: 'Manha', turmas: manha }, { label: 'Tarde', turmas: tarde }]];
   }),

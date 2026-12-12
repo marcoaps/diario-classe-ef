@@ -4,11 +4,11 @@ import { buscarAlunos } from '../../data/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { SERIES_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
+import { TURMAS_POR_DIA, turmasDoDiaPorTurno } from '../../domain/turmasEf';
 
 // ─── HORÁRIO SEMANAL ─────────────────────────────────────────────────────────
 const HORARIO: Record<number, { periodo: string; turmas: string[] }[]> = Object.fromEntries(
-  Object.keys(SERIES_POR_DIA).map(d => {
+  Object.keys(TURMAS_POR_DIA).map(d => {
     const { manha, tarde } = turmasDoDiaPorTurno(Number(d));
     return [Number(d), [{ periodo: 'Manhã', turmas: manha }, { periodo: 'Tarde', turmas: tarde }]];
   }),
