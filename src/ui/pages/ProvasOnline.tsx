@@ -485,6 +485,8 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
         ...(novoPrazo ? { prazo_integral: localAcreParaISO(novoPrazo), faixas_atraso: novasFaixas } : {}),
       }).select().single();
       if (error) throw error;
+      // Prova nova exige o código pessoal do aluno: garante que todos tenham um (melhor esforço).
+      void supabase.rpc('prova_gerar_codigos_alunos');
       const questoesInsert = questoes.map((q, i) => ({
         prova_id: prova.id, enunciado: q.enunciado.trim(),
         imagem_base64: q.imagem || null, tipo: q.tipo,
@@ -720,6 +722,17 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
       setRespostaCorrigir(null);
     } catch (e: any) { alert('Erro ao salvar correção: ' + e.message); }
     finally { setSalvandoCorrecao(false); }
+  };
+
+  // Apaga uma tentativa que não é do aluno (ex.: brincadeira de colega). O banco
+  // guarda uma cópia em respostas_excluidas e a tentativa deixa de contar no limite.
+  const excluirTentativa = async (r: Resposta) => {
+    if (!provaResultados) return;
+    if (!confirm(`Excluir a tentativa de ${r.aluno_nome} (nº ${r.aluno_numero ?? '-'}, turma ${r.turma_id}) enviada em ${formatarDataAcre(dataDoServidor(r.enviado_em))} às ${formatarHoraAcre(dataDoServidor(r.enviado_em))}?\n\nEla deixa de contar nas tentativas do aluno. Uma cópia fica arquivada no banco.\n\nSe essa tentativa já tinha ido para a tela Notas, confira a nota do aluno lá.`)) return;
+    const { data, error } = await supabase.from('respostas').delete().eq('id', r.id).select('id');
+    if (error) { alert('Erro ao excluir a tentativa: ' + error.message); return; }
+    if (!data?.length) { alert('Não foi possível excluir (sem permissão). Entre como professor e tente de novo.'); return; }
+    setResultados(prev => prev.filter(x => x.id !== r.id));
   };
 
   // Agrupa as respostas de "Ver Resultados" por aluno (até 3 tentativas,
@@ -1077,6 +1090,10 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                           <span className={`text-lg font-black ${(notaEfetiva(r) ?? 0) >= 6 ? 'text-green-500' : 'text-red-500'}`}>
                             {notaEfetiva(r)?.toFixed(1) ?? '—'}
                           </span>
+                          <button onClick={() => excluirTentativa(r)} title="Excluir esta tentativa (não é do aluno)" aria-label="Excluir tentativa"
+                            className="p-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                           {temCorrigiveis && (
                             <button onClick={() => abrirCorrecaoManual(r)}
                               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${temErroIA ? 'bg-amber-100 text-amber-700 border border-amber-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>

@@ -601,6 +601,8 @@ Regras: (1) escreva um parágrafo curto para cada assunto diferente das questõe
         data_limite: null,
       }).select().single();
       if (error) throw error;
+      // Prova nova exige o código pessoal do aluno: garante que todos tenham um (melhor esforço).
+      void supabase.rpc('prova_gerar_codigos_alunos');
 
       const questoesObjetivasInsert = (av.questoes_objetivas || []).map(q => {
         const letraCorreta = av.gabarito?.[String(q.numero)];
