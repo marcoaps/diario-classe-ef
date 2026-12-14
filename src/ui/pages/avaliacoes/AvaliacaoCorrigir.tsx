@@ -2,7 +2,7 @@ import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
-import { ArrowLeft, Upload, Camera, CheckCircle2, AlertCircle, Save, RefreshCw, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
+import { ArrowLeft, Upload, Camera, Images, CheckCircle2, AlertCircle, Save, RefreshCw, ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import jsQR from 'jsqr';
 import type { Avaliacao, Aluno } from './tiposCorretorProvas';
 import { arredondar, valorPorQuestaoObjetiva, labelTurmaOuGrupo, ehGrupoDeTurmas, turmasParaCorrigir } from './tiposCorretorProvas';
@@ -10,6 +10,8 @@ import { lancarNotaImpressaNoDiario, textoLancamento, percentualDaEntrega, type 
 import { localAcreParaISO, isoParaLocalAcre, notaComDesconto, formatarNota1 } from '../../../domain/atrasoProva';
 import { processarFolhaOMR, localizarAncorasNaFoto } from '../../../utils/omrEngine';
 import type { MotivoFalhaOMR } from '../../../utils/omrEngine';
+import { lerFolhaDaFoto } from './leituraFotoFolha';
+import { CorrecaoEmLote } from './CorrecaoEmLote';
 import { discursivasNaFolha, marcaColunaDe, folhaV2, folhaV3, layoutCardV3 } from './geometriaFolha';
 
 // ============================================================================
@@ -154,6 +156,8 @@ export function AvaliacaoCorrigir() {
   const [salvando, setSalvando] = useState(false);
   const [analisando, setAnalisando] = useState(false);
   const [erro, setErro] = useState('');
+  // Aviso (não bloqueia) da leitura por foto — ex.: QR não encontrado na foto.
+  const [avisoFoto, setAvisoFoto] = useState('');
   // Diagnóstico ao vivo do conteúdo decodificado do QR -- ajuda a confirmar
   // se é mesmo o QR desta avaliação (folha antiga de outro formato, folha de
   // outra avaliação, etc.) sem precisar esperar as 3 tentativas falharem.
@@ -184,6 +188,8 @@ export function AvaliacaoCorrigir() {
 
   // Modo de captura: câmera ao vivo (padrão, ganha tempo) ou arquivo/galeria.
   const [modoCamera, setModoCamera] = useState(true);
+  // Várias fotos de uma vez (pilha da turma) — ver CorrecaoEmLote.tsx.
+  const [modoLote, setModoLote] = useState(false);
   const [statusCamera, setStatusCamera] = useState<'parada' | 'iniciando' | 'procurando' | 'erro'>('parada');
   const [erroCamera, setErroCamera] = useState('');
   const [tentativaCamera, setTentativaCamera] = useState(0);
@@ -538,64 +544,49 @@ export function AvaliacaoCorrigir() {
     }
   }
 
-  // Upload de arquivo/galeria — nesse caminho a foto já é a folha INTEIRA de
-  // uma vez só (veio de fora do app), então identifica a avaliação e já lê
-  // as bolhas direto, usando as 4 marcas dos CANTOS DA PÁGINA (modo 'pagina').
-  function lerQRDaImagem(file: File) {
+  // Upload de arquivo/galeria/câmera do celular — a foto já é a folha INTEIRA
+  // (com QR e bolhas). Passos: carrega reduzida (até 2400 px), procura o QR em
+  // vários tamanhos, usa os cantos do QR para endireitar a foto (celular de
+  // lado/de cabeça pra baixo) e lê as bolhas. Se o QR não aparecer na foto,
+  // lê assim mesmo (testando as 4 posições) e só avisa para conferir.
+  async function lerQRDaImagem(file: File) {
     if (!avaliacao) return;
     setErro('');
-    const img = new Image();
+    setAvisoFoto('');
+    setAnalisando(true);
     const url = URL.createObjectURL(file);
-    img.onload = async () => {
-      setAnalisando(true);
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d')!;
-        ctx.drawImage(img, 0, 0);
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-        const qrLido = code ? lerConteudoQr(code.data) : null;
-        if (!qrLido || qrLido.codigo !== avaliacao.codigo_avaliacao) {
-          setErro('Este QR Code não é desta avaliação (ou não foi encontrado na foto).');
-          setFotoPreview(url);
-          return;
-        }
-        turmaQrAplicadaRef.current = '';
-        aplicarTurmaDoQr(qrLido.turma);
-        const codigo = await proximoCodigoCorrecao();
-        setCodigoCorrecao(codigo);
-
-        const alternativas = avaliacao.alternativas?.length ? avaliacao.alternativas : ['A', 'B', 'C', 'D'];
-        const resultadoOMR = processarFolhaOMR(canvas, {
-          qtdObjetivas: avaliacao.quantidade_objetivas,
-          qtdDiscursivas: discursivasNaFolha(avaliacao),
-          alternativas,
-          marcaColuna: marcaColunaDe(avaliacao),
-          folhaV2: folhaV2(avaliacao),
-          folhaV3: folhaV3(avaliacao),
-        }, folhaV3(avaliacao) ? 'coluna' : 'pagina');
-
-        if (!resultadoOMR.ok) {
-          setErro(MENSAGENS_ERRO_OMR[resultadoOMR.motivo!] || 'Não foi possível ler as respostas desta foto.');
-          setCodigoCorrecao(null);
-          setFotoPreview(url);
-          return;
-        }
-
-        const hash = await calcularHash(file);
-        setArquivoHash(hash);
-        setRespostas(resultadoOMR.respostas);
-        setConfiancaPorQuestao(resultadoOMR.confiancaPorQuestao);
-        setFotoPreview(resultadoOMR.imagemRetificadaDataUrl || url);
-        setEtapa('respostas');
-      } finally {
-        setAnalisando(false);
+    try {
+      // Deixa o spinner aparecer antes do processamento pesado.
+      await new Promise(r => setTimeout(r, 30));
+      const leitura = await lerFolhaDaFoto(file, avaliacao);
+      if (leitura.tipo === 'outra_avaliacao') {
+        setErro(`Esta folha é de outra avaliação (QR: ${leitura.codigoLido}). Abra a correção da avaliação ${leitura.codigoLido} ou confira a folha.`);
+        setFotoPreview(url);
+        return;
       }
-    };
-    img.src = url;
+      if (leitura.tipo === 'erro') {
+        setErro(leitura.mensagem);
+        setFotoPreview(url);
+        return;
+      }
+
+      turmaQrAplicadaRef.current = '';
+      if (leitura.qrEncontrado) aplicarTurmaDoQr(leitura.turmaQr);
+      else setAvisoFoto('O QR Code não apareceu nítido na foto, mas as respostas foram lidas. Confira se esta folha é mesmo desta avaliação.');
+      const codigo = await proximoCodigoCorrecao();
+      setCodigoCorrecao(codigo);
+
+      setArquivoHash(await calcularHash(file));
+      setRespostas(leitura.respostas);
+      setConfiancaPorQuestao(leitura.confiancaPorQuestao);
+      setFotoPreview(leitura.imagemConferencia || url);
+      setEtapa('respostas');
+    } catch (e) {
+      setErro('Erro ao ler a foto: ' + ((e as Error)?.message || 'tente de novo.'));
+    } finally {
+      setAnalisando(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
   }
 
   function handleUploadFolha(e: React.ChangeEvent<HTMLInputElement>) {
@@ -876,6 +867,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
     setUltimaCorrecaoId(null);
     setAlunoGravado(null);
     setErro('');
+    setAvisoFoto('');
     setConfiancaPorQuestao({});
     setNotaDiscursivaStr('');
     setJustificativaIA('');
@@ -997,7 +989,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
           o que o texto/botão pedem muda, pra não reiniciar a câmera na troca. */}
       {(etapa === 'identificar' || etapa === 'lendo_bolhas') && (
         <div className="space-y-4">
-          <div className="bg-secondary-container rounded-2xl p-4">
+          {!modoLote && <div className="bg-secondary-container rounded-2xl p-4">
             <p className="text-sm font-medium text-on-secondary-container">
               {etapa === 'lendo_bolhas'
                 ? 'Não precisa do cabeçalho (nome/turma) — aproxime só da coluna de bolhas, do marcador preto de cima até o de baixo.'
@@ -1008,25 +1000,42 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
                 ? `${codigoCorrecao} — as respostas são lidas na hora, sem enviar nada pra IA.`
                 : 'O QR identifica a avaliação (não o aluno). Depois o app pede pra alinhar na coluna de respostas.'}
             </p>
-          </div>
+          </div>}
 
           {etapa === 'identificar' && (
             <div className="flex gap-2">
               <button
-                onClick={() => setModoCamera(true)}
+                onClick={() => { setModoLote(false); setModoCamera(true); }}
                 className={['flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border',
-                  modoCamera ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant'].join(' ')}
+                  modoCamera && !modoLote ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant'].join(' ')}
               >
                 <Camera className="w-4 h-4" /> Câmera
               </button>
               <button
-                onClick={() => setModoCamera(false)}
+                onClick={() => { setModoLote(false); setModoCamera(false); }}
                 className={['flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border',
-                  !modoCamera ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant'].join(' ')}
+                  !modoCamera && !modoLote ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant'].join(' ')}
               >
-                <Upload className="w-4 h-4" /> Galeria / arquivo
+                <Upload className="w-4 h-4" /> Uma foto
+              </button>
+              <button
+                onClick={() => { setModoLote(true); setModoCamera(false); setErro(''); }}
+                className={['flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border',
+                  modoLote ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant'].join(' ')}
+              >
+                <Images className="w-4 h-4" /> Várias fotos
               </button>
             </div>
+          )}
+
+          {etapa === 'identificar' && modoLote && (
+            <CorrecaoEmLote
+              avaliacao={avaliacao}
+              alunos={alunosAv}
+              alunosJaCorrigidos={alunosJaCorrigidos}
+              professorNome={professorNome}
+              onAlunosCorrigidos={ids => setAlunosJaCorrigidos(prev => { const n = new Set(prev); ids.forEach(i => n.add(i)); return n; })}
+            />
           )}
 
           {modoCamera ? (
@@ -1117,7 +1126,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
               🔄 Tentar acessar a câmera de novo
             </button>
           )}
-          {etapa === 'identificar' && !modoCamera && (
+          {etapa === 'identificar' && !modoCamera && !modoLote && (
             <div style={{ position: 'relative', width: '100%', borderRadius: 16, border: '2px dashed #94a3b8', overflow: 'hidden', background: analisando ? '#eff6ff' : '#fff' }}>
               {analisando && (
                 <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#eff6ff', zIndex: 2, pointerEvents: 'none' }}>
@@ -1135,7 +1144,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '40px 16px', pointerEvents: 'none' }}>
                 <Upload style={{ width: 36, height: 36, color: '#64748b' }} />
                 <span style={{ fontSize: 15, fontWeight: 600, color: '#1e293b' }}>Escolher foto da folha</span>
-                <span style={{ fontSize: 12, color: '#64748b' }}>Galeria ou câmera</span>
+                <span style={{ fontSize: 12, color: '#64748b', textAlign: 'center' }}>Galeria ou câmera · a folha inteira, com o QR (pode ser de lado)</span>
               </div>
             </div>
           )}
@@ -1206,6 +1215,13 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
               <p className="text-sm font-bold text-on-secondary-container">{codigoCorrecao}</p>
             </div>
           </div>
+
+          {avisoFoto && (
+            <div className="rounded-xl px-3 py-2 bg-amber-50 border border-amber-300 flex gap-2 items-start">
+              <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-900">{avisoFoto}</p>
+            </div>
+          )}
 
           {seletorAluno('Aluno desta folha (veja o nome no cabeçalho)',
             <p className="text-[11px] text-on-surface-variant">Opcional. Alunos já corrigidos nesta avaliação não aparecem.</p>)}
