@@ -651,7 +651,7 @@ Regras: (1) escreva um parágrafo curto para cada assunto diferente das questõe
     const texto =
       `📝 *${av.titulo}*\n🏫 ${labelGrupo}\n\n` +
       `Acesse:\n${baseUrl}/responder\n\n` +
-      `🔑 Código: *${codigo}*\n\n_Instituto Odilon Pratagi_`;
+      `🔑 Código da prova: *${codigo}*\n\n🪪 Na tela seguinte, escolha sua turma e seu nome e digite o *seu código pessoal* (entregue pelo professor). Não passe o seu código para ninguém.\n\n_Instituto Odilon Pratagi_`;
     navigator.clipboard.writeText(texto);
     setCopiadoOnline(av.id);
     setTimeout(() => setCopiadoOnline(null), 3000);

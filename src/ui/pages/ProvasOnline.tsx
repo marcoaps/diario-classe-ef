@@ -520,7 +520,7 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
     const texto =
       `📝 *${prova.titulo}*\n🏫 ${labelGrupo}\n\n` +
       `Acesse:\n${baseUrl}/responder\n\n` +
-      `🔑 Código: *${prova.codigo}*\n\n_Instituto Odilon Pratagi_`;
+      `🔑 Código da prova: *${prova.codigo}*\n\n🪪 Na tela seguinte, escolha sua turma e seu nome e digite o *seu código pessoal* (entregue pelo professor). Não passe o seu código para ninguém.\n\n_Instituto Odilon Pratagi_`;
     navigator.clipboard.writeText(texto);
     setCompartilhado(prova.id);
     setTimeout(() => setCompartilhado(null), 3000);
