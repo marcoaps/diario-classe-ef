@@ -142,7 +142,9 @@ export async function buscarDatasComChamada(turmaId: string) {
 export async function buscarAlunos(turmaId: string) {
   const turmaNormalizada = turmaId.replace("o", "").replace(/\s/g, "").toUpperCase();
   const { data, error } = await supabase
-    .from("alunos").select("*").eq("turma_id", turmaNormalizada)
+    // Colunas explícitas: telas sem login (agenda, inscrição do interclasses) usam
+    // esta função, e o token_acesso do Portal não pode ser lido por elas.
+    .from("alunos").select("id, nome, turma_id, numero_chamada, sexo").eq("turma_id", turmaNormalizada)
     .order("numero_chamada", { ascending: true, nullsFirst: false });
   if (error) console.error('Erro ao buscar alunos:', error);
   return data || [];
