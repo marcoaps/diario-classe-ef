@@ -147,7 +147,7 @@ export async function buscarAlunos(turmaId: string) {
     .from("alunos").select("id, nome, turma_id, numero_chamada, sexo").eq("turma_id", turmaNormalizada)
     .order("numero_chamada", { ascending: true, nullsFirst: false });
   if (error) console.error('Erro ao buscar alunos:', error);
-  return data || [];
+  return (data || []) as any[];
 }
 
 export async function buscarRelatorioFrequencia(turmaId?: string, dataInicio?: string, dataFim?: string) {

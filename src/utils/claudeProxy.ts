@@ -1,9 +1,10 @@
+import { fetchAutenticado } from './fetchAutenticado';
 // Função compartilhada para chamar o proxy da API da Claude (/api/claude).
 // Extraída do IASequencia.tsx para ser reutilizada por outras telas
 // (ex: geração de conteúdo de aulas no DiarioAulas.tsx), evitando duplicação.
 
 export async function chamarClaudeProxy(prompt: string): Promise<string> {
-  const res = await fetch("/api/claude", {
+  const res = await fetchAutenticado("/api/claude", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

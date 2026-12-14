@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, Copy, CheckCircle, Loader2, RefreshCw, FileDown, ImagePlus } from 'lucide-react';
@@ -615,7 +616,7 @@ export function IAAtividadesAdaptadas() {
 
     try {
       // FIX 4: modelo corrigido para claude-sonnet-4-6
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

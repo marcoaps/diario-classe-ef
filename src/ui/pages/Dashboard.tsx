@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../utils/fetchAutenticado';
 ﻿import React, { useEffect, useState, useMemo } from 'react';
 import { useStore } from '../../store';
 import { MIN_PASSING_GRADE, MAX_ABSENCES_TOTAL, ClassRoom, Student } from '../../domain/types';
@@ -287,7 +288,7 @@ export function Dashboard() {
           r.readAsDataURL(f);
         });
       const base64 = await toBase64(file);
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

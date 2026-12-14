@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../utils/fetchAutenticado';
 import React, { useState, useEffect } from "react";
 import { cn } from "../AppLayout";
 import { X, FileDown, Save, Upload, Loader2, Check, RefreshCw } from "lucide-react";
@@ -372,7 +373,7 @@ export function GradeReport() {
           r.readAsDataURL(file);
         });
       const base64 = await toBase64(file);
-      const resp = await fetch("/api/claude", {
+      const resp = await fetchAutenticado("/api/claude", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -9,6 +9,7 @@
 // (o FLUX quase não entende português). As chaves ficam só no servidor; aqui só
 // passa o login do professor.
 
+import { fetchAutenticado } from './fetchAutenticado';
 import { supabase } from '../data/supabase';
 
 export interface ContextoImagem {
@@ -75,7 +76,7 @@ No text, letters, numbers, logos, brands, written scoreboards or captions anywhe
 async function descreverCena(ctx: ContextoImagem): Promise<string> {
   const reserva = ctx.dica?.trim() || ctx.enunciado.slice(0, 300);
   try {
-    const resp = await fetch('/api/claude', {
+    const resp = await fetchAutenticado('/api/claude', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

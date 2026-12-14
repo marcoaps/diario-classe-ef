@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, Copy, CheckCircle, Loader2, RefreshCw, FileDown } from 'lucide-react';
@@ -560,7 +561,7 @@ export function IAProvaOficial() {
     if (faltando.length > 0) { setErro(`Preencha: ${faltando.map(c => c.label).join(', ')}`); return; }
     setErro(''); setGerando(true); setResultado('');
     try {
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

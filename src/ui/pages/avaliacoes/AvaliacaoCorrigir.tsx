@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
@@ -638,7 +639,7 @@ Na foto está(ão) a(s) resposta(s) manuscrita(s) do aluno pra essa(s) questão(
 
 Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave por número de questão, neste formato: {${numeros.map(n => `"${n}": {"nota": <0 a ${valorPorQuestao}, até 1 casa decimal>, "justificativa": "<frase curta, até 20 palavras>"}`).join(', ')}}`;
 
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

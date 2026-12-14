@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../utils/fetchAutenticado';
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../data/supabase';
 import { turmasDaSerie, turmasDasSeries } from '../../domain/turmasEf';
@@ -340,7 +341,7 @@ export function ProvasOnline() {
         }
         return `Questão ${q.ordem} (discursiva): ${q.enunciado}`;
       }).join('\n');
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2000, messages: [{ role: 'user', content:

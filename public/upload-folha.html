@@ -186,9 +186,11 @@
           r.readAsDataURL(file);
         });
 
+        const tokenIA = tokenDoProfessor();
+        if (!tokenIA) throw new Error('Login vencido ou ausente. Abra o Diário neste mesmo navegador, entre, e volte aqui.');
         const resp = await fetch('/api/claude', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tokenIA },
           body: JSON.stringify({
             model: 'claude-opus-4-5',
             max_tokens: 200,

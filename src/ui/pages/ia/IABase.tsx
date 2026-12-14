@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, Copy, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
@@ -42,7 +43,7 @@ export function IABase({ titulo, descricao, cor, campos, gerarPrompt }: IABasePr
     setResultado('');
     try {
       const prompt = gerarPrompt(valores);
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

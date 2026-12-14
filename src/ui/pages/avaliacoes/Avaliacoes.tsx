@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
@@ -229,7 +230,7 @@ export function Avaliacoes() {
    * falhar mais adiante com uma mensagem genérica que não diz o motivo real.
    */
   async function chamarClaudeTexto(prompt: string, maxTokens: number): Promise<string> {
-    const resp = await fetch('/api/claude', {
+    const resp = await fetchAutenticado('/api/claude', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })

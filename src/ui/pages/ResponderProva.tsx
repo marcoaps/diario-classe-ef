@@ -60,54 +60,30 @@ interface CorrecaoDissertativa {
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 const NOTA_APROVACAO = 7;
 
+// Quem a IA está corrigindo: o servidor confere o código pessoal e os limites,
+// e busca o enunciado e os pontos no banco (o aluno só manda a própria resposta).
+interface ContextoCorrecao { provaId: string; turmaId: string; numero: number; codigo: string }
+
 async function corrigirDissertativaComIA(
-  enunciado: string,
+  ctx: ContextoCorrecao,
+  questaoId: string,
+  letra: string | null,
   resposta: string,
   pontos: number
 ): Promise<{ pontosObtidos: number; justificativa: string }> {
   try {
-    const prompt = `Você é um professor de Educação Física do Ensino Fundamental corrigindo uma avaliação.
-
-QUESTÃO (vale ${pontos} ponto${pontos !== 1 ? 's' : ''}):
-${enunciado}
-
-RESPOSTA DO ALUNO:
-${resposta || '(sem resposta)'}
-
-INSTRUÇÕES PARA CORREÇÃO:
-- Avalie se a resposta tem relação com o tema da questão
-- Respostas sem relação (ex: "não sei", "abc", textos aleatórios) = 0 pontos
-- Respostas com relação parcial = pontuação proporcional
-- Respostas completas e corretas = pontuação total
-- Seja justo mas rigoroso quanto à relevância do conteúdo
-- A nota máxima possível é ${pontos} ponto${pontos !== 1 ? 's' : ''}
-
-Responda APENAS com JSON neste formato exato (sem markdown, sem explicações fora do JSON):
-{"pontos": <número de 0 a ${pontos} com até 1 casa decimal>, "justificativa": "<frase curta explicando a nota, máximo 120 caracteres>"}`;
-
-    const response = await fetch('/api/claude', {
+    const response = await fetch('/api/corrigir-dissertativa', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
-        max_tokens: 200,
-        messages: [{ role: 'user', content: prompt }],
+        prova_id: ctx.provaId, turma_id: ctx.turmaId, aluno_numero: ctx.numero,
+        codigo_aluno: ctx.codigo || null, questao_id: questaoId, letra, resposta,
       }),
     });
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data?.error?.message || data?.error || `erro ${response.status}`);
-    }
-    const texto = data.content?.[0]?.text || '';
-    if (!texto.trim()) throw new Error('resposta vazia da IA');
-    // Tolera cercas ```json e frases extras ao redor do bloco, em vez de
-    // exigir que a IA devolva o JSON perfeitamente puro (ela às vezes não devolve).
-    const semCercas = texto.replace(/```json|```/gi, '').trim();
-    const bloco = semCercas.match(/\{[\s\S]*\}/);
-    const json = JSON.parse(bloco ? bloco[0] : semCercas);
-    const pontosObtidos = Math.min(Math.max(parseFloat(json.pontos) || 0, 0), pontos);
-    return { pontosObtidos, justificativa: json.justificativa || 'Corrigido automaticamente.' };
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error || `erro ${response.status}`);
+    const pontosObtidos = Math.min(Math.max(parseFloat(data.pontos) || 0, 0), pontos);
+    return { pontosObtidos, justificativa: data.justificativa || 'Corrigido automaticamente.' };
   } catch (e) {
     return { pontosObtidos: 0, justificativa: 'Erro na correção automática (' + (e as Error).message + '). Professor revisará.' };
   }
@@ -327,6 +303,9 @@ export function ResponderProva() {
     });
 
     const corrigiveis = questoes.filter(q => q.tipo === 'dissertativa' || q.tipo === 'composta');
+    const ctxCorrecao: ContextoCorrecao = {
+      provaId: prova.id, turmaId: turmaAluno, numero: numero ? parseInt(numero) : 0, codigo: pedeCodigo ? codigoAluno : '',
+    };
     const correcoes: CorrecaoDissertativa[] = [];
     let contCorrecao = 0;
 
@@ -345,7 +324,7 @@ export function ResponderProva() {
           setEtapaCorrecao(`Corrigindo item ${contCorrecao} de ${totalItens}...`);
           const chave = `${q.id}_${s.letra}`;
           const { pontosObtidos: pts, justificativa } = await corrigirDissertativaComIA(
-            s.enunciado, respostas[chave] || '', ptsPorSub
+            ctxCorrecao, q.id, s.letra, respostas[chave] || '', ptsPorSub
           );
           pontosObtidos += pts;
           correcoes.push({
@@ -358,7 +337,7 @@ export function ResponderProva() {
         setEtapaCorrecao(`Corrigindo questão ${contCorrecao} de ${totalItens}...`);
         totalPontos += q.pontos;
         const { pontosObtidos: pts, justificativa } = await corrigirDissertativaComIA(
-          q.enunciado, respostas[q.id] || '', q.pontos
+          ctxCorrecao, q.id, null, respostas[q.id] || '', q.pontos
         );
         pontosObtidos += pts;
         correcoes.push({

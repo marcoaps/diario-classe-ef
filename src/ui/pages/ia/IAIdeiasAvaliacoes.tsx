@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 ﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, Loader2, RefreshCw, Printer, FileText, Copy, Check, Upload, Clipboard } from 'lucide-react';
@@ -237,7 +238,7 @@ async function pedirObjetivo(tema: string, nee: string, nivel: Nivel): Promise<s
   const foco = nivel === 'apoio'
     ? 'Foco em reconhecimento visual e compreensao basica.'
     : 'Foco em compreender e aplicar o conteudo do ano em situacoes simples, com apoio visual.';
-  const res = await fetch('/api/claude', {
+  const res = await fetchAutenticado('/api/claude', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -253,7 +254,7 @@ async function pedirObjetivo(tema: string, nee: string, nivel: Nivel): Promise<s
 
 // Só o tipo de NEE e o nível vão pro prompt — nunca o nome do aluno nem o texto do CID.
 async function pedirQuestoes(p: { tema: string; serie: string; nee: string; nivel: Nivel; objetivo: string }): Promise<Questao[]> {
-  const res = await fetch('/api/claude', {
+  const res = await fetchAutenticado('/api/claude', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 4000, messages: [{ role: 'user', content: montarPromptQuestoes(p) }] })

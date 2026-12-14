@@ -1,3 +1,4 @@
+import { fetchAutenticado } from '../../../utils/fetchAutenticado';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../../../data/supabase';
@@ -543,7 +544,7 @@ export function AvaliacaoFolha() {
     setGerandoIA(true);
     try {
       const numeros = Array.from({ length: avaliacao.quantidade_discursivas }, (_, i) => avaliacao.quantidade_objetivas + i + 1);
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -578,7 +579,7 @@ export function AvaliacaoFolha() {
       const qSubj = avaliacao.questoes_subjetivas || {};
       const numDisc = Object.entries(qSubj).filter(([, v]) => v).map(([k, v]) => `Q${k}: ${v}`).join('\n');
       const prompt = `Você é professor de ${avaliacao.disciplina || 'Educação Física'} do Ensino Fundamental. Crie um TEXTO DE APOIO CURTO E DENSO (1 parágrafo único de 10 a 16 linhas) sobre o tema: "${avaliacao.titulo}". O texto deve conter, de forma natural e sem numerar, as informações corretas das questões abaixo, sem que as respostas fiquem óbvias:\n\n${respostasCorretas}\n${numDisc}\n\nResponda APENAS com o texto puro.`;
-      const resp = await fetch('/api/claude', {
+      const resp = await fetchAutenticado('/api/claude', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 700, messages: [{ role: 'user', content: prompt }] })
