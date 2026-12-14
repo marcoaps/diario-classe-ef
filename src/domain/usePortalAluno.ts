@@ -99,13 +99,11 @@ export function usePortalAluno(token: string | undefined) {
       setLoading(true);
       setError(null);
       try {
-        // 1) Aluno por token
-        const { data: alunoRow, error: alunoErr } = await supabase
-          .from('alunos')
-          .select('id, nome, turma_id, numero_chamada, token_acesso')
-          .eq('token_acesso', token)
-          .maybeSingle();
-
+        // Uma única chamada: o banco devolve só os dados do dono do token.
+        const ano = new Date().getFullYear();
+        const { data: dados, error: alunoErr } = await supabase.rpc('portal_dados_aluno', {
+          p_token: token, p_inicio: `${ano}-01-01`, p_fim: `${ano}-12-31`,
+        });
         if (alunoErr) {
           if (!cancelled) {
             setAluno(null);
@@ -113,26 +111,19 @@ export function usePortalAluno(token: string | undefined) {
           }
           return;
         }
-        if (!alunoRow) {
+        if (!dados?.aluno) {
           if (!cancelled) {
             setAluno(null);
             setError('Token não encontrado. Peça um novo QR Code ao seu professor.');
           }
           return;
         }
+        const alunoRow = dados.aluno as AlunoPortal;
 
         if (cancelled) return;
-        setAluno(alunoRow as AlunoPortal);
+        setAluno(alunoRow);
 
-        const ano = new Date().getFullYear();
-
-        // 2) Notas — usa ilike para ignorar diferença de maiúsculas/minúsculas
-        const { data: notasData, error: notasErr } = await supabase
-          .from('notas')
-          .select('bimestre, nota')
-          .eq('turma', alunoRow.turma_id)
-          .ilike('nome', alunoRow.nome);
-        if (notasErr) console.warn('Erro ao buscar notas:', notasErr.message);
+        const notasData: any[] = dados.notas || [];
 
         const notasMap = new Map<number, number>();
         (notasData || []).forEach((n: any) => notasMap.set(Number(n.bimestre), Number(n.nota)));
@@ -141,16 +132,8 @@ export function usePortalAluno(token: string | undefined) {
           nota: notasMap.has(b) ? (notasMap.get(b) as number) : null,
         }));
 
-        // 3) Frequência do ano todo
-        const inicioAno = `${ano}-01-01`;
-        const fimAno = `${ano}-12-31`;
-        const { data: freqData, error: freqErr } = await supabase
-          .from('frequencia')
-          .select('data, presente, participacao')
-          .eq('aluno_id', alunoRow.id)
-          .gte('data', inicioAno)
-          .lte('data', fimAno);
-        if (freqErr) console.warn('Erro ao buscar frequência:', freqErr.message);
+        // Frequência do ano todo
+        const freqData: any[] = dados.frequencia || [];
 
         const freqAcc: Record<Bimestre, FrequenciaBimestre> = {
           1: frequenciaVazia(), 2: frequenciaVazia(), 3: frequenciaVazia(), 4: frequenciaVazia(),
@@ -176,37 +159,18 @@ export function usePortalAluno(token: string | undefined) {
           acc.percentual = acc.total > 0 ? +((acc.presentes / acc.total) * 100).toFixed(2) : 0;
         }
 
-        // 4) Provas/respostas — usa ilike para nome também
-        const { data: respostasData, error: respErr } = await supabase
-          .from('respostas')
-          .select('*')
-          .eq('turma_id', alunoRow.turma_id)
-          .ilike('aluno_nome', alunoRow.nome)
-          .order('enviado_em', { ascending: false });
-        if (respErr) console.warn('Erro ao buscar respostas:', respErr.message);
+        // Provas/respostas
+        const respostasData: any[] = dados.respostas || [];
+        const provasMap = new Map<string, { id: string; titulo: string }>();
+        const questoesMap = new Map<string, QuestaoPortal[]>();
+        (dados.provas || []).forEach((p: any) => provasMap.set(p.id, p));
+        (dados.questoes || []).forEach((q: any) => {
+          const arr = questoesMap.get(q.prova_id) || [];
+          arr.push(q as QuestaoPortal);
+          questoesMap.set(q.prova_id, arr);
+        });
 
-        const provaIds = Array.from(new Set((respostasData || []).map((r: any) => r.prova_id)));
-
-        let provasMap = new Map<string, { id: string; titulo: string }>();
-        let questoesMap = new Map<string, QuestaoPortal[]>();
-        if (provaIds.length > 0) {
-          const [{ data: provasData }, { data: questoesData }] = await Promise.all([
-            supabase.from('provas').select('id, titulo').in('id', provaIds),
-            supabase
-              .from('questoes')
-              .select('id, prova_id, enunciado, imagem_base64, tipo, opcoes, resposta_correta, pontos, ordem')
-              .in('prova_id', provaIds)
-              .order('ordem', { ascending: true }),
-          ]);
-          (provasData || []).forEach((p: any) => provasMap.set(p.id, p));
-          (questoesData || []).forEach((q: any) => {
-            const arr = questoesMap.get(q.prova_id) || [];
-            arr.push(q as QuestaoPortal);
-            questoesMap.set(q.prova_id, arr);
-          });
-        }
-
-        const provasArr: ProvaPortal[] = (respostasData || []).map((r: any) => ({
+        const provasArr: ProvaPortal[] = respostasData.map((r: any) => ({
           resposta_id: r.id,
           prova_id: r.prova_id,
           titulo: provasMap.get(r.prova_id)?.titulo || 'Prova',

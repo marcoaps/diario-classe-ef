@@ -916,28 +916,26 @@ const TODAS_TURMAS = TURMAS_EF;
 function ConsultarPortal() {
   const [nome, setNome] = useState('');
   const [turma, setTurma] = useState('');
+  const [codigoPessoal, setCodigoPessoal] = useState('');
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState('');
 
   const buscar = async () => {
     if (!nome.trim()) { setErro('Digite seu nome completo.'); return; }
     if (!turma) { setErro('Selecione sua turma.'); return; }
+    if (!codigoPessoal.trim()) { setErro('Digite o seu código pessoal.'); return; }
     setBuscando(true); setErro('');
     try {
-      const { data, error } = await supabase
-        .from('alunos')
-        .select('token_acesso')
-        .eq('turma_id', turma)
-        .ilike('nome', nome.trim())
-        .maybeSingle();
-
+      const { data: token, error } = await supabase.rpc('portal_token_por_codigo', {
+        p_turma: turma, p_nome: nome.trim(), p_codigo: codigoPessoal,
+      });
       if (error) throw error;
-      if (!data?.token_acesso) {
-        setErro('Aluno não encontrado. Verifique o nome e a turma.');
+      if (!token) {
+        setErro('Não encontrei. Confira seu nome completo, sua turma e o código pessoal (peça ao professor).');
         setBuscando(false);
         return;
       }
-      window.location.href = `/aluno/${data.token_acesso}`;
+      window.location.href = `/aluno/${token}`;
     } catch (e: any) {
       setErro('Erro ao buscar. Tente novamente.');
       setBuscando(false);
@@ -975,6 +973,20 @@ function ConsultarPortal() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <p className="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Seu código pessoal</p>
+        <input
+          value={codigoPessoal}
+          onChange={e => setCodigoPessoal(e.target.value.toUpperCase())}
+          maxLength={5}
+          autoCapitalize="characters"
+          autoComplete="off"
+          placeholder="5 letras e números"
+          className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-base tracking-[0.3em] text-center font-bold outline-none focus:border-green-500 transition-all"
+        />
+        <p className="text-[11px] text-gray-400 mt-1">Entregue pelo professor. Não passe para ninguém.</p>
       </div>
 
       {erro && (
