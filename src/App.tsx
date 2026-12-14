@@ -12,6 +12,7 @@ const RelatorioAluno = lazy(() => import('./ui/pages/RelatorioAluno').then(m => 
 const AttendanceReport = lazy(() => import('./ui/pages/AttendanceReport').then(m => ({ default: m.AttendanceReport })));
 const Evaluations = lazy(() => import('./ui/pages/Evaluations').then(m => ({ default: m.Evaluations })));
 const GradeReport = lazy(() => import('./ui/pages/GradeReport').then(m => ({ default: m.GradeReport })));
+const RelatosRapidosTab = lazy(() => import('./components/RelatosRapidosTab').then(m => ({ default: m.RelatosRapidosTab })));
 const Trabalhos = lazy(() => import('./ui/pages/Trabalhos').then(m => ({ default: m.Trabalhos })));
 const SystemReset = lazy(() => import('./ui/pages/SystemReset').then(m => ({ default: m.SystemReset })));
 import { Login } from './ui/pages/Login';
@@ -123,6 +124,7 @@ export default function App() {
           <Route path="/evaluations" element={<Evaluations />} />
           <Route path="/grades" element={<GradeReport />} />
           <Route path="/trabalhos" element={<Trabalhos />} />
+          <Route path="/relatos" element={<RelatosRapidosTab />} />
           <Route path="/reset" element={<SystemReset />} />
           <Route path="/provas" element={<ProvasOnline />} />
           <Route path="/qrcodes" element={<GerarQRCodes />} />

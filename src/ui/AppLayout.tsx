@@ -3,7 +3,7 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CheckSquare, GraduationCap,
   CalendarSearch, CalendarRange, BarChart3, QrCode, ClipboardList, CalendarDays,
-  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio
+  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio, MessageSquareText
 } from 'lucide-react';
 import { aoMudarFila, listarFila, sincronizarFila } from '../data/filaChamada';
 import { sincronizarSumulas } from '../data/filaSumula';
@@ -16,6 +16,12 @@ const LOGO_URL = "/logo-escudo-ef.svg";
 
 type ItemMais = { to: string; icon: React.ReactNode; label: string };
 const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [
+  {
+    titulo: 'Registrar',
+    itens: [
+      { to: '/relatos', icon: <MessageSquareText className="w-5 h-5" />, label: 'Relatos Rápidos' },
+    ],
+  },
   {
     titulo: 'Planejamento',
     itens: [
@@ -54,7 +60,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/acompanhamento-provas', '/alunos-especiais', '/exercicios'];
+const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/acompanhamento-provas', '/alunos-especiais', '/exercicios', '/relatos'];
 
 function useOnline() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);

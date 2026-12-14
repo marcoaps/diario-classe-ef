@@ -2,6 +2,9 @@
     "functions": {
         "api/imagem.ts": {
             "maxDuration": 60
+        },
+        "api/gerar-relato.ts": {
+            "maxDuration": 60
         }
     },
     "rewrites": [
