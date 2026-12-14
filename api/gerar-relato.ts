@@ -8,7 +8,7 @@ import { GoogleGenAI } from '@google/genai';
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://rsifjxeqitgiecqwvien.supabase.co';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Vw7h5WZ5BF-GzaAM0hOECg_TMjwdiby';
 
-const MODELO = process.env.GEMINI_RELATO_MODEL || 'gemini-2.5-flash';
+const MODELO = process.env.GEMINI_RELATO_MODEL || 'gemini-3.5-flash-lite';
 const TIPOS = [
   'Pedagógico / Rendimento',
   'Comportamental / Disciplinar',
