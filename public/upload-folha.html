@@ -67,12 +67,23 @@
     let valorQuestao = 1;
     let respostasDetectadas = {};
 
+    // Login do professor: o app (mesmo endereço) guarda a sessão no navegador.
+    function tokenDoProfessor() {
+      try {
+        const ref = new URL(supabaseUrl).hostname.split('.')[0];
+        const sessao = JSON.parse(localStorage.getItem('sb-' + ref + '-auth-token') || 'null');
+        if (!sessao || !sessao.access_token) return null;
+        if (sessao.expires_at && sessao.expires_at * 1000 < Date.now()) return null;
+        return sessao.access_token;
+      } catch (e) { return null; }
+    }
+
     async function supabaseFetch(path, opts = {}) {
       const r = await fetch(supabaseUrl + '/rest/v1/' + path, {
         ...opts,
         headers: {
           'apikey': supabaseKey,
-          'Authorization': 'Bearer ' + supabaseKey,
+          'Authorization': 'Bearer ' + (tokenDoProfessor() || supabaseKey),
           'Content-Type': 'application/json',
           ...(opts.headers || {})
         }
@@ -277,9 +288,11 @@
       document.getElementById('btn-salvar').textContent = 'Salvando...';
       try {
         // Usa service key via API route do Vercel
+        const token = tokenDoProfessor();
+        if (!token) throw new Error('Login vencido ou ausente. Abra o Diário neste mesmo navegador, entre, e volte aqui.');
         const r = await fetch('/api/salvar-resposta', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({
             avaliacao_id: avaliacaoId,
             aluno_id: alunoId,
