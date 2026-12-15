@@ -114,7 +114,7 @@ export function AppLayout() {
       {/* Header */}
       <header className="flex-shrink-0 h-20 bg-surface z-50 sticky top-0 shadow-sm border-b border-outline-variant">
         <div className={cn("h-full mx-auto w-full flex items-center px-margin-mobile", colunaLarga)}>
-          <div className="flex items-center gap-2.5 px-5">
+          <NavLink to="/" aria-label="Ir para a página inicial" className="flex items-center gap-2.5 pl-5 pr-2 min-w-0">
             <img
               src={LOGO_URL}
               alt=""
@@ -122,13 +122,22 @@ export function AppLayout() {
               height={60}
               className="h-[60px] w-auto flex-shrink-0"
             />
-            <span className="font-bold text-xl text-primary">Di&#225;rio de Classe EF</span>
-          </div>
+            <span className="font-bold text-xl text-primary truncate">Di&#225;rio de Classe EF</span>
+          </NavLink>
+          {/* Sempre visível, em qualquer aba */}
+          <NavLink
+            to="/"
+            end
+            className="ml-auto shrink-0 flex items-center gap-1.5 h-11 px-3.5 rounded-full text-sm font-bold bg-[#10289E] text-white shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#10289E]"
+          >
+            <Home className="w-4 h-4" aria-hidden />
+            <span>Página inicial</span>
+          </NavLink>
         </div>
       </header>
 
       {/* Main */}
-      <main className={cn("flex-1 overflow-y-auto w-full pb-24", inicio && "bg-[#EEF9F3]")}>
+      <main className={cn("flex-1 overflow-y-auto w-full pb-24", inicio && "bg-[#F1F5F9]")}>
         <div className={cn("mx-auto w-full px-margin-mobile", colunaLarga, location.pathname.startsWith('/report') ? "min-h-full" : "h-full")}>
           <Outlet />
         </div>
@@ -181,7 +190,7 @@ export function AppLayout() {
           onClick={() => setMaisAberto(prev => !prev)}
           className={cn(
             "flex flex-col items-center justify-center w-full h-full gap-0.5 text-[11px] transition-all duration-150",
-            (maisAtivo || maisAberto) ? "text-primary font-extrabold" : "text-on-surface-variant font-semibold"
+            (maisAtivo || maisAberto) ? "text-[#10289E] font-extrabold" : "text-on-surface-variant font-semibold"
           )}
         >
           <span className={cn("w-14 h-[30px] rounded-full flex items-center justify-center", (maisAtivo || maisAberto) && "bg-secondary-container")}>
@@ -201,7 +210,7 @@ function NavItem({ to, icon, label }: { to: string; icon: React.ReactNode; label
       end={to === '/'}
       className={({ isActive }) => cn(
         "flex flex-col items-center justify-center w-full h-full gap-0.5 text-[11px] transition-all duration-150",
-        isActive ? "text-primary font-extrabold" : "text-on-surface-variant font-semibold"
+        isActive ? "text-[#10289E] font-extrabold" : "text-on-surface-variant font-semibold"
       )}
     >
       {({ isActive }) => (

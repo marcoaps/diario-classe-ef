@@ -31,4 +31,4 @@
 @media print { header img { width: 64px !important; height: 64px !important; } }
 
 /* Seleção de texto na cor do app (em vez do azul do navegador) */
-::selection { background: #BEEBD1; color: #053B20; }
+::selection { background: #BFDBFE; color: #0A146E; }

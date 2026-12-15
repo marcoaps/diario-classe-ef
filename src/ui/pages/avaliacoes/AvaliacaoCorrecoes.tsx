@@ -335,7 +335,7 @@ export function AvaliacaoCorrecoes() {
       {erro && <p className="text-xs font-semibold text-red-600">{erro}</p>}
       {vinculadas > 0 && notasCarregadas && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${naoLancadas.length ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${naoLancadas.length ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-[#0A146E]'}`}>
             {naoLancadas.length ? `${naoLancadas.length} ainda não lançada(s) no Diário` : '✓ Todas as vinculadas estão no Diário'}
             {semAluno > 0 ? ` · ${semAluno} sem aluno` : ''}
           </span>
@@ -370,7 +370,7 @@ export function AvaliacaoCorrecoes() {
       {msgLancamento && <p className="text-xs font-semibold text-on-surface-variant">{msgLancamento}</p>}
       {(msgLancamento || erro) && (
         <div role="status" onClick={() => { setMsgLancamento(null); setErro(null); }}
-          className={`fixed left-3 right-3 bottom-20 z-50 mx-auto max-w-md rounded-2xl px-4 py-3 text-sm font-semibold shadow-lg text-white ${erro ? 'bg-red-600' : 'bg-green-700'}`}>
+          className={`fixed left-3 right-3 bottom-20 z-50 mx-auto max-w-md rounded-2xl px-4 py-3 text-sm font-semibold shadow-lg text-white ${erro ? 'bg-red-600' : 'bg-[#0A146E]'}`}>
           {erro ? '✗ ' : '✓ '}{erro || msgLancamento}
         </div>
       )}
@@ -409,7 +409,7 @@ export function AvaliacaoCorrecoes() {
                   <td className="py-2 pr-2 font-bold text-primary">
                     {(c.nota_final ?? 0).toFixed(1)} / {valorTotal.toFixed(1)}
                     {c.aluno_id && percentualC(c) !== null && (jaNoDiario(c)
-                      ? <div className="text-[10px] font-semibold text-green-700" title="A nota já está no Diário (aba Notas)">✓ no Diário</div>
+                      ? <div className="text-[10px] font-semibold text-[#0A146E]" title="A nota já está no Diário (aba Notas)">✓ no Diário</div>
                       : <div className="text-[10px] font-semibold text-amber-600" title="A nota ainda não está no Diário (aba Notas)">○ não lançada</div>)}
                   </td>
                   <td className="py-2 pr-2 text-on-surface-variant">

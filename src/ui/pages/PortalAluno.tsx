@@ -10,7 +10,7 @@ import { bimestreAtual, type Bimestre } from '../../domain/useRelatorioFrequenci
 
 type Aba = 'inicio' | 'notas' | 'frequencia' | 'provas';
 
-const COR_PRIMARIA = '#0B7A3D';
+const COR_PRIMARIA = '#10289E';
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 
 export function PortalAluno() {
@@ -50,7 +50,7 @@ export function PortalAluno() {
   const freqBim = frequencia[bimestreFreq];
 
   return (
-    <div className="min-h-screen w-full" style={{ background: '#EEF9F3' }}>
+    <div className="min-h-screen w-full" style={{ background: '#F1F5F9' }}>
       <div className="mx-auto w-full max-w-[480px] flex flex-col min-h-screen pb-24">
         <header className="px-5 pt-6 pb-5 text-white" style={{ background: COR_PRIMARIA }}>
           <p className="text-xs font-bold tracking-widest opacity-80 uppercase">Portal do Aluno</p>
@@ -125,8 +125,8 @@ function AbaInicio({ mediaNotas, percFrequencia, totalProvas }: { mediaNotas: nu
         <p className="text-base text-gray-700 leading-relaxed">Aqui você acompanha suas notas, frequência e provas realizadas.</p>
       </div>
       <div className="grid grid-cols-1 gap-3">
-        <CardResumo titulo="Média de notas" valor={mediaNotas !== null ? mediaNotas.toFixed(1).replace('.', ',') : '—'} subtitulo={mediaNotas !== null ? 'média dos bimestres já lançados' : 'sem notas lançadas ainda'} cor={mediaNotas !== null && mediaNotas >= 6 ? '#16a34a' : mediaNotas !== null && mediaNotas >= 3 ? '#ca8a04' : '#dc2626'} icon={<BookOpen className="w-6 h-6" />} />
-        <CardResumo titulo="Frequência geral" valor={`${percFrequencia.toFixed(1).replace('.', ',')}%`} subtitulo={percFrequencia >= 75 ? 'em dia ✔' : percFrequencia >= 50 ? 'fique atento' : 'risco de reprovação'} cor={percFrequencia >= 75 ? '#16a34a' : percFrequencia >= 50 ? '#ca8a04' : '#dc2626'} icon={<CalendarCheck className="w-6 h-6" />} />
+        <CardResumo titulo="Média de notas" valor={mediaNotas !== null ? mediaNotas.toFixed(1).replace('.', ',') : '—'} subtitulo={mediaNotas !== null ? 'média dos bimestres já lançados' : 'sem notas lançadas ainda'} cor={mediaNotas !== null && mediaNotas >= 6 ? '#10289E' : mediaNotas !== null && mediaNotas >= 3 ? '#ca8a04' : '#dc2626'} icon={<BookOpen className="w-6 h-6" />} />
+        <CardResumo titulo="Frequência geral" valor={`${percFrequencia.toFixed(1).replace('.', ',')}%`} subtitulo={percFrequencia >= 75 ? 'em dia ✔' : percFrequencia >= 50 ? 'fique atento' : 'risco de reprovação'} cor={percFrequencia >= 75 ? '#10289E' : percFrequencia >= 50 ? '#ca8a04' : '#dc2626'} icon={<CalendarCheck className="w-6 h-6" />} />
         <CardResumo titulo="Provas realizadas" valor={String(totalProvas)} subtitulo={totalProvas === 1 ? 'avaliação enviada' : 'avaliações enviadas'} cor={COR_PRIMARIA} icon={<ClipboardList className="w-6 h-6" />} />
       </div>
     </>
@@ -159,7 +159,7 @@ function SeletorBimestre({ valor, onChange }: { valor: Bimestre; onChange: (b: B
 }
 
 function AbaNotas({ bimestre, setBimestre, notaAtual, notas }: { bimestre: Bimestre; setBimestre: (b: Bimestre) => void; notaAtual: number | null; notas: { bimestre: Bimestre; nota: number | null }[] }) {
-  const situacao = notaAtual === null ? { texto: 'Em curso', cor: '#6b7280', bg: '#f3f4f6' } : notaAtual >= 6 ? { texto: 'Aprovado', cor: '#16a34a', bg: '#dcfce7' } : notaAtual >= 3 ? { texto: 'Em recuperação', cor: '#ca8a04', bg: '#fef9c3' } : { texto: 'Reprovado', cor: '#dc2626', bg: '#fee2e2' };
+  const situacao = notaAtual === null ? { texto: 'Em curso', cor: '#6b7280', bg: '#f3f4f6' } : notaAtual >= 6 ? { texto: 'Aprovado', cor: '#10289E', bg: '#dbeafe' } : notaAtual >= 3 ? { texto: 'Em recuperação', cor: '#ca8a04', bg: '#fef9c3' } : { texto: 'Reprovado', cor: '#dc2626', bg: '#fee2e2' };
   const maxNota = Math.max(10, ...notas.map((n) => n.nota || 0));
   return (
     <>
@@ -174,7 +174,7 @@ function AbaNotas({ bimestre, setBimestre, notaAtual, notas }: { bimestre: Bimes
         <div className="flex items-end justify-between gap-2 h-40">
           {notas.map((n) => {
             const altura = n.nota !== null ? Math.max(8, (n.nota / maxNota) * 100) : 4;
-            const cor = n.nota === null ? '#d1d5db' : n.nota >= 6 ? '#16a34a' : n.nota >= 3 ? '#ca8a04' : '#dc2626';
+            const cor = n.nota === null ? '#d1d5db' : n.nota >= 6 ? '#10289E' : n.nota >= 3 ? '#ca8a04' : '#dc2626';
             return (
               <div key={n.bimestre} className="flex-1 flex flex-col items-center gap-2">
                 <div className="flex-1 w-full flex items-end">
@@ -192,8 +192,8 @@ function AbaNotas({ bimestre, setBimestre, notaAtual, notas }: { bimestre: Bimes
 }
 
 function AbaFrequencia({ bimestre, setBimestre, freq }: { bimestre: Bimestre; setBimestre: (b: Bimestre) => void; freq: { presentes: number; ausentes: number; total: number; pontos: number; percentual: number } }) {
-  const cor = freq.percentual >= 75 ? '#16a34a' : freq.percentual >= 50 ? '#ca8a04' : '#dc2626';
-  const corFundo = freq.percentual >= 75 ? '#dcfce7' : freq.percentual >= 50 ? '#fef9c3' : '#fee2e2';
+  const cor = freq.percentual >= 75 ? '#10289E' : freq.percentual >= 50 ? '#ca8a04' : '#dc2626';
+  const corFundo = freq.percentual >= 75 ? '#dbeafe' : freq.percentual >= 50 ? '#fef9c3' : '#fee2e2';
   const emRisco = freq.total > 0 && freq.percentual < 75;
   const critico = freq.total > 0 && freq.percentual < 50;
   return (
@@ -207,7 +207,7 @@ function AbaFrequencia({ bimestre, setBimestre, freq }: { bimestre: Bimestre; se
           <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, freq.percentual)}%`, background: cor }} />
         </div>
         <div className="grid grid-cols-3 gap-3 mt-4 text-center">
-          <div className="rounded-xl p-3" style={{ background: '#f0fdf4' }}><p className="text-xs font-semibold text-gray-500">Presenças</p><p className="text-2xl font-black text-green-600">{freq.presentes}</p></div>
+          <div className="rounded-xl p-3" style={{ background: '#eff6ff' }}><p className="text-xs font-semibold text-gray-500">Presenças</p><p className="text-2xl font-black text-[#10289E]">{freq.presentes}</p></div>
           <div className="rounded-xl p-3" style={{ background: '#fef2f2' }}><p className="text-xs font-semibold text-gray-500">Faltas</p><p className="text-2xl font-black text-red-600">{freq.ausentes}</p></div>
           <div className="rounded-xl p-3 bg-gray-50"><p className="text-xs font-semibold text-gray-500">Aulas</p><p className="text-2xl font-black text-gray-700">{freq.total}</p></div>
         </div>
@@ -238,7 +238,7 @@ function AbaProvas({ provas, onAbrir }: { provas: ProvaPortal[]; onAbrir: (p: Pr
   return (
     <div className="flex flex-col gap-3">
       {provas.map((p) => {
-        const cor = p.nota === null ? '#6b7280' : p.nota >= 6 ? '#16a34a' : '#dc2626';
+        const cor = p.nota === null ? '#6b7280' : p.nota >= 6 ? '#10289E' : '#dc2626';
         return (
           <button key={p.resposta_id} onClick={() => onAbrir(p)} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3 text-left active:bg-gray-50 transition-colors min-h-[64px]">
             <div className="flex-1 min-w-0">
@@ -257,7 +257,7 @@ function AbaProvas({ provas, onAbrir }: { provas: ProvaPortal[]; onAbrir: (p: Pr
 }
 
 function ModalProva({ prova, onFechar }: { prova: ProvaPortal; onFechar: () => void }) {
-  const corNota = prova.nota === null ? '#6b7280' : prova.nota >= 6 ? '#16a34a' : '#dc2626';
+  const corNota = prova.nota === null ? '#6b7280' : prova.nota >= 6 ? '#10289E' : '#dc2626';
   const correcoesMap = new Map(prova.correcoes_dissertativas.map((c) => [c.questao_id, c]));
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
@@ -305,11 +305,11 @@ function ModalProva({ prova, onFechar }: { prova: ProvaPortal; onFechar: () => v
                       const eMinhaResposta = respostaAluno === String(i);
                       const eCorreta = q.resposta_correta === String(i);
                       return (
-                        <div key={i} className="flex items-center gap-2 px-3 py-2.5 rounded-xl border-2" style={{ background: eCorreta ? '#dcfce7' : eMinhaResposta && !eCorreta ? '#fee2e2' : 'white', borderColor: eCorreta ? '#16a34a' : eMinhaResposta && !eCorreta ? '#dc2626' : '#e5e7eb' }}>
-                          <span className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0" style={{ background: eCorreta ? '#16a34a' : eMinhaResposta && !eCorreta ? '#dc2626' : '#f3f4f6', color: eCorreta || (eMinhaResposta && !eCorreta) ? 'white' : '#6b7280' }}>{LETRAS[i]}</span>
+                        <div key={i} className="flex items-center gap-2 px-3 py-2.5 rounded-xl border-2" style={{ background: eCorreta ? '#dbeafe' : eMinhaResposta && !eCorreta ? '#fee2e2' : 'white', borderColor: eCorreta ? '#10289E' : eMinhaResposta && !eCorreta ? '#dc2626' : '#e5e7eb' }}>
+                          <span className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm shrink-0" style={{ background: eCorreta ? '#10289E' : eMinhaResposta && !eCorreta ? '#dc2626' : '#f3f4f6', color: eCorreta || (eMinhaResposta && !eCorreta) ? 'white' : '#6b7280' }}>{LETRAS[i]}</span>
                           <span className="flex-1 text-base text-gray-800">{op}</span>
-                          {eMinhaResposta && (acertouObjetiva ? <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" /> : <XCircle className="w-5 h-5 text-red-600 shrink-0" />)}
-                          {eCorreta && !eMinhaResposta && <span className="text-xs font-bold text-green-700">correta</span>}
+                          {eMinhaResposta && (acertouObjetiva ? <CheckCircle2 className="w-5 h-5 text-[#10289E] shrink-0" /> : <XCircle className="w-5 h-5 text-red-600 shrink-0" />)}
+                          {eCorreta && !eMinhaResposta && <span className="text-xs font-bold text-[#0A146E]">correta</span>}
                         </div>
                       );
                     })}
@@ -323,7 +323,7 @@ function ModalProva({ prova, onFechar }: { prova: ProvaPortal; onFechar: () => v
                       <p className="text-base text-gray-800 whitespace-pre-wrap">{respostaAluno || <span className="italic text-gray-400">(em branco)</span>}</p>
                     </div>
                     {correcao && (
-                      <div className="rounded-xl p-3 border-2" style={{ background: correcao.percentual >= 70 ? '#f0fdf4' : correcao.percentual >= 40 ? '#fefce8' : '#fef2f2', borderColor: correcao.percentual >= 70 ? '#86efac' : correcao.percentual >= 40 ? '#fde047' : '#fca5a5' }}>
+                      <div className="rounded-xl p-3 border-2" style={{ background: correcao.percentual >= 70 ? '#eff6ff' : correcao.percentual >= 40 ? '#fefce8' : '#fef2f2', borderColor: correcao.percentual >= 70 ? '#93c5fd' : correcao.percentual >= 40 ? '#fde047' : '#fca5a5' }}>
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-1.5">
                             <Brain className="w-4 h-4 text-purple-600" />

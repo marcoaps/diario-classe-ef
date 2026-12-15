@@ -129,8 +129,8 @@ export function AttendanceHistory() {
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   })();
 
-  const cartao = 'bg-white rounded-[20px] border border-[#DCEBE2] shadow-[0_1px_2px_rgba(5,59,32,0.05)]';
-  const campoData = 'w-full h-11 bg-white border border-[#DCEBE2] rounded-xl px-3 text-sm font-bold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all';
+  const cartao = 'bg-white rounded-[20px] border border-[#E2E8F0] shadow-[0_1px_2px_rgba(10,20,110,0.05)]';
+  const campoData = 'w-full h-11 bg-white border border-[#E2E8F0] rounded-xl px-3 text-sm font-bold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all';
 
   return (
     <div className="flex flex-col gap-4 font-sans animate-in fade-in pb-24 p-4">
@@ -172,15 +172,15 @@ export function AttendanceHistory() {
               const novaSerie = i > 1 && cr.name.charAt(0) !== lista[i - 1].name.charAt(0);
               return (
                 <React.Fragment key={cr.id}>
-                  {novaSerie && <span aria-hidden="true" className="shrink-0 w-px h-6 bg-[#D3DCD7] mx-1" />}
+                  {novaSerie && <span aria-hidden="true" className="shrink-0 w-px h-6 bg-[#CBD5E1] mx-1" />}
                   <button
                     onClick={() => setTurmaId(cr.name)}
                     aria-pressed={ativo}
                     className={cn(
                       'shrink-0 min-w-[56px] h-11 px-3.5 rounded-[14px] text-sm tracking-tight transition-all duration-150 active:scale-95',
                       ativo
-                        ? 'text-white font-extrabold bg-gradient-to-b from-[#0F7F45] to-[#0B5A31] shadow-[0_6px_14px_rgba(11,107,58,0.3)]'
-                        : 'text-on-surface font-bold bg-white border border-[#DCEBE2]'
+                        ? 'text-white font-extrabold bg-gradient-to-b from-[#10289E] to-[#0A146E] shadow-[0_6px_14px_rgba(16,40,158,0.3)]'
+                        : 'text-on-surface font-bold bg-white border border-[#E2E8F0]'
                     )}
                   >
                     {cr.rotulo}
@@ -194,15 +194,15 @@ export function AttendanceHistory() {
 
       {turmaId !== 'ALL' && (
         <section aria-label="Chamadas registradas" className={cn(cartao, 'overflow-hidden')}>
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#EDF3EF] bg-[#F1F6F3]">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#F1F5F9] bg-[#F1F5F9]">
             <h3 className="text-sm font-extrabold text-on-surface flex items-center gap-2">
-              <CalendarClock className="w-4 h-4 text-[#0B6B3A]" aria-hidden />
+              <CalendarClock className="w-4 h-4 text-[#10289E]" aria-hidden />
               {turmaId} · Chamadas registradas
             </h3>
             <span className="text-xs font-bold text-on-surface-variant tabular-nums">{datasFiltradas.length} {datasFiltradas.length === 1 ? 'data' : 'datas'}</span>
           </div>
 
-          <details className="group px-4 py-3 border-b border-[#EDF3EF]" open={!!(filtroInicio || filtroFim)}>
+          <details className="group px-4 py-3 border-b border-[#F1F5F9]" open={!!(filtroInicio || filtroFim)}>
             <summary className="flex items-center justify-between text-[13px] font-bold text-on-surface-variant cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
               Filtrar por período
               <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden />
@@ -226,7 +226,7 @@ export function AttendanceHistory() {
           ) : datasFiltradas.length === 0 ? (
             <p className="text-sm text-on-surface-variant text-center py-8 px-4">Nenhuma chamada registrada para essa turma{filtroInicio || filtroFim ? ' no período selecionado' : ''}.</p>
           ) : (
-            <div className="flex flex-col divide-y divide-[#EDF3EF]">
+            <div className="flex flex-col divide-y divide-[#F1F5F9]">
               {datasFiltradas.map(d => {
                 const total = d.presentes + d.faltas;
                 const dia = new Date(d.data + 'T00:00:00');
@@ -235,7 +235,7 @@ export function AttendanceHistory() {
                     key={d.data}
                     onClick={() => handleEditarChamada(d.data)}
                     aria-label={`Editar chamada de ${format(dia, 'dd/MM/yyyy')}`}
-                    className="flex items-center gap-3 px-4 py-3 text-left active:bg-[#F1F8F4] transition-colors focus-visible:outline-none focus-visible:bg-[#F1F8F4]"
+                    className="flex items-center gap-3 px-4 py-3 text-left active:bg-[#F1F5F9] transition-colors focus-visible:outline-none focus-visible:bg-[#F1F5F9]"
                   >
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2">
@@ -243,11 +243,11 @@ export function AttendanceHistory() {
                         <span className="text-xs text-on-surface-variant">{dia.toLocaleDateString('pt-BR', { weekday: 'long' })}</span>
                       </span>
                       <span className="block mt-1.5 h-1.5 rounded-full bg-[#FBE1DE] overflow-hidden" aria-hidden="true">
-                        <span className="block h-full rounded-full bg-[#0B6B3A]" style={{ width: total ? `${(d.presentes / total) * 100}%` : '0%' }} />
+                        <span className="block h-full rounded-full bg-[#10289E]" style={{ width: total ? `${(d.presentes / total) * 100}%` : '0%' }} />
                       </span>
                       <span className="block text-xs text-on-surface-variant mt-1 tabular-nums">{d.presentes} presente{d.presentes !== 1 ? 's' : ''} · {d.faltas} falta{d.faltas !== 1 ? 's' : ''}</span>
                     </span>
-                    <span className="flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-extrabold bg-[#E3F2EA] text-[#0B6B3A] shrink-0">
+                    <span className="flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-extrabold bg-[#EFF6FF] text-[#10289E] shrink-0">
                       <Pencil className="w-3.5 h-3.5" aria-hidden /> Editar
                     </span>
                   </button>
@@ -270,16 +270,16 @@ export function AttendanceHistory() {
           </div>
         ) : (
           <>
-            <section aria-label="Resumo do dia" className="rounded-[22px] text-white p-4 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, #0F6B3C 0%, #08432A 100%)', boxShadow: '0 12px 24px -16px rgba(5,59,32,0.7)' }}>
+            <section aria-label="Resumo do dia" className="rounded-[22px] text-white p-4 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, #10289E 0%, #0A146E 100%)', boxShadow: '0 12px 24px -16px rgba(10,20,110,0.7)' }}>
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs text-[#BFE3CD]">Frequência média</p>
+                  <p className="text-xs text-[#BFDBFE]">Frequência média</p>
                   <p className="text-[40px] leading-none font-extrabold tracking-[-0.03em] mt-1 tabular-nums">{avgFreq}%</p>
                 </div>
                 <dl className="flex gap-5 text-right tabular-nums">
-                  <div><dt className="text-xs text-[#BFE3CD]">Alunos</dt><dd className="text-xl font-extrabold leading-tight">{historico.length}</dd></div>
-                  <div><dt className="text-xs text-[#BFE3CD]">Presentes</dt><dd className="text-xl font-extrabold leading-tight">{totalP}</dd></div>
-                  <div><dt className="text-xs text-[#BFE3CD]">Faltas</dt><dd className="text-xl font-extrabold leading-tight text-[#FF9A8F]">{totalF}</dd></div>
+                  <div><dt className="text-xs text-[#BFDBFE]">Alunos</dt><dd className="text-xl font-extrabold leading-tight">{historico.length}</dd></div>
+                  <div><dt className="text-xs text-[#BFDBFE]">Presentes</dt><dd className="text-xl font-extrabold leading-tight">{totalP}</dd></div>
+                  <div><dt className="text-xs text-[#BFDBFE]">Faltas</dt><dd className="text-xl font-extrabold leading-tight text-[#FF9A8F]">{totalF}</dd></div>
                 </dl>
               </div>
               <div
@@ -298,7 +298,7 @@ export function AttendanceHistory() {
                 return (
                 <div
                   key={registro.id || idx}
-                  className="flex flex-col gap-1.5 px-4 py-3 border-t first:border-t-0 border-[#EDF3EF]"
+                  className="flex flex-col gap-1.5 px-4 py-3 border-t first:border-t-0 border-[#F1F5F9]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -316,7 +316,7 @@ export function AttendanceHistory() {
                       )}
                       <div className={cn(
                         "px-2.5 h-8 rounded-lg font-extrabold text-xs w-[72px] flex items-center justify-center gap-1",
-                        registro.presente ? "bg-[#E3F2EA] text-[#0B6B3A]" : "bg-[#FDECEA] text-[#B42318]"
+                        registro.presente ? "bg-[#EFF6FF] text-[#10289E]" : "bg-[#FDECEA] text-[#B42318]"
                       )}>
                         {registro.presente ? <CheckCircle2 className="w-4 h-4" aria-hidden /> : <XCircle className="w-4 h-4" aria-hidden />}
                         {registro.presente ? "Pres." : "Falta"}

@@ -361,14 +361,14 @@ export function AttendanceReport() {
     <div className="flex flex-col gap-4 font-sans animate-in fade-in pb-8 bg-background p-4 md:p-6 md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(1100px,96vw)]">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-xl font-extrabold tracking-tight text-on-surface mr-auto">Frequência</h2>
-        <Link to={`/relatorio-aluno?turma=${encodeURIComponent(turmaId)}&bimestre=${bimestre}`}className="h-11 px-3 rounded-[14px] border border-[#0B6B3A] text-[#0B6B3A] text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all">
+        <Link to={`/relatorio-aluno?turma=${encodeURIComponent(turmaId)}&bimestre=${bimestre}`}className="h-11 px-3 rounded-[14px] border border-[#10289E] text-[#10289E] text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all">
           <UserRound className="w-4 h-4" /> Por aluno
         </Link>
         <button
           type="button"
           onClick={calcularESalvarNotasEf}
           disabled={loading || calculandoNota || alunos.length === 0}
-          className="h-11 px-3 rounded-[14px] border border-[#0B6B3A] bg-[#E3F2EA] text-[#0B6B3A] text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all disabled:opacity-50"
+          className="h-11 px-3 rounded-[14px] border border-[#10289E] bg-[#EFF6FF] text-[#10289E] text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all disabled:opacity-50"
         >
           {calculandoNota ? <Loader2 className="w-4 h-4 animate-spin" /> : <BarChart3 className="w-4 h-4" />}
           {calculandoNota ? 'Calculando...' : 'Calcular e salvar Nota EF'}
@@ -380,14 +380,14 @@ export function AttendanceReport() {
             aria-haspopup="menu"
             aria-expanded={menuExportar}
             onClick={() => { setMenuMais(false); setMenuExportar(m => !m); }}
-            className="h-11 px-4 rounded-[14px] bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all"
+            className="h-11 px-4 rounded-[14px] bg-[#10289E] text-white text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all"
           >
             <Download className="w-4 h-4" /> Exportar <ChevronDown className="w-4 h-4" />
           </button>
           {menuExportar && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setMenuExportar(false)} />
-              <div role="menu" className="absolute right-0 top-full mt-2 z-40 w-[min(22rem,calc(100vw-2rem))] bg-white rounded-2xl border border-[#DCEBE2] shadow-[0_12px_28px_rgba(5,59,32,0.16)] overflow-hidden flex flex-col">
+              <div role="menu" className="absolute right-0 top-full mt-2 z-40 w-[min(22rem,calc(100vw-2rem))] bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_12px_28px_rgba(10,20,110,0.16)] overflow-hidden flex flex-col">
                 {([
                   { id: 'excel', icon: FileSpreadsheet, titulo: 'Planilha de Notas (Excel)', sub: `Nota ${bimestre}BIM-${new Date().getFullYear()} (.xlsx)`, ocupado: false, acao: () => handleExcel() },
                   { id: 'consolidado', icon: FileText, titulo: 'Relatório Consolidado (PDF)', sub: 'Resumo de frequência, pontos e situação', ocupado: gerandoPDF === 'consolidado', acao: () => gerarPDF('consolidado') },
@@ -404,10 +404,10 @@ export function AttendanceReport() {
                     role="menuitem"
                     onClick={() => { setMenuExportar(false); it.acao(); }}
                     disabled={it.id === 'provas' ? gerandoProvas : (it.id === 'resumo' || it.id === 'resumo-nomes') ? gerandoResumo : it.id === 'cards' ? gerandoCards : (loading || alunos.length === 0 || gerandoPDF !== null)}
-                    className={cn('flex items-start gap-3 px-4 py-3 text-left active:bg-surface-container hover:bg-[#F4FBF7] disabled:opacity-50', i > 0 && 'border-t border-[#EDF3EF]')}
+                    className={cn('flex items-start gap-3 px-4 py-3 text-left active:bg-surface-container hover:bg-[#F8FAFC] disabled:opacity-50', i > 0 && 'border-t border-[#F1F5F9]')}
                   >
-                    <span className="mt-0.5 w-8 h-8 shrink-0 rounded-lg bg-[#E3F2EA] flex items-center justify-center">
-                      {it.ocupado ? <Loader2 className="w-4 h-4 animate-spin text-[#0B6B3A]" /> : <it.icon className="w-4 h-4 text-[#0B6B3A]" />}
+                    <span className="mt-0.5 w-8 h-8 shrink-0 rounded-lg bg-[#EFF6FF] flex items-center justify-center">
+                      {it.ocupado ? <Loader2 className="w-4 h-4 animate-spin text-[#10289E]" /> : <it.icon className="w-4 h-4 text-[#10289E]" />}
                     </span>
                     <span className="flex flex-col min-w-0">
                       <span className="text-[14px] font-bold text-on-surface leading-tight">{it.ocupado ? 'Gerando...' : it.titulo}</span>
@@ -427,16 +427,16 @@ export function AttendanceReport() {
             aria-haspopup="menu"
             aria-expanded={menuMais}
             onClick={() => { setMenuExportar(false); setMenuMais(m => !m); }}
-            className="h-11 w-11 rounded-[14px] border border-[#D3DCD7] bg-white text-on-surface-variant flex items-center justify-center active:scale-95 transition-all"
+            className="h-11 w-11 rounded-[14px] border border-[#CBD5E1] bg-white text-on-surface-variant flex items-center justify-center active:scale-95 transition-all"
           >
             <MoreHorizontal className="w-5 h-5" />
           </button>
           {menuMais && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setMenuMais(false)} />
-              <div role="menu" className="absolute right-0 top-full mt-2 z-40 w-60 bg-white rounded-2xl border border-[#DCEBE2] shadow-[0_12px_28px_rgba(5,59,32,0.16)] overflow-hidden flex flex-col">
+              <div role="menu" className="absolute right-0 top-full mt-2 z-40 w-60 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_12px_28px_rgba(10,20,110,0.16)] overflow-hidden flex flex-col">
                 <p className="px-4 pt-3 pb-2 text-[12px] font-bold text-on-surface-variant">Zona de perigo</p>
-                <div className="border-t border-[#EDF3EF]" />
+                <div className="border-t border-[#F1F5F9]" />
                 <button
                   type="button"
                   role="menuitem"
@@ -465,7 +465,7 @@ export function AttendanceReport() {
               </div>
             </div>
             <div className="flex gap-2">
-              <button type="button" autoFocus onClick={() => setConfirmarLimpeza(false)} disabled={deleting} className="flex-1 h-11 rounded-[14px] border border-[#D3DCD7] text-[13px] font-extrabold text-on-surface active:scale-95 transition-all disabled:opacity-50">Cancelar</button>
+              <button type="button" autoFocus onClick={() => setConfirmarLimpeza(false)} disabled={deleting} className="flex-1 h-11 rounded-[14px] border border-[#CBD5E1] text-[13px] font-extrabold text-on-surface active:scale-95 transition-all disabled:opacity-50">Cancelar</button>
               <button type="button" onClick={handleExcluir} disabled={deleting} className="flex-1 h-11 rounded-[14px] bg-[#B42318] text-white text-[13px] font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition-all disabled:opacity-60">
                 {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                 {deleting ? 'Excluindo...' : 'Excluir registros'}
@@ -474,9 +474,9 @@ export function AttendanceReport() {
           </div>
         </div>
       )}
-      {notasCalculadas && <p className="text-xs font-bold text-[#0B6B3A] bg-[#E3F2EA] rounded-xl px-3 py-2">Notas salvas!</p>}
+      {notasCalculadas && <p className="text-xs font-bold text-[#10289E] bg-[#EFF6FF] rounded-xl px-3 py-2">Notas salvas!</p>}
 
-      <div className="bg-white rounded-[20px] border border-[#DCEBE2] shadow-[0_1px_2px_rgba(5,59,32,0.05)] p-4 flex flex-col gap-3">
+      <div className="bg-white rounded-[20px] border border-[#E2E8F0] shadow-[0_1px_2px_rgba(10,20,110,0.05)] p-4 flex flex-col gap-3">
         {uniqueClassRooms.length === 0 ? (
           <p className="text-sm text-on-surface-variant">Nenhuma turma</p>
         ) : (
@@ -486,12 +486,12 @@ export function AttendanceReport() {
                 <button key={sr} type="button" aria-pressed={serieAtual === sr}
                   onClick={() => { if (sr !== serieAtual) { const primeira: any = uniqueClassRooms.find((cr: any) => cr.name.charAt(0) === sr); if (primeira) setTurmaId(primeira.name); } }}
                   className={cn('flex-1 h-9 rounded-full text-[13px] border transition-all',
-                    serieAtual === sr ? 'border-[#0B6B3A] text-[#0B6B3A] bg-[#E3F2EA] font-extrabold' : 'border-[#D3DCD7] bg-white text-on-surface-variant font-bold')}>
+                    serieAtual === sr ? 'border-[#10289E] text-[#10289E] bg-[#EFF6FF] font-extrabold' : 'border-[#CBD5E1] bg-white text-on-surface-variant font-bold')}>
                   {sr}º ano
                 </button>
               ))}
               <button type="button" onClick={() => setVerTodasTurmas(v => !v)} aria-pressed={verTodasTurmas}
-                className="shrink-0 h-9 px-3 rounded-full text-xs font-bold border border-dashed border-[#D3DCD7] text-on-surface-variant">
+                className="shrink-0 h-9 px-3 rounded-full text-xs font-bold border border-dashed border-[#CBD5E1] text-on-surface-variant">
                 {verTodasTurmas ? 'Só minhas' : 'Todas'}
               </button>
             </div>
@@ -500,8 +500,8 @@ export function AttendanceReport() {
                 <button key={cr.id} type="button" aria-pressed={turmaId === cr.name} onClick={() => setTurmaId(cr.name)}
                   className={cn('flex-1 min-w-[56px] h-11 rounded-xl text-[14px] tracking-tight transition-all active:scale-95',
                     turmaId === cr.name
-                      ? 'bg-gradient-to-b from-[#0F7F45] to-[#0B5A31] text-white font-extrabold shadow-[0_6px_14px_rgba(11,107,58,0.3)]'
-                      : 'bg-white border border-[#DCEBE2] text-on-surface font-bold')}>
+                      ? 'bg-gradient-to-b from-[#10289E] to-[#0A146E] text-white font-extrabold shadow-[0_6px_14px_rgba(16,40,158,0.3)]'
+                      : 'bg-white border border-[#E2E8F0] text-on-surface font-bold')}>
                   {cr.name}
                 </button>
               ))}
@@ -512,19 +512,19 @@ export function AttendanceReport() {
           {BIMESTRES.map((b) => (
             <button key={b} type="button" onClick={() => setBimestre(b)}
               className={cn('flex-1 rounded-[9px] text-[13px] transition-all',
-                bimestre === b ? 'bg-[#0B6B3A] text-white font-extrabold' : 'text-on-surface-variant font-bold')}>
+                bimestre === b ? 'bg-[#10289E] text-white font-extrabold' : 'text-on-surface-variant font-bold')}>
               {b}º Bim
             </button>
           ))}
         </div>
-        <details className="group border-t border-[#EDF3EF] pt-3" open={!!dataFiltro}>
+        <details className="group border-t border-[#F1F5F9] pt-3" open={!!dataFiltro}>
           <summary className="flex items-center gap-2 text-[13px] font-bold text-on-surface-variant cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
             <Calendar className="w-4 h-4 shrink-0" aria-hidden />
             <span className="flex-1">Filtrar por data específica <span className="font-normal">(opcional, não afeta o Diário)</span></span>
             <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <div className="flex items-center gap-2 mt-3">
-            <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="h-11 bg-white border border-[#DCEBE2] rounded-xl px-3 text-sm font-bold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
+            <input type="date" value={dataFiltro} onChange={(e) => setDataFiltro(e.target.value)} className="h-11 bg-white border border-[#E2E8F0] rounded-xl px-3 text-sm font-bold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
             {dataFiltro && (
               <button onClick={() => setDataFiltro('')} className="flex items-center gap-1 px-3 h-11 rounded-xl bg-[#FDECEA] text-[#B42318] text-xs font-extrabold border border-[#F1C7C2] active:scale-95 transition-all">
                 <X className="w-3.5 h-3.5" /> Limpar filtro
@@ -532,7 +532,7 @@ export function AttendanceReport() {
             )}
           </div>
           {dataFiltro && (
-            <p className="mt-2 flex items-center gap-2 bg-[#E3F2EA] rounded-xl px-3 py-2 text-xs text-[#0B6B3A] font-semibold">
+            <p className="mt-2 flex items-center gap-2 bg-[#EFF6FF] rounded-xl px-3 py-2 text-xs text-[#10289E] font-semibold">
               <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden /> Mostrando apenas a chamada do dia <strong>{formatarBR(dataFiltro)}</strong>
             </p>
           )}
@@ -555,15 +555,15 @@ export function AttendanceReport() {
         <div className="text-center text-gray-500 py-10 font-medium bg-white rounded-2xl border border-gray-100 shadow-sm">Nenhum aluno encontrado para essa turma.</div>
       ) : (
         <>
-          <section aria-label="Resumo da turma" className="rounded-[22px] text-white p-4 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, #0F6B3C 0%, #08432A 100%)', boxShadow: '0 12px 24px -16px rgba(5,59,32,0.7)' }}>
+          <section aria-label="Resumo da turma" className="rounded-[22px] text-white p-4 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, #10289E 0%, #0A146E 100%)', boxShadow: '0 12px 24px -16px rgba(10,20,110,0.7)' }}>
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs text-[#BFE3CD]">Frequência média</p>
+                <p className="text-xs text-[#BFDBFE]">Frequência média</p>
                 <p className="text-[40px] leading-none font-extrabold tracking-[-0.03em] mt-1 tabular-nums">{String(resumo.media_percentual).replace('.', ',')}%</p>
               </div>
               <dl className="flex gap-5 text-right tabular-nums">
-                <div><dt className="text-xs text-[#BFE3CD]">Alunos</dt><dd className="text-xl font-extrabold leading-tight">{resumo.total_alunos}</dd></div>
-                <div><dt className="text-xs text-[#BFE3CD]">Pontos médios</dt><dd className="text-xl font-extrabold leading-tight">{String(resumo.media_pontos).replace('.', ',')}</dd></div>
+                <div><dt className="text-xs text-[#BFDBFE]">Alunos</dt><dd className="text-xl font-extrabold leading-tight">{resumo.total_alunos}</dd></div>
+                <div><dt className="text-xs text-[#BFDBFE]">Pontos médios</dt><dd className="text-xl font-extrabold leading-tight">{String(resumo.media_pontos).replace('.', ',')}</dd></div>
               </dl>
             </div>
             <div>
@@ -573,7 +573,7 @@ export function AttendanceReport() {
                   <span key={f.cor} style={{ width: `${(f.n / resumo.total_alunos) * 100}%`, background: f.cor }} />
                 ))}
               </div>
-              <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#BFE3CD] tabular-nums">
+              <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#BFDBFE] tabular-nums">
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#4CC785]" aria-hidden="true" />OK <b className="text-white font-extrabold">{resumo.total_ok}</b></span>
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#F2B632]" aria-hidden="true" />Em risco <b className="text-white font-extrabold">{resumo.total_em_risco}</b></span>
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#F1695D]" aria-hidden="true" />Crítico <b className="text-white font-extrabold">{resumo.total_criticos}</b></span>
@@ -622,7 +622,7 @@ export function AttendanceReport() {
 
           {/* Painel de gabarito manual */}
           {showGabarito && (
-            <div className="bg-white rounded-[20px] border border-[#F1C7C2] shadow-[0_1px_2px_rgba(5,59,32,0.05)] p-4">
+            <div className="bg-white rounded-[20px] border border-[#F1C7C2] shadow-[0_1px_2px_rgba(10,20,110,0.05)] p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="font-bold text-gray-900 text-sm">Gabarito da prova</h3>
@@ -639,7 +639,7 @@ export function AttendanceReport() {
                   value={temaProva}
                   onChange={e => setTemaProva(e.target.value)}
                   placeholder="Ex: Voleibol, Futsal, Atletismo, Saúde e Qualidade de Vida..."
-                  className="w-full h-11 border border-[#DCEBE2] rounded-xl px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none bg-white"
+                  className="w-full h-11 border border-[#E2E8F0] rounded-xl px-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none bg-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3 mb-5">
@@ -654,7 +654,7 @@ export function AttendanceReport() {
                           'w-9 h-9 rounded-full text-xs font-bold border transition-all active:scale-95',
                           gabaritoInput[String(n)] === l
                             ? 'bg-primary text-white border-primary shadow-sm'
-                            : 'bg-[#F1F6F3] text-on-surface-variant border-[#DCEBE2] hover:bg-[#E3F2EA]'
+                            : 'bg-[#F1F5F9] text-on-surface-variant border-[#E2E8F0] hover:bg-[#EFF6FF]'
                         )}
                       >{l}</button>
                     ))}
@@ -663,7 +663,7 @@ export function AttendanceReport() {
               </div>
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 {[1,2,3,4,5,6,7,8].map(n => (
-                  <span key={n} className="inline-flex items-center gap-1 bg-[#F1F6F3] rounded-lg px-2 py-1 text-xs tabular-nums">
+                  <span key={n} className="inline-flex items-center gap-1 bg-[#F1F5F9] rounded-lg px-2 py-1 text-xs tabular-nums">
                     <span className="text-gray-500">Q{n}:</span>
                     <span className="font-bold text-primary">{gabaritoInput[String(n)]}</span>
                   </span>
@@ -684,7 +684,7 @@ export function AttendanceReport() {
           {/* Contadores por nível de participação — nunca mistura AUS com NP/NPJ */}
           <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
             {[
-              { sigla: 'PI', label: 'Participação Integral', valor: resumo.total_pi, cor: 'bg-teal-50 text-teal-700 border-teal-200' },
+              { sigla: 'PI', label: 'Participação Integral', valor: resumo.total_pi, cor: 'bg-blue-50 text-[#0A146E] border-blue-200' },
               { sigla: 'PP', label: 'Participação Parcial', valor: resumo.total_pp, cor: 'bg-amber-50 text-amber-700 border-amber-200' },
               { sigla: 'NP', label: 'Não Participou', valor: resumo.total_np, cor: 'bg-red-50 text-red-700 border-red-200',
                 sub: resumo.total_np > 0 ? `${resumo.total_np - resumo.total_np_com_trabalho} sem trabalho` : undefined },
@@ -707,7 +707,7 @@ export function AttendanceReport() {
 
           <div className="hidden md:block w-full overflow-x-auto rounded-3xl border border-gray-100 shadow-sm bg-white">
             <table className="w-full text-sm text-left" style={{minWidth:"900px"}}>
-              <thead className="bg-[#F1F6F3] text-on-surface-variant text-xs uppercase font-extrabold tracking-wider">
+              <thead className="bg-[#F1F5F9] text-on-surface-variant text-xs uppercase font-extrabold tracking-wider">
                 <tr>
                   <th className="px-5 py-4 min-w-[220px]">Aluno</th>
                   <th className="px-4 py-4 text-center">Aulas</th>
@@ -740,7 +740,7 @@ export function AttendanceReport() {
                     <td className="px-4 py-3"><BarraProgresso percentual={a.percentual} critico={a.critico} emRisco={a.em_risco} /></td>
                     <td className="px-4 py-3 text-center"><BadgeSituacao aluno={a} /></td>
                     <td className="px-4 py-3 text-center font-semibold text-gray-700">{notaTrabalho > 0 ? notaTrabalho.toFixed(1).replace('.', ',') : '—'}</td>
-                    <td className="px-4 py-3 text-center font-extrabold text-[#0B6B3A]">{notaTotal(a.pontos, notaTrabalho, false).toFixed(1).replace('.', ',')}</td>
+                    <td className="px-4 py-3 text-center font-extrabold text-[#10289E]">{notaTotal(a.pontos, notaTrabalho, false).toFixed(1).replace('.', ',')}</td>
                     {modoAjuste && (
                     <td className="px-4 py-3 text-center">
                       <button type="button" onClick={() => ajustarPara10(a)} disabled={ajustandoId === a.id}
@@ -760,7 +760,7 @@ export function AttendanceReport() {
             {alunos.map((a) => {
               const notaTrabalho = notasTrabalhosPorAluno[a.id] ?? 0;
               return (
-              <div key={a.id} className="p-3.5 rounded-2xl border border-[#DCEBE2] bg-white shadow-[0_1px_2px_rgba(5,59,32,0.04)] flex flex-col gap-2">
+              <div key={a.id} className="p-3.5 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(10,20,110,0.04)] flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-on-surface-variant w-5 shrink-0">{a.numero_chamada || ''}</span>
                   <span className="flex-1 min-w-0 font-bold text-sm text-on-surface">{formatarNome(a.nome)}</span>
@@ -796,9 +796,9 @@ function formatarBR(iso: string) {
 }
 
 function BarraProgresso({ percentual, critico, emRisco }: { percentual: number; critico: boolean; emRisco: boolean }) {
-  const cor = critico ? 'bg-[#C2352B]' : emRisco ? 'bg-amber-500' : 'bg-[#0B6B3A]';
-  const fundo = critico ? 'bg-[#FBE1DE]' : emRisco ? 'bg-amber-100' : 'bg-[#E3F2EA]';
-  const txt = critico ? 'text-[#B42318]' : emRisco ? 'text-amber-700' : 'text-[#0B6B3A]';
+  const cor = critico ? 'bg-[#C2352B]' : emRisco ? 'bg-amber-500' : 'bg-[#10289E]';
+  const fundo = critico ? 'bg-[#FBE1DE]' : emRisco ? 'bg-amber-100' : 'bg-[#EFF6FF]';
+  const txt = critico ? 'text-[#B42318]' : emRisco ? 'text-amber-700' : 'text-[#10289E]';
   return (
     <div className="flex items-center gap-2.5">
       <div className={cn('flex-1 h-1.5 rounded-full overflow-hidden', fundo)}>
@@ -810,8 +810,8 @@ function BarraProgresso({ percentual, critico, emRisco }: { percentual: number; 
 }
 
 function BadgeSituacao({ aluno }: { aluno: { critico: boolean; em_risco: boolean; registros_total: number; percentual: number } }) {
-  if (aluno.registros_total === 0) return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-on-surface-variant bg-[#E7ECE9]">Sem dados</span>;
+  if (aluno.registros_total === 0) return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-on-surface-variant bg-[#E2E8F0]">Sem dados</span>;
   if (aluno.percentual === 0) return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-white bg-[#C2352B]">Crítico</span>;
   if (aluno.em_risco || aluno.critico) return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-white bg-amber-500">Em risco</span>;
-  return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-[#0B6B3A] bg-[#E3F2EA]">OK</span>;
+  return <span className="px-2 py-[3px] rounded-md text-[11px] font-extrabold text-[#10289E] bg-[#EFF6FF]">OK</span>;
 }

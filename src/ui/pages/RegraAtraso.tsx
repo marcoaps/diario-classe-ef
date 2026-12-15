@@ -22,7 +22,7 @@ export function TabelaPrazos({ regra, rotulo = 'Quando você envia' }: { regra: 
         {linhas.map(l => (
           <tr key={l.quando} className="border-t border-gray-100">
             <th scope="row" className="py-1.5 pr-3 text-left font-medium text-gray-700">{l.quando}</th>
-            <td className={`py-1.5 text-right font-black tabular-nums ${l.percentual === null ? 'text-red-700' : l.percentual >= 100 ? 'text-[#0B7A3D]' : 'text-amber-700'}`}>
+            <td className={`py-1.5 text-right font-black tabular-nums ${l.percentual === null ? 'text-red-700' : l.percentual >= 100 ? 'text-[#10289E]' : 'text-amber-700'}`}>
               {l.vale}
             </td>
           </tr>

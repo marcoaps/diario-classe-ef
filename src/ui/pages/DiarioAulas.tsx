@@ -759,10 +759,10 @@ Responda SOMENTE com um array JSON de ${letivas.length} strings, sem markdown, s
     {
       dia: 'Segunda-Feira' as DiaKey,
       turmas: '6F, 7B, 7C, 7D, 7E, 7F',
-      cor: 'from-emerald-700 to-emerald-500',
-      bg: 'bg-emerald-50',
-      border: 'border-emerald-200',
-      text: 'text-emerald-800',
+      cor: 'from-[#0A146E] to-[#10289E]',
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-[#0A146E]',
     },
     {
       dia: 'Quarta-Feira' as DiaKey,
@@ -964,7 +964,7 @@ Responda SOMENTE com um array JSON de ${letivas.length} strings, sem markdown, s
                             <button
                               onClick={() => handleSalvarConteudo(dia)}
                               disabled={salvandoConteudo}
-                              className="flex-1 py-2 rounded-lg bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white text-xs font-semibold"
+                              className="flex-1 py-2 rounded-lg bg-[#0A146E] hover:bg-[#10289E] disabled:opacity-50 text-white text-xs font-semibold"
                             >
                               {salvandoConteudo ? 'Salvando...' : 'Salvar no Diário'}
                             </button>

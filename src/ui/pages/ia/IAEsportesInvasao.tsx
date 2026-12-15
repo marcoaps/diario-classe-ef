@@ -209,7 +209,7 @@ export function IAEsportesInvasao() {
       {status === "pronto" && sequencia && (
         <div>
           <div className="flex gap-3 mb-4">
-            <button onClick={handleBaixarWord} disabled={baixando} className="flex-1 py-3 rounded-xl bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-medium text-sm transition-colors">
+            <button onClick={handleBaixarWord} disabled={baixando} className="flex-1 py-3 rounded-xl bg-[#0A146E] hover:bg-[#10289E] disabled:opacity-50 text-white font-medium text-sm transition-colors">
               📄 Baixar Word (.docx) — {ordinal(numeroAtual)} Sequência
             </button>
             <button onClick={resetar} className="py-3 px-5 rounded-xl border border-gray-200 text-sm text-gray-500 hover:bg-gray-50 transition-colors">↩ Nova sequência</button>

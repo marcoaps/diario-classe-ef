@@ -51,7 +51,7 @@ interface Props {
 }
 
 const ACOES: { tipo: TipoEvento; rotulo: string; emoji: string; cor: string }[] = [
-  { tipo: 'gol', rotulo: 'Gol', emoji: '⚽', cor: 'bg-green-600 text-white' },
+  { tipo: 'gol', rotulo: 'Gol', emoji: '⚽', cor: 'bg-[#10289E] text-white' },
   { tipo: 'falta', rotulo: 'Falta', emoji: '🛑', cor: 'bg-gray-700 text-white' },
   { tipo: 'amarelo', rotulo: 'Amarelo', emoji: '🟨', cor: 'bg-yellow-400 text-gray-900' },
   { tipo: 'vermelho', rotulo: 'Vermelho', emoji: '🟥', cor: 'bg-red-600 text-white' },
@@ -233,7 +233,7 @@ export function SumulaVirtual({ jogoId, equipeA, equipeB, fase, categoria, elimi
           <button onClick={onFechar} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 flex-shrink-0">← Voltar</button>
           <div className="text-[11px] text-gray-500 truncate flex-1 min-w-0">📋 Súmula · {fase} · {categoria}</div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className={cn('text-[10px] flex items-center gap-1', pend > 0 ? 'text-amber-600' : 'text-green-600')} title={pend > 0 ? 'Há súmulas só neste aparelho' : 'Tudo enviado'}>
+            <span className={cn('text-[10px] flex items-center gap-1', pend > 0 ? 'text-amber-600' : 'text-[#10289E]')} title={pend > 0 ? 'Há súmulas só neste aparelho' : 'Tudo enviado'}>
               {pend > 0 ? <CloudOff className="w-3.5 h-3.5" /> : <Cloud className="w-3.5 h-3.5" />}
               {pend > 0 ? 'só no aparelho' : 'salvo'}
             </span>
@@ -261,7 +261,7 @@ export function SumulaVirtual({ jogoId, equipeA, equipeB, fase, categoria, elimi
             <>
               <button
                 onClick={() => aplicar(x => (x.relogio.iniciadoEm ? pausarRelogio(x) : iniciarRelogio(x)))}
-                className={cn('flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white', rodando ? 'bg-amber-500' : 'bg-green-600')}
+                className={cn('flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white', rodando ? 'bg-amber-500' : 'bg-[#10289E]')}
               >
                 {rodando ? <><Pause className="w-4 h-4" /> Pausar</> : <><Play className="w-4 h-4" /> {seg > 0 ? 'Retomar' : 'Iniciar'}</>}
               </button>
@@ -357,10 +357,10 @@ export function SumulaVirtual({ jogoId, equipeA, equipeB, fase, categoria, elimi
                         <span className="truncate">{nomes[l]}</span><span>{convertidos(cob)} / {cob.length}</span>
                       </div>
                       <div className="flex items-center gap-1 mb-1.5 min-h-[1.5rem] flex-wrap">
-                        {cob.map((c, i) => <span key={i} className={cn('w-6 h-6 rounded-full text-xs font-black flex items-center justify-center text-white', c ? 'bg-green-600' : 'bg-red-500')}>{c ? '✓' : '✗'}</span>)}
+                        {cob.map((c, i) => <span key={i} className={cn('w-6 h-6 rounded-full text-xs font-black flex items-center justify-center text-white', c ? 'bg-[#10289E]' : 'bg-red-500')}>{c ? '✓' : '✗'}</span>)}
                       </div>
                       <div className="grid grid-cols-3 gap-1.5">
-                        <button onClick={() => aplicar(x => anotarCobranca(x, l, true))} className="py-2.5 rounded-xl bg-green-600 text-white text-sm font-bold">⚽ Gol</button>
+                        <button onClick={() => aplicar(x => anotarCobranca(x, l, true))} className="py-2.5 rounded-xl bg-[#10289E] text-white text-sm font-bold">⚽ Gol</button>
                         <button onClick={() => aplicar(x => anotarCobranca(x, l, false))} className="py-2.5 rounded-xl bg-red-500 text-white text-sm font-bold">✗ Perdeu</button>
                         <button onClick={() => aplicar(x => desfazerCobranca(x, l))} disabled={cob.length === 0} className="py-2.5 rounded-xl bg-gray-100 text-sm font-bold disabled:opacity-40">↩ Desfazer</button>
                       </div>

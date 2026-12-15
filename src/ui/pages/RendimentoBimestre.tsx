@@ -78,7 +78,7 @@ const BIMESTRES = ['1 Bimestre', '2 Bimestre', '3 Bimestre', '4 Bimestre'];
 
 const COR_GRUPO: Record<string, string> = {
   '6 ANO': '#1e3a5f',
-  '7 ANO': '#1a3a2a',
+  '7 ANO': '#0A146E',
   '8 ANO': '#3a1a00',
   '9 ANO': '#2a1a3a',
 };

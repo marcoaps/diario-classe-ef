@@ -429,7 +429,7 @@ export function Trabalhos() {
           <div className="bg-error-container text-on-error-container text-sm px-3 py-2 rounded-xl">{erroSalvar}</div>
         )}
         {aviso && (
-          <div className="bg-green-50 text-green-700 border border-green-200 text-sm px-3 py-2 rounded-xl">{aviso}</div>
+          <div className="bg-blue-50 text-[#0A146E] border border-blue-200 text-sm px-3 py-2 rounded-xl">{aviso}</div>
         )}
 
         {loadingAlunos ? (
@@ -453,7 +453,7 @@ export function Trabalhos() {
             <div className="bg-surface rounded-2xl border border-gray-200 p-3 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-gray-700 flex-1">
-                  {contagens.total} alunos · <span className="text-green-600 font-bold">{contagens.fez} fizeram</span> · <span className="text-red-600 font-bold">{contagens.naoFez} não fizeram</span> · <span className="text-gray-500 font-bold">{contagens.semRegistro} sem registro</span>
+                  {contagens.total} alunos · <span className="text-[#10289E] font-bold">{contagens.fez} fizeram</span> · <span className="text-red-600 font-bold">{contagens.naoFez} não fizeram</span> · <span className="text-gray-500 font-bold">{contagens.semRegistro} sem registro</span>
                 </p>
                 <button onClick={handleExportarPDF} title="Exportar PDF"
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 text-xs font-bold shrink-0 transition-colors">
@@ -478,7 +478,7 @@ export function Trabalhos() {
             <div className="flex flex-col gap-1.5">
               <div className="flex gap-2">
                 <button onClick={() => handleAcaoTodos('fez')}
-                  className="flex-1 py-2.5 bg-green-600 text-white rounded-xl font-bold text-sm shadow-sm hover:bg-green-700 transition-all flex items-center justify-center gap-1.5">
+                  className="flex-1 py-2.5 bg-[#10289E] text-white rounded-xl font-bold text-sm shadow-sm hover:bg-[#0A146E] transition-all flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Todos fizeram
                 </button>
                 <button onClick={() => handleAcaoTodos('nao_fez')}
@@ -526,8 +526,8 @@ export function Trabalhos() {
                         className={cn(
                           "flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95 border",
                           situacaoAtiva === 'fez'
-                            ? "bg-green-600 text-white border-green-700 shadow-sm"
-                            : "bg-white text-green-700 border-green-200 hover:bg-green-50"
+                            ? "bg-[#10289E] text-white border-[#0A146E] shadow-sm"
+                            : "bg-white text-[#0A146E] border-blue-200 hover:bg-blue-50"
                         )}
                       >
                         <CheckCircle2 className="w-4 h-4" /> Fez

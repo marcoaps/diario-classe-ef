@@ -17,7 +17,7 @@ const HORARIO: Record<number, { periodo: string; turmas: string[] }[]> = Object.
 const DIAS_PT = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 
 const COR_SERIE: Record<string, string> = {
-  '6': '#2563eb', '7': '#7c3aed', '8': '#059669', '9': '#d97706',
+  '6': '#2563eb', '7': '#10289E', '8': '#E11D2E', '9': '#d97706',
 };
 
 function getSerie(turma: string) { return turma.replace(/\D/g,'').charAt(0); }
@@ -68,7 +68,7 @@ export function AgendaHoje() {
           <h2 className="text-xl font-black text-gray-900">Chamada de Hoje</h2>
           <p className="text-sm text-gray-500 mt-0.5">{diaNome}</p>
         </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-bold ${temAulas ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`px-3 py-1 rounded-full text-xs font-bold ${temAulas ? 'bg-blue-100 text-[#0A146E]' : 'bg-gray-100 text-gray-500'}`}>
           {temAulas ? `${periodos.reduce((s,p) => s + p.turmas.length, 0)} turmas` : 'Sem aulas'}
         </span>
       </div>

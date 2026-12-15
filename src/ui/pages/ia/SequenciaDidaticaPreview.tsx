@@ -93,8 +93,8 @@ export function SequenciaDidaticaPreview({
         <table className="w-full border-collapse text-xs">
           <thead><tr><td colSpan={2} className="border border-gray-400 bg-blue-100 font-bold px-2 py-1 text-center text-sm">DESENVOLVIMENTO DAS ATIVIDADES</td></tr></thead>
           <tbody>
-            <tr><td colSpan={2} className="border border-gray-400 px-2 py-2 bg-amber-50">
-              <p className="font-bold text-amber-900 mb-1">Atividade de Acolhida e Aquecimento</p>
+            <tr><td colSpan={2} className="border border-gray-400 px-2 py-2 bg-blue-50">
+              <p className="font-bold text-[#0A146E] mb-1">Atividade de Acolhida e Aquecimento</p>
               <p className="text-gray-800 leading-relaxed whitespace-pre-line">{sequencia.aquecimento}</p>
             </td></tr>
             {(() => {
@@ -117,7 +117,7 @@ export function SequenciaDidaticaPreview({
                   <div className="flex-1 px-3 py-2">
                     <p className="font-semibold text-gray-700 mb-1 text-xs">Objetivo Específico: <span className="font-normal">{sit.objetivo}</span></p>
                     <div className="text-gray-800 leading-relaxed whitespace-pre-line text-xs">{sit.desenvolvimento}</div>
-                    {sit.adaptacao && <div className="mt-2 bg-purple-50 border-l-2 border-purple-400 px-2 py-1"><p className="font-semibold text-purple-800 text-xs">Atividades Adaptadas:</p><p className="text-gray-700 text-xs">{sit.adaptacao}</p></div>}
+                    {sit.adaptacao && <div className="mt-2 bg-blue-50 border-l-2 border-[#10289E] px-2 py-1"><p className="font-semibold text-[#0A146E] text-xs">Atividades Adaptadas:</p><p className="text-gray-700 text-xs">{sit.adaptacao}</p></div>}
                   </div>
                   {sit.imageUrl ? (
                     <div className="relative shrink-0" style={{ width: 180 }}>
@@ -139,11 +139,11 @@ export function SequenciaDidaticaPreview({
       {sequencia.estacoes && sequencia.estacoes.length > 0 && (
         <div className="px-4 pb-2">
           <table className="w-full border-collapse text-xs">
-            <thead><tr><td className="border border-gray-400 bg-orange-100 font-bold px-2 py-1 text-center text-sm">ORGANIZAÇÃO POR ESTAÇÕES (CIRCUITO POR FUNDAMENTO)</td></tr></thead>
+            <thead><tr><td className="border border-gray-400 bg-blue-100 font-bold px-2 py-1 text-center text-sm">ORGANIZAÇÃO POR ESTAÇÕES (CIRCUITO POR FUNDAMENTO)</td></tr></thead>
             <tbody>
               {sequencia.estacoes.map((es) => (
                 <tr key={es.numero}><td className="border border-gray-400 p-0">
-                  <div className="bg-orange-600 text-white font-bold px-2 py-1 text-xs">Estação {es.numero} — {es.fundamento}</div>
+                  <div className="bg-[#10289E] text-white font-bold px-2 py-1 text-xs">Estação {es.numero} — {es.fundamento}</div>
                   <div className="flex">
                     <div className="flex-1 px-3 py-2">
                       <p className="font-semibold text-gray-700 mb-1 text-xs">Objetivo: <span className="font-normal">{es.objetivo}</span></p>

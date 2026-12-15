@@ -3,8 +3,8 @@ import { saveAs } from 'file-saver';
 import { coletarProvasDoBimestre } from './relatorioGeralProvas';
 import type { Bimestre } from './useRelatorioFrequencia';
 
-const VERDE = '#0B6B3A';
-const VERDE_CLARO = '#E3F2EA';
+const VERDE = '#10289E';
+const VERDE_CLARO = '#EFF6FF';
 const TEXTO = '#1E293B';
 const FONTE = 'Arial, Helvetica, sans-serif';
 

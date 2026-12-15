@@ -29,7 +29,7 @@ const CATEGORIAS = [...ANOS_ESCOLARES, FINAIS];
 
 // Cor determinística por nome de equipe — mesma equipe sempre com a mesma
 // cor, sem precisar guardar isso em lugar nenhum.
-const PALETA_CORES = ['#6366F1', '#22C55E', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#10B981', '#F97316', '#3B82F6', '#EC4899', '#14B8A6', '#84CC16'];
+const PALETA_CORES = ['#6366F1', '#10289E', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#64748B', '#F97316', '#3B82F6', '#EC4899', '#93C5FD', '#E11D2E'];
 export function corDaEquipe(nome: string): string {
   let h = 0;
   for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0;
@@ -844,7 +844,7 @@ export function Classificacao({ standings, adapter, jogos, compacto, destacarTop
               const lider = i === 0 && s.J > 0;
               const classifica = !lider && destacarTopN != null && i < destacarTopN;
               return (
-                <tr key={s.equipe} className={cn('border-b border-gray-50 last:border-0', lider && 'bg-yellow-50', classifica && 'bg-green-50')}>
+                <tr key={s.equipe} className={cn('border-b border-gray-50 last:border-0', lider && 'bg-yellow-50', classifica && 'bg-blue-50')}>
                   <td className={cn(py, 'px-3 font-medium text-on-surface')}>
                     <div className="flex items-center gap-1.5">
                       <span className="text-gray-400 w-4 flex-shrink-0">{i + 1}.</span>
@@ -864,7 +864,7 @@ export function Classificacao({ standings, adapter, jogos, compacto, destacarTop
                       {formaRecente(s.equipe, jogos, adapter).map((r, idx) => (
                         <span key={idx} className={cn(
                           'rounded-full flex-shrink-0', dot,
-                          r === 'V' ? 'bg-green-500' : r === 'D' ? 'bg-red-400' : 'bg-gray-300'
+                          r === 'V' ? 'bg-[#10289E]' : r === 'D' ? 'bg-red-400' : 'bg-gray-300'
                         )} title={r === 'V' ? 'Vitória' : r === 'D' ? 'Derrota' : 'Empate'} />
                       ))}
                     </div>

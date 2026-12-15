@@ -152,7 +152,7 @@ export function IABase({ titulo, descricao, cor, campos, gerarPrompt }: IABasePr
                 <button
                   onClick={copiar}
                   className={`flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg transition-all ${
-                    copiado ? 'bg-green-500 text-white' : 'bg-purple-600 text-white hover:bg-purple-700'
+                    copiado ? 'bg-[#10289E] text-white' : 'bg-purple-600 text-white hover:bg-purple-700'
                   }`}
                 >
                   {copiado ? <><CheckCircle className="w-3.5 h-3.5" /> Copiado!</> : <><Copy className="w-3.5 h-3.5" /> Copiar</>}

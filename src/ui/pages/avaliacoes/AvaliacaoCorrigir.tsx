@@ -1252,9 +1252,9 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
                         <button key={l} onClick={() => alterarResposta(String(n), l)}
                           className={[
                             'flex-1 py-2 rounded-lg text-xs font-bold border transition-all',
-                            isSel && situacao === 'correta' ? 'bg-green-600 text-white border-green-600' :
+                            isSel && situacao === 'correta' ? 'bg-[#10289E] text-white border-[#10289E]' :
                             isSel && situacao === 'incorreta' ? 'bg-red-500 text-white border-red-500' :
-                            isCorr && marcada && situacao === 'incorreta' ? 'border-green-500 text-green-600' :
+                            isCorr && marcada && situacao === 'incorreta' ? 'border-[#10289E] text-[#10289E]' :
                             'bg-background text-on-surface-variant border-outline-variant'
                           ].join(' ')}
                         >
@@ -1365,7 +1365,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
                   onChange={e => { setFaltaJustificada(e.target.checked); setErro(''); }} className="w-4 h-4" />
                 Falta justificada (vale 100%)
               </label>
-              <p role="status" className={`text-sm font-semibold ${percentualAtual === null ? 'text-red-700' : percentualAtual < 100 ? 'text-amber-800' : 'text-green-800'}`}>
+              <p role="status" className={`text-sm font-semibold ${percentualAtual === null ? 'text-red-700' : percentualAtual < 100 ? 'text-amber-800' : 'text-[#0A146E]'}`}>
                 {percentualAtual === null
                   ? 'Prazo encerrado: não dá para salvar com essa data.'
                   : percentualAtual < 100
@@ -1398,7 +1398,7 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
       {etapa === 'salvo' && codigoCorrecao && (
         <div className="space-y-4">
           <div className="bg-surface border border-outline-variant rounded-2xl p-5 text-center space-y-2">
-            <CheckCircle2 className="w-14 h-14 text-green-500 mx-auto" />
+            <CheckCircle2 className="w-14 h-14 text-[#10289E] mx-auto" />
             <p className="text-base font-bold text-on-surface">PROVA CORRIGIDA</p>
             <p className="text-xs text-on-surface-variant">{avaliacao.titulo} · {avaliacao.codigo_avaliacao}</p>
             <div className="grid grid-cols-3 gap-2 py-2 text-xs text-on-surface-variant">
@@ -1414,10 +1414,10 @@ Responda APENAS com um JSON (sem markdown, sem texto fora do JSON) com uma chave
           </div>
 
           {alunoGravado && alunoEscolhido ? (
-            <div className="bg-green-50 border border-green-200 text-green-700 rounded-2xl px-4 py-3 text-xs">
+            <div className="bg-blue-50 border border-blue-200 text-[#0A146E] rounded-2xl px-4 py-3 text-xs">
               Vinculada a <strong>{rotuloAlunoEscolhido}</strong>. Já saiu da lista de pendentes.
               {msgDiario && (
-                <p className={`mt-1 font-semibold ${msgDiario.ok ? 'text-green-800' : 'text-red-600'}`}>{msgDiario.ok ? '✓ ' : '✗ '}{msgDiario.texto}</p>
+                <p className={`mt-1 font-semibold ${msgDiario.ok ? 'text-[#0A146E]' : 'text-red-600'}`}>{msgDiario.ok ? '✓ ' : '✗ '}{msgDiario.texto}</p>
               )}
             </div>
           ) : alunosAv.length > 0 && ultimaCorrecaoId ? (

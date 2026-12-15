@@ -200,10 +200,10 @@ export function PainelProvasAoVivo() {
         <div className="flex items-center gap-2">
           <span
             className={cn('inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full border',
-              conexao === 'ao-vivo' ? 'bg-green-50 text-green-800 border-green-200' : 'bg-surface-container text-on-surface-variant border-outline-variant')}
+              conexao === 'ao-vivo' ? 'bg-blue-50 text-[#0A146E] border-blue-200' : 'bg-surface-container text-on-surface-variant border-outline-variant')}
             title={conexao === 'ao-vivo' ? 'Recebendo envios em tempo real' : 'Sem tempo real: a lista se atualiza sozinha a cada 45 segundos'}
           >
-            <span className={cn('w-2 h-2 rounded-full', conexao === 'ao-vivo' ? 'bg-green-600 animate-pulse' : 'bg-outline')} />
+            <span className={cn('w-2 h-2 rounded-full', conexao === 'ao-vivo' ? 'bg-[#10289E] animate-pulse' : 'bg-outline')} />
             {conexao === 'ao-vivo' ? 'Ao vivo' : conexao === 'conectando' ? 'Conectando…' : 'Atualiza a cada 45 s'}
           </span>
           <button type="button" onClick={atualizar} disabled={atualizando}
@@ -222,7 +222,7 @@ export function PainelProvasAoVivo() {
             <p className="text-xs font-semibold text-on-surface-variant leading-tight">Alunos para a prova</p>
           </div>
           <div>
-            <p className="text-2xl sm:text-3xl font-black text-green-700 tabular-nums whitespace-nowrap">{fizeram}<span className="text-sm font-bold text-green-700"> {pct}%</span></p>
+            <p className="text-2xl sm:text-3xl font-black text-[#0A146E] tabular-nums whitespace-nowrap">{fizeram}<span className="text-sm font-bold text-[#0A146E]"> {pct}%</span></p>
             <p className="text-xs font-semibold text-on-surface-variant leading-tight">Fizeram ou têm nota</p>
           </div>
           <div>
@@ -231,7 +231,7 @@ export function PainelProvasAoVivo() {
           </div>
         </div>
         <div className="h-2.5 rounded-full bg-amber-100 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Concluídos">
-          <div className="h-full bg-green-600 rounded-full transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-[#10289E] rounded-full transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
         </div>
         <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5 flex-wrap">
           {carregando ? <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> : null}
@@ -298,7 +298,7 @@ export function PainelProvasAoVivo() {
                     <span className="block text-sm font-semibold text-on-surface truncate">{l.nome}</span>
                     <span className="block text-xs text-on-surface-variant">{l.turma} · {fmtHora(l.enviadoEm)}</span>
                   </span>
-                  <span className="text-base font-black text-green-700 tabular-nums shrink-0">{fmtNota(l.nota)}</span>
+                  <span className="text-base font-black text-[#0A146E] tabular-nums shrink-0">{fmtNota(l.nota)}</span>
                 </li>
               ))}
             </ul>
@@ -338,7 +338,7 @@ export function PainelProvasAoVivo() {
                     {l.aee ? <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 shrink-0">AEE</span> : null}
                   </span>
                   <span className={cn('justify-self-end @xl:justify-self-start inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap',
-                    resolvido(l) ? 'bg-green-50 text-green-800 border-green-200' : 'bg-amber-50 text-amber-800 border-amber-300')}>
+                    resolvido(l) ? 'bg-blue-50 text-[#0A146E] border-blue-200' : 'bg-amber-50 text-amber-800 border-amber-300')}>
                     {resolvido(l) ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Printer className="w-3.5 h-3.5" />}
                     {l.outraNota ? 'Tem nota' : l.fez ? (<>Fez<span className="hidden @xl:inline">{l.impressa ? ' (impressa)' : ' online'}</span></>) : (<>Pendente<span className="hidden @xl:inline"> · impressa</span></>)}
                   </span>

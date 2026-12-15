@@ -52,13 +52,13 @@ function ProgressoGerando() {
   }, []);
   const etapa = ETAPAS[etapaIdx];
   return (
-    <div className="bg-white rounded-2xl border border-teal-100 shadow-sm p-6 flex flex-col gap-5">
+    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-6 flex flex-col gap-5">
       <div className="flex justify-center">
-        <div className="w-20 h-20 rounded-full bg-teal-50 border-4 border-teal-200 flex items-center justify-center relative">
+        <div className="w-20 h-20 rounded-full bg-blue-50 border-4 border-blue-200 flex items-center justify-center relative">
           <span className="text-3xl animate-bounce">{etapa.icone}</span>
           <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="36" fill="none" stroke="#ccfbf1" strokeWidth="4" />
-            <circle cx="40" cy="40" r="36" fill="none" stroke="#14b8a6" strokeWidth="4"
+            <circle cx="40" cy="40" r="36" fill="none" stroke="#DBEAFE" strokeWidth="4" />
+            <circle cx="40" cy="40" r="36" fill="none" stroke="#93C5FD" strokeWidth="4"
               strokeDasharray={`${2 * Math.PI * 36}`}
               strokeDashoffset={`${2 * Math.PI * 36 * (1 - progresso / 100)}`}
               strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.5s ease' }} />
@@ -72,13 +72,13 @@ function ProgressoGerando() {
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between text-xs font-semibold text-gray-400"><span>Processando...</span><span>{progresso}%</span></div>
         <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-teal-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: `${progresso}%` }} />
+          <div className="h-full bg-gradient-to-r from-[#10289E] to-blue-500 rounded-full transition-all duration-500" style={{ width: `${progresso}%` }} />
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
         {ETAPAS.slice(0, -1).map((e, i) => (
-          <div key={i} className={`flex items-center gap-2 text-xs transition-all ${i < etapaIdx ? 'text-teal-600' : i === etapaIdx ? 'text-gray-700 font-semibold' : 'text-gray-300'}`}>
-            <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] ${i < etapaIdx ? 'bg-teal-100 text-teal-600' : i === etapaIdx ? 'bg-teal-500 text-white animate-pulse' : 'bg-gray-100 text-gray-300'}`}>
+          <div key={i} className={`flex items-center gap-2 text-xs transition-all ${i < etapaIdx ? 'text-[#10289E]' : i === etapaIdx ? 'text-gray-700 font-semibold' : 'text-gray-300'}`}>
+            <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] ${i < etapaIdx ? 'bg-blue-100 text-[#10289E]' : i === etapaIdx ? 'bg-blue-500 text-white animate-pulse' : 'bg-gray-100 text-gray-300'}`}>
               {i < etapaIdx ? '✓' : i + 1}
             </span>
             <span>{e.texto}</span>
@@ -537,14 +537,14 @@ function PreviewQuestao({
   return (
     <div className="mb-5 pb-5 border-b border-gray-100 last:border-0">
       <p className="text-sm text-gray-800 mb-2 leading-snug">
-        <span className="text-teal-700 font-black">Questão {q.numero}.&nbsp;</span>
+        <span className="text-[#0A146E] font-black">Questão {q.numero}.&nbsp;</span>
         {q.enunciado}
       </p>
 
       {/* Área de imagem */}
       {carregando && (
         <div className="w-full h-24 rounded-xl bg-gray-50 border border-dashed border-gray-200 flex items-center justify-center mb-2">
-          <Loader2 className="w-4 h-4 text-teal-400 animate-spin mr-1" />
+          <Loader2 className="w-4 h-4 text-blue-400 animate-spin mr-1" />
           <span className="text-xs text-gray-400">Gerando imagem (20 a 40 s)...</span>
         </div>
       )}
@@ -556,7 +556,7 @@ function PreviewQuestao({
             className="w-full max-w-md aspect-[3/2] object-contain rounded-xl border border-gray-100"
           />
           <div className="flex gap-3 mt-1">
-            <button onClick={onGerar} disabled={bloqueado} className="flex items-center gap-1 text-xs font-semibold text-teal-600 disabled:opacity-40">
+            <button onClick={onGerar} disabled={bloqueado} className="flex items-center gap-1 text-xs font-semibold text-[#10289E] disabled:opacity-40">
               <RefreshCw className="w-3 h-3" /> Gerar novamente
             </button>
             <button onClick={onRemover} disabled={bloqueado} className="text-xs font-semibold text-gray-400 disabled:opacity-40">
@@ -569,7 +569,7 @@ function PreviewQuestao({
         <div className="w-full rounded-xl border border-dashed border-gray-200 bg-gray-50 px-3 py-2 mb-2 flex items-start gap-2">
           <span className="text-base">🖼️</span>
           <span className="text-xs text-gray-400 leading-snug flex-1">{q.imagem}</span>
-          <button onClick={onGerar} disabled={bloqueado} className="shrink-0 flex items-center gap-1 text-xs font-semibold text-teal-600 disabled:opacity-40">
+          <button onClick={onGerar} disabled={bloqueado} className="shrink-0 flex items-center gap-1 text-xs font-semibold text-[#10289E] disabled:opacity-40">
             <ImagePlus className="w-3.5 h-3.5" /> Gerar imagem
           </button>
         </div>
@@ -577,9 +577,9 @@ function PreviewQuestao({
 
       {/* Alternativas */}
       {q.alternativas.map(alt => (
-        <p key={alt.letra} className={`text-sm ml-1 mb-0.5 ${gabResposta === alt.letra ? 'text-teal-700 font-semibold' : 'text-gray-600'}`}>
+        <p key={alt.letra} className={`text-sm ml-1 mb-0.5 ${gabResposta === alt.letra ? 'text-[#0A146E] font-semibold' : 'text-gray-600'}`}>
           <span className="font-black">({alt.letra})</span> {alt.texto}
-          {gabResposta === alt.letra && <span className="ml-1 text-teal-500 text-xs">✓</span>}
+          {gabResposta === alt.letra && <span className="ml-1 text-[#10289E] text-xs">✓</span>}
         </p>
       ))}
     </div>
@@ -710,7 +710,7 @@ export function IAAtividadesAdaptadas() {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 pb-36">
       {/* Header */}
-      <div className="p-5 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)' }}>
+      <div className="p-5 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0A146E, #10289E)' }}>
         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-10 -mt-10" />
         <button onClick={() => navigate('/ia')} className="flex items-center gap-1.5 text-white/70 text-sm font-semibold mb-3 relative z-10 hover:text-white">
           <ArrowLeft className="w-4 h-4" /> Ferramentas IA
@@ -727,18 +727,18 @@ export function IAAtividadesAdaptadas() {
               <label className="text-xs font-black text-gray-500 uppercase tracking-widest block mb-1.5">{campo.label}</label>
               {campo.tipo === 'select' ? (
                 <select value={valores[campo.id] || ''} onChange={e => atualizar(campo.id, e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-200">
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-200">
                   <option value="">Selecione...</option>
                   {campo.opcoes?.map(op => <option key={op} value={op}>{op}</option>)}
                 </select>
               ) : campo.tipo === 'textarea' ? (
                 <textarea value={valores[campo.id] || ''} onChange={e => atualizar(campo.id, e.target.value)}
                   placeholder={campo.placeholder} rows={2}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-200 resize-none" />
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-200 resize-none" />
               ) : (
                 <input type="text" value={valores[campo.id] || ''} onChange={e => atualizar(campo.id, e.target.value)}
                   placeholder={campo.placeholder}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal-200" />
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-200" />
               )}
             </div>
           ))}
@@ -747,7 +747,7 @@ export function IAAtividadesAdaptadas() {
 
           <button onClick={gerar} disabled={gerando}
             className="w-full py-4 rounded-2xl font-black text-white flex items-center justify-center gap-2 disabled:opacity-60 transition-all active:scale-95 shadow-lg"
-            style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)' }}>
+            style={{ background: 'linear-gradient(135deg, #0A146E, #10289E)' }}>
             {gerando ? <><Loader2 className="w-5 h-5 animate-spin" /> Gerando...</> : <><Sparkles className="w-5 h-5" /> Gerar Atividade</>}
           </button>
         </div>
@@ -759,32 +759,32 @@ export function IAAtividadesAdaptadas() {
         {dadosAtividade && !gerando && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             {/* Barra de ações */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-teal-50 flex-wrap gap-2">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-blue-50 flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-teal-600" />
-                <span className="text-sm font-black text-teal-700">Atividade gerada!</span>
+                <CheckCircle className="w-4 h-4 text-[#10289E]" />
+                <span className="text-sm font-black text-[#0A146E]">Atividade gerada!</span>
                 {buscandoImagens && progressoImagens && (
-                  <span className="flex items-center gap-1 text-xs text-teal-500">
+                  <span className="flex items-center gap-1 text-xs text-[#10289E]">
                     <Loader2 className="w-3 h-3 animate-spin" /> gerando imagens {progressoImagens.feitas}/{progressoImagens.total}...
                   </span>
                 )}
                 {!buscandoImagens && temImagens && (
-                  <span className="text-xs text-teal-500 font-semibold">
+                  <span className="text-xs text-[#10289E] font-semibold">
                     📸 {Object.keys(imagensQuestoes).length}/{dadosAtividade.questoes.filter(q => q.imagem).length} imagens
                   </span>
                 )}
               </div>
               <div className="flex gap-2 flex-wrap">
-                <button onClick={gerar} className="flex items-center gap-1 text-xs text-gray-500 hover:text-teal-600 font-semibold">
+                <button onClick={gerar} className="flex items-center gap-1 text-xs text-gray-500 hover:text-[#10289E] font-semibold">
                   <RefreshCw className="w-3.5 h-3.5" /> Gerar nova
                 </button>
                 <button onClick={copiar}
-                  className={`flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg transition-all ${copiado ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                  className={`flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg transition-all ${copiado ? 'bg-[#10289E] text-white' : 'bg-gray-200 text-gray-700'}`}>
                   {copiado ? <><CheckCircle className="w-3.5 h-3.5" /> Copiado!</> : <><Copy className="w-3.5 h-3.5" /> Copiar</>}
                 </button>
                 <button onClick={baixarWord} disabled={exportando || buscandoImagens}
                   className="flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg text-white disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)' }}>
+                  style={{ background: 'linear-gradient(135deg, #0A146E, #10289E)' }}>
                   {exportando
                     ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Gerando...</>
                     : <><FileDown className="w-3.5 h-3.5" /> Baixar Word</>}
@@ -797,19 +797,19 @@ export function IAAtividadesAdaptadas() {
               {dadosAtividade.questoes.length > 0 ? (
                 <>
                   {(faltamImagens || buscandoImagens || erroImagens) && (
-                    <div className="mb-4 p-3 rounded-xl border border-teal-100 bg-teal-50 space-y-2">
+                    <div className="mb-4 p-3 rounded-xl border border-blue-100 bg-blue-50 space-y-2">
                       <button
                         onClick={() => gerarImagens()}
                         disabled={buscandoImagens || !faltamImagens}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-black disabled:opacity-60"
-                        style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)' }}
+                        style={{ background: 'linear-gradient(135deg, #0A146E, #10289E)' }}
                       >
                         {buscandoImagens ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
                         {buscandoImagens && progressoImagens
                           ? `Gerando imagens ${progressoImagens.feitas}/${progressoImagens.total}...`
                           : temImagens ? 'Gerar as imagens que faltam' : 'Gerar imagens com IA'}
                       </button>
-                      <p className="text-[11px] text-teal-800 leading-snug">
+                      <p className="text-[11px] text-[#0A146E] leading-snug">
                         A IA lê o enunciado, as alternativas e a resposta certa de cada questão e gera uma imagem que mostra exatamente aquela ação.
                         Uma por vez (20 a 40 s cada) — não feche a tela. O custo por imagem depende do serviço configurado (Gemini pago, Cloudflare com cota gratuita diária).
                       </p>
@@ -832,13 +832,13 @@ export function IAAtividadesAdaptadas() {
 
                   {/* Gabarito resumido */}
                   {dadosAtividade.gabarito.length > 0 && (
-                    <div className="mt-2 p-3 bg-teal-50 rounded-xl border border-teal-100">
-                      <p className="text-xs font-black text-teal-700 mb-2 uppercase tracking-widest">Gabarito</p>
+                    <div className="mt-2 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                      <p className="text-xs font-black text-[#0A146E] mb-2 uppercase tracking-widest">Gabarito</p>
                       <div className="grid grid-cols-4 gap-2">
                         {dadosAtividade.gabarito.map(g => (
-                          <div key={g.numero} className="text-center bg-white rounded-lg py-1 border border-teal-100">
+                          <div key={g.numero} className="text-center bg-white rounded-lg py-1 border border-blue-100">
                             <span className="text-xs text-gray-400">{g.numero}.</span>
-                            <span className="text-sm font-black text-teal-600 ml-1">{g.resposta}</span>
+                            <span className="text-sm font-black text-[#10289E] ml-1">{g.resposta}</span>
                           </div>
                         ))}
                       </div>

@@ -349,7 +349,7 @@ export function ConteudoAulas({ turmaId, turmaNome }: Props) {
               <button
                 onClick={salvar}
                 disabled={saving || !novoConteudo.trim()}
-                className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-semibold text-sm py-2.5 rounded-xl transition-all active:scale-95"
+                className="flex-1 flex items-center justify-center gap-2 bg-[#0A146E] hover:bg-[#10289E] disabled:opacity-50 text-white font-semibold text-sm py-2.5 rounded-xl transition-all active:scale-95"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {saving ? 'Salvando...' : 'Salvar'}
@@ -424,7 +424,7 @@ export function ConteudoAulas({ turmaId, turmaNome }: Props) {
         <button
           onClick={gerarPdf}
           disabled={gerandoPdf || registros.length === 0}
-          className="w-full h-12 bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-bold text-sm rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95"
+          className="w-full h-12 bg-[#0A146E] hover:bg-[#10289E] disabled:opacity-50 text-white font-bold text-sm rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95"
         >
           {gerandoPdf ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileDown className="w-5 h-5" />}
           {gerandoPdf ? 'Gerando PDF...' : 'Gerar Folha de Conteudo (PDF)'}

@@ -43,7 +43,7 @@ function PainelTurma({ turmaId, bimestre, contexto }: { turmaId: string; bimestr
 
   const cards = [
     { label: 'Pendentes', n: farao.length, bg: 'bg-red-50', border: 'border-red-200', texto: 'text-red-700' },
-    { label: 'Já têm nota', n: fizeramOnline.length + comNota.length, bg: 'bg-green-50', border: 'border-green-200', texto: 'text-green-700' },
+    { label: 'Já têm nota', n: fizeramOnline.length + comNota.length, bg: 'bg-blue-50', border: 'border-blue-200', texto: 'text-[#0A146E]' },
     { label: 'Dispensados', n: dispensados.length, bg: 'bg-surface-container', border: 'border-outline-variant', texto: 'text-on-surface-variant' },
   ];
 
@@ -76,9 +76,9 @@ function PainelTurma({ turmaId, bimestre, contexto }: { turmaId: string; bimestr
                   )}
                 </span>
                 {status?.tipo === 'fez' ? (
-                  <span className="text-sm font-black text-green-700 shrink-0">{status.nota != null ? status.nota.toFixed(1).replace('.', ',') : '—'}</span>
+                  <span className="text-sm font-black text-[#0A146E] shrink-0">{status.nota != null ? status.nota.toFixed(1).replace('.', ',') : '—'}</span>
                 ) : status?.tipo === 'temNota' ? (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 shrink-0">Tem nota</span>
+                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-blue-50 text-[#0A146E] border border-blue-200 shrink-0">Tem nota</span>
                 ) : status?.tipo === 'dispensado' ? (
                   <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant shrink-0">Dispensado</span>
                 ) : (

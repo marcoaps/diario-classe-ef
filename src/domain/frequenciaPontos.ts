@@ -26,7 +26,7 @@ export interface ParticipacaoOpcao {
 
 export const PARTICIPACAO_OPCOES: ParticipacaoOpcao[] = [
   { valor: "fez", sigla: "PI", label: "Participação Integral",
-    corAtivo: "bg-teal-600 text-white border-teal-700", corInativo: "bg-teal-50 text-teal-700 border-teal-200" },
+    corAtivo: "bg-[#0A146E] text-white border-[#0A146E]", corInativo: "bg-slate-100 text-[#0A146E] border-slate-300" },
   { valor: "fez_em_parte", sigla: "PP", label: "Participação Parcial",
     corAtivo: "bg-amber-500 text-white border-amber-600", corInativo: "bg-amber-50 text-amber-700 border-amber-200" },
   { valor: "nao_fez", sigla: "NP", label: "Não Participou",

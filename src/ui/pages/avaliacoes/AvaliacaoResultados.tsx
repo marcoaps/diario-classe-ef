@@ -261,7 +261,7 @@ export function AvaliacaoResultados() {
         </div>
         <div className="bg-surface border border-outline-variant rounded-2xl p-3 text-center">
           <p className="text-xs text-on-surface-variant">Aprovados</p>
-          <p className="text-2xl font-bold text-green-600">{aprovados}</p>
+          <p className="text-2xl font-bold text-[#10289E]">{aprovados}</p>
         </div>
         <div className="bg-surface border border-outline-variant rounded-2xl p-3 text-center">
           <p className="text-xs text-on-surface-variant">Recuperação</p>
@@ -352,10 +352,10 @@ export function AvaliacaoResultados() {
                 )}
                 {nota !== null ? (
                   <div className="text-right">
-                    <p className={['text-lg font-bold', aprovado ? 'text-green-600' : 'text-red-500'].join(' ')}>
+                    <p className={['text-lg font-bold', aprovado ? 'text-[#10289E]' : 'text-red-500'].join(' ')}>
                       {nota.toFixed(1)}
                     </p>
-                    <p className={['text-xs font-medium', aprovado ? 'text-green-600' : 'text-red-500'].join(' ')}>
+                    <p className={['text-xs font-medium', aprovado ? 'text-[#10289E]' : 'text-red-500'].join(' ')}>
                       {aprovado ? 'Aprovado' : 'Recup.'}
                     </p>
                   </div>
@@ -409,11 +409,11 @@ export function AvaliacaoResultados() {
                   const nomeOp = (i: string | null | undefined) => i != null && q.opcoes?.[Number(i)] !== undefined
                     ? `${String.fromCharCode(65 + Number(i))}) ${q.opcoes[Number(i)]}` : null;
                   return (
-                    <div key={q.id} className={`rounded-2xl p-3 border-2 ${acertou ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                    <div key={q.id} className={`rounded-2xl p-3 border-2 ${acertou ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200'}`}>
                       <p className="text-xs font-bold text-gray-500 mb-1">Questão {idx + 1} · {acertou ? '✓ Acertou' : '✗ Errou'}</p>
                       <p className="text-sm text-gray-700 mb-2">{q.enunciado}</p>
                       <p className="text-xs text-gray-500">Marcou: <span className="font-semibold text-gray-800">{nomeOp(marcada) || '(em branco)'}</span></p>
-                      {!acertou && <p className="text-xs text-gray-500">Correta: <span className="font-semibold text-green-700">{nomeOp(q.resposta_correta) || q.resposta_correta}</span></p>}
+                      {!acertou && <p className="text-xs text-gray-500">Correta: <span className="font-semibold text-[#0A146E]">{nomeOp(q.resposta_correta) || q.resposta_correta}</span></p>}
                     </div>
                   );
                 }
@@ -446,7 +446,7 @@ export function AvaliacaoResultados() {
               <button
                 onClick={() => navigate(`/provas?prova=${avaliacao.prova_online_id}`)}
                 className="w-full py-3 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2"
-                style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}
+                style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}
               >
                 <ExternalLink className="w-4 h-4" /> Ajustar nota (correção manual)
               </button>

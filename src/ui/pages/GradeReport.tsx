@@ -466,7 +466,7 @@ export function GradeReport() {
   };
 
   const getBarColor = (media: number) => {
-    if (media >= NOTA_APROVACAO) return "#0B6B3A";
+    if (media >= NOTA_APROVACAO) return "#10289E";
     if (media >= 3) return "#E07B1A";
     return "#C2352B";
   };
@@ -727,7 +727,7 @@ export function GradeReport() {
   };
 
   const getStatus = (nota: number) => {
-    if (nota >= NOTA_APROVACAO) return { text: "Aprovado", color: "text-green-600" };
+    if (nota >= NOTA_APROVACAO) return { text: "Aprovado", color: "text-[#10289E]" };
     if (nota >= 3) return { text: "Rec.", color: "text-yellow-600" };
     return { text: "Reprov.", color: "text-red-600" };
   };
@@ -748,8 +748,8 @@ export function GradeReport() {
   // Um só formato de selo para qualquer nota; a cor segue o status de getStatus
   // (verde = aprovado, laranja = rec., vermelho = reprovado).
   const notaChip = (nota: number | null) => {
-    if (nota === null) return "text-on-surface-variant bg-[#EEF2EF]";
-    if (nota >= NOTA_APROVACAO) return "text-[#0B6B3A] bg-[#E3F2EA]";
+    if (nota === null) return "text-on-surface-variant bg-[#F1F5F9]";
+    if (nota >= NOTA_APROVACAO) return "text-[#10289E] bg-[#EFF6FF]";
     if (nota >= 3) return "text-[#9A4708] bg-[#FFEDD5]";
     return "text-[#B42318] bg-[#FDECEA]";
   };
@@ -772,7 +772,7 @@ export function GradeReport() {
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xl font-extrabold tracking-tight text-on-surface">Notas</h2>
           {view === "notas" && alunos.length > 0 && saved && (
-            <span className="flex items-center gap-1 text-[11px] font-extrabold text-[#0B6B3A] bg-[#E3F2EA] px-2.5 py-1.5 rounded-full">
+            <span className="flex items-center gap-1 text-[11px] font-extrabold text-[#10289E] bg-[#EFF6FF] px-2.5 py-1.5 rounded-full">
               <Check className="w-3.5 h-3.5" aria-hidden /> Salvo
             </span>
           )}
@@ -795,7 +795,7 @@ export function GradeReport() {
                 <button key={s} onClick={() => { if (s !== serieAtual) setTurma(TURMAS.find(t => t.charAt(0) === s)!); }}
                   aria-pressed={serieAtual === s}
                   className={cn("flex-1 h-9 rounded-full text-[13px] border transition-all",
-                    serieAtual === s ? "border-[#0B6B3A] text-[#0B6B3A] bg-[#E3F2EA] font-extrabold" : "border-[#D3DCD7] bg-white text-on-surface-variant font-bold")}>
+                    serieAtual === s ? "border-[#10289E] text-[#10289E] bg-[#EFF6FF] font-extrabold" : "border-[#CBD5E1] bg-white text-on-surface-variant font-bold")}>
                   {s}º ano
                 </button>
               ))}
@@ -806,8 +806,8 @@ export function GradeReport() {
                   aria-pressed={turma === t}
                   className={cn("flex-1 h-11 rounded-xl text-[14px] tracking-tight transition-all active:scale-95",
                     turma === t
-                      ? "bg-gradient-to-b from-[#0F7F45] to-[#0B5A31] text-white font-extrabold shadow-[0_6px_14px_rgba(11,107,58,0.3)]"
-                      : "bg-white border border-[#DCEBE2] text-on-surface font-bold")}>
+                      ? "bg-gradient-to-b from-[#10289E] to-[#0A146E] text-white font-extrabold shadow-[0_6px_14px_rgba(16,40,158,0.3)]"
+                      : "bg-white border border-[#E2E8F0] text-on-surface font-bold")}>
                   {t}
                 </button>
               ))}
@@ -819,7 +819,7 @@ export function GradeReport() {
           {[1, 2, 3, 4].map(b => (
             <button key={b} onClick={() => setBimestre(b as any)}
               className={cn("flex-1 text-center rounded-[9px] text-[13px] transition-all",
-                bimestre === b ? "bg-[#0B6B3A] text-white font-extrabold" : "bg-transparent text-on-surface-variant font-bold")}>
+                bimestre === b ? "bg-[#10289E] text-white font-extrabold" : "bg-transparent text-on-surface-variant font-bold")}>
               {b}º Bim
             </button>
           ))}
@@ -827,19 +827,19 @@ export function GradeReport() {
       </div>
 
       {view === "notas" && (
-        <div className="mx-4 mt-3.5 bg-[#0B4F2E] text-white rounded-[20px] p-4 flex flex-col gap-3.5 print:hidden">
+        <div className="mx-4 mt-3.5 bg-[#0A146E] text-white rounded-[20px] p-4 flex flex-col gap-3.5 print:hidden">
           {alunos.length > 0 && (
             <div className="flex gap-2.5">
               <div className="flex-1">
-                <p className="text-xs text-[#B9D9C7]">Média da turma</p>
+                <p className="text-xs text-[#BFDBFE]">Média da turma</p>
                 <p className="text-[30px] font-extrabold tracking-tight leading-tight">{mediaTurma !== null ? mediaTurma.toFixed(1).replace(".", ",") : "—"}</p>
               </div>
               <div className="flex-1">
-                <p className="text-xs text-[#B9D9C7]">Aprovados</p>
-                <p className="text-[30px] font-extrabold tracking-tight leading-tight text-[#F2B632]">{aprovados}<span className="text-base text-[#B9D9C7]">/{comNota.length}</span></p>
+                <p className="text-xs text-[#BFDBFE]">Aprovados</p>
+                <p className="text-[30px] font-extrabold tracking-tight leading-tight text-[#F2B632]">{aprovados}<span className="text-base text-[#BFDBFE]">/{comNota.length}</span></p>
               </div>
               <div className="flex-1">
-                <p className="text-xs text-[#B9D9C7]">Transferidos</p>
+                <p className="text-xs text-[#BFDBFE]">Transferidos</p>
                 <p className="text-[30px] font-extrabold tracking-tight leading-tight">{transferidosTotal}</p>
               </div>
             </div>
@@ -853,7 +853,7 @@ export function GradeReport() {
               >
                 {faixas.map(f => f.n > 0 && <span key={f.rot} style={{ width: `${(f.n / comNota.length) * 100}%`, background: f.cor }} />)}
               </div>
-              <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#BFE3CD] tabular-nums">
+              <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-[#BFDBFE] tabular-nums">
                 {faixas.map(f => f.n > 0 && (
                   <span key={f.rot} className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full" style={{ background: f.cor }} aria-hidden="true" />
@@ -883,7 +883,7 @@ export function GradeReport() {
             )}
             {alunos.length > 0 && !saved && (
               <button onClick={handleSalvar} disabled={isSaving}
-                className="h-[46px] px-3.5 bg-white text-[#0B4F2E] rounded-[13px] text-[13px] font-extrabold active:scale-95 transition-all flex items-center justify-center gap-1.5">
+                className="h-[46px] px-3.5 bg-white text-[#0A146E] rounded-[13px] text-[13px] font-extrabold active:scale-95 transition-all flex items-center justify-center gap-1.5">
                 <Save className="w-4 h-4" /> {isSaving ? "Salvando..." : "Salvar"}
               </button>
             )}
@@ -906,29 +906,29 @@ export function GradeReport() {
           <div className="print:hidden">
             <div className="mb-3">
               <button type="button" onClick={baixarExcelTodas} disabled={baixandoTodas} aria-busy={baixandoTodas}
-                className="w-full min-h-11 px-3 py-2 rounded-xl bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                className="w-full min-h-11 px-3 py-2 rounded-xl bg-[#10289E] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
                 {baixandoTodas
                   ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Montando o Excel das {TURMAS.length} turmas...</>
                   : <><FileDown className="w-4 h-4" aria-hidden /> Excel das notas ({TURMAS.length} turmas)</>}
               </button>
               <button type="button" onClick={gerarPdfTodas} disabled={gerandoPdfTodas} aria-busy={gerandoPdfTodas}
-                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl bg-[#10289E] text-white text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
                 {gerandoPdfTodas
                   ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Montando o PDF das {TURMAS.length} turmas...</>
                   : <><FileDown className="w-4 h-4" aria-hidden /> PDF das notas ({TURMAS.length} turmas)</>}
               </button>
               {avisoTodas && <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B42318]">{avisoTodas}</p>}
               <button type="button" onClick={sincronizarNomesDasNotas} disabled={sincNomes.busy} aria-busy={sincNomes.busy}
-                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl border border-[#0B6B3A] bg-white text-[#0B6B3A] text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
+                className="mt-2 w-full min-h-11 px-3 py-2 rounded-xl border border-[#10289E] bg-white text-[#10289E] text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60">
                 {sincNomes.busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <RefreshCw className="w-4 h-4" aria-hidden />}
                 Sincronizar nomes das Notas com o cadastro
               </button>
-              {sincNomes.msg && <p role="status" className="mt-1.5 text-xs font-semibold text-[#0B6B3A]">{sincNomes.msg}</p>}
+              {sincNomes.msg && <p role="status" className="mt-1.5 text-xs font-semibold text-[#10289E]">{sincNomes.msg}</p>}
             </div>
             <BaixarListasImpressa bimestre={bimestre} />
             <div key={bimestre}><ImagensTodasTurmas bimestre={bimestre} /></div>
             <button type="button" onClick={atualizarProvas}
-              className="mb-3 w-full h-11 rounded-xl border border-[#0B6B3A] bg-white text-[#0B6B3A] text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all">
+              className="mb-3 w-full h-11 rounded-xl border border-[#10289E] bg-white text-[#10289E] text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all">
               <RefreshCw className="w-4 h-4" aria-hidden />
               {painelProvas ? `Atualizar avaliação da ${turma}` : `Quem já fez a avaliação da ${turma}`}
             </button>
@@ -945,9 +945,9 @@ export function GradeReport() {
           alunos.length > 0 ? (
             <>
               {syncMsg && <div className="mb-2 text-xs text-center text-blue-600 font-semibold">{syncMsg}</div>}
-              <div className="bg-white rounded-[20px] border border-[#DCEBE2] shadow-[0_1px_2px_rgba(5,59,32,0.05)]">
+              <div className="bg-white rounded-[20px] border border-[#E2E8F0] shadow-[0_1px_2px_rgba(10,20,110,0.05)]">
                 {/* Header da lista */}
-                <div className="sticky top-0 z-[5] flex items-center px-3.5 py-2.5 bg-[#F1F6F3] rounded-t-[19px] border-b border-[#DCEBE2] text-[11px] font-extrabold tracking-[0.06em] text-on-surface-variant">
+                <div className="sticky top-0 z-[5] flex items-center px-3.5 py-2.5 bg-[#F1F5F9] rounded-t-[19px] border-b border-[#E2E8F0] text-[11px] font-extrabold tracking-[0.06em] text-on-surface-variant">
                   <span className="w-6 shrink-0">Nº</span>
                   <span className="flex-1">ALUNO</span>
                   <span className="w-12 text-center">FALTAS</span>
@@ -988,14 +988,14 @@ export function GradeReport() {
                         </span>
                         <span className="w-16 flex justify-end shrink-0">
                           {transferido ? (
-                            <span className={cn(caixaNota, "text-[11px] text-on-surface-variant bg-[#E7ECE9]")}>{situacaoAbrev(aluno.situacao)}</span>
+                            <span className={cn(caixaNota, "text-[11px] text-on-surface-variant bg-[#E2E8F0]")}>{situacaoAbrev(aluno.situacao)}</span>
                           ) : saved ? (
                             <button type="button" data-nota={chaveEdicao(aluno.nome)}
                               onClick={() => setEditando(chaveEdicao(aluno.nome))}
                               aria-expanded={editando === chaveEdicao(aluno.nome)}
                               aria-label={`Editar nota de ${formatarNome(aluno.nome)}: ${aluno.nota === null ? 'sem nota' : fmtNota(aluno.nota)}`}
                               className="-my-1.5 py-1.5 rounded-lg group focus-visible:outline-none">
-                              <span className={cn(caixaNota, "text-sm cursor-pointer group-hover:ring-2 group-hover:ring-[#0B6B3A]/40 group-focus-visible:ring-2 group-focus-visible:ring-[#0B6B3A]", notaChip(aluno.nota))}>{fmtNota(aluno.nota)}</span>
+                              <span className={cn(caixaNota, "text-sm cursor-pointer group-hover:ring-2 group-hover:ring-[#10289E]/40 group-focus-visible:ring-2 group-focus-visible:ring-[#10289E]", notaChip(aluno.nota))}>{fmtNota(aluno.nota)}</span>
                             </button>
                           ) : (
                             <span className={cn(caixaNota, "text-sm", notaChip(aluno.nota))}>{fmtNota(aluno.nota)}</span>
@@ -1018,11 +1018,11 @@ export function GradeReport() {
           )
         ) : view === "desempenho" ? (
           desempenho.length > 0 ? (
-            <div className="bg-white rounded-[20px] border border-[#DCEBE2] overflow-hidden shadow-[0_1px_2px_rgba(5,59,32,0.05)]">
+            <div className="bg-white rounded-[20px] border border-[#E2E8F0] overflow-hidden shadow-[0_1px_2px_rgba(10,20,110,0.05)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px]">
                   <thead>
-                    <tr className="bg-[#F1F6F3] border-b border-[#DCEBE2]">
+                    <tr className="bg-[#F1F5F9] border-b border-[#E2E8F0]">
                       <th className="px-2 py-2.5 text-left text-[11px] font-extrabold tracking-wide text-on-surface-variant">N</th>
                       <th className="px-2 py-2.5 text-left text-[11px] font-extrabold tracking-wide text-on-surface-variant">Nome</th>
                       <th className="px-1 py-2.5 text-center text-[11px] font-extrabold tracking-wide text-on-surface-variant">1B</th>
@@ -1032,7 +1032,7 @@ export function GradeReport() {
                       <th className="px-1 py-2.5 text-center text-[11px] font-extrabold tracking-wide text-on-surface-variant">Med</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EDF3EF]">
+                  <tbody className="divide-y divide-[#F1F5F9]">
                     {desempenho.map(aluno => {
                       const media = aluno.media;
                                             return (
@@ -1056,7 +1056,7 @@ export function GradeReport() {
           )
         ) : (
           grafico.length > 0 ? (
-            <div className="bg-white rounded-[20px] border border-[#DCEBE2] p-4 shadow-[0_1px_2px_rgba(5,59,32,0.05)]">
+            <div className="bg-white rounded-[20px] border border-[#E2E8F0] p-4 shadow-[0_1px_2px_rgba(10,20,110,0.05)]">
               <h3 className="text-sm font-extrabold text-on-surface mb-4">Média por turma · {bimestre}º bimestre</h3>
               <div className="overflow-x-auto">
                 <svg width={grafico.length * (BAR_W + GAP) + 40} height={BAR_H + 40}>
@@ -1067,10 +1067,10 @@ export function GradeReport() {
                     return (
                       <g key={item.turma}>
                         <rect x={x} y={y} width={BAR_W} height={barH} fill={getBarColor(item.media)} rx={5} />
-                        <text x={x + BAR_W / 2} y={y - 4} textAnchor="middle" fontSize={10} fill="#10231A" fontWeight="bold">
+                        <text x={x + BAR_W / 2} y={y - 4} textAnchor="middle" fontSize={10} fill="#0F172A" fontWeight="bold">
                           {item.media.toFixed(1).replace(".", ",")}
                         </text>
-                        <text x={x + BAR_W / 2} y={BAR_H + 14} textAnchor="middle" fontSize={10} fill="#5B6B63">
+                        <text x={x + BAR_W / 2} y={BAR_H + 14} textAnchor="middle" fontSize={10} fill="#64748B">
                           {item.turma}
                         </text>
                       </g>
@@ -1079,7 +1079,7 @@ export function GradeReport() {
                 </svg>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-xs text-on-surface-variant">
-                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0B6B3A] inline-block" /> 7 ou mais</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10289E] inline-block" /> 7 ou mais</span>
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#E07B1A] inline-block" /> 3 a 6,9</span>
                 <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#C2352B] inline-block" /> abaixo de 3</span>
               </div>
@@ -1119,7 +1119,7 @@ export function GradeReport() {
                   </tbody>
                 </table>
                 <button onClick={salvarExcel} disabled={excelBusy}
-                  className="w-full py-3 bg-green-600 text-white rounded-xl font-bold disabled:opacity-50">
+                  className="w-full py-3 bg-[#0A146E] hover:bg-[#10289E] text-white rounded-xl font-bold disabled:opacity-50">
                   Salvar {excelTurmas.length} turma(s)
                 </button>
               </>

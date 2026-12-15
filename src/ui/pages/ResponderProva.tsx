@@ -398,16 +398,16 @@ export function ResponderProva() {
   // ── CÓDIGO ───────────────────────────────────────────────────────────────
   if (step === 'codigo') return (
     <div className="min-h-screen flex flex-col items-center justify-center p-5"
-      style={{ background: 'linear-gradient(160deg, #EAFBF3 0%, #CDF3DE 55%, #A9EAC8 100%)' }}>
+      style={{ background: 'linear-gradient(160deg, #EFF6FF 0%, #DBEAFE 55%, #BFDBFE 100%)' }}>
       <img src="/Logo_IOP.png" alt="IOP" className="w-20 h-20 rounded-full border-4 border-white mb-5 object-cover shadow-xl" />
-      <h1 className="text-[#053B20] text-3xl font-black mb-1 text-center">Portal do Aluno</h1>
-      <p className="text-[#0B7A3D]/60 text-base mb-8 text-center">Instituto Odilon Pratagi</p>
+      <h1 className="text-[#0A146E] text-3xl font-black mb-1 text-center">Portal do Aluno</h1>
+      <p className="text-[#10289E]/60 text-base mb-8 text-center">Instituto Odilon Pratagi</p>
 
       <div className="w-full max-w-sm flex flex-col gap-4">
         <div className="bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#E3F8EC] flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5 text-[#0B7A3D]" />
+            <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5 text-[#10289E]" />
             </div>
             <div>
               <p className="font-black text-gray-900 text-base">Fazer Avaliação</p>
@@ -417,7 +417,7 @@ export function ResponderProva() {
           <input value={codigo} onChange={e => setCodigo(e.target.value.toUpperCase())}
             placeholder="ABC123" maxLength={6}
             onKeyDown={e => e.key === 'Enter' && buscarProva()}
-            className="w-full border-2 border-gray-200 rounded-2xl px-4 py-4 text-gray-800 placeholder-gray-300 text-2xl font-mono font-black text-center outline-none focus:border-[#0B7A3D] tracking-[0.4em] transition-all" />
+            className="w-full border-2 border-gray-200 rounded-2xl px-4 py-4 text-gray-800 placeholder-gray-300 text-2xl font-mono font-black text-center outline-none focus:border-[#10289E] tracking-[0.4em] transition-all" />
           {erro && step === 'codigo' && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
@@ -426,16 +426,16 @@ export function ResponderProva() {
           )}
           <button onClick={buscarProva} disabled={loading}
             className="w-full py-4 rounded-2xl font-black text-white text-lg flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
-            style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+            style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
             <Search className="w-5 h-5" />
             {loading ? 'Buscando...' : 'Entrar na Avaliação'}
           </button>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex-1 h-px bg-[#0B7A3D]/15" />
-          <span className="text-[#0B7A3D]/50 text-sm font-bold">ou</span>
-          <div className="flex-1 h-px bg-[#0B7A3D]/15" />
+          <div className="flex-1 h-px bg-[#10289E]/15" />
+          <span className="text-[#10289E]/50 text-sm font-bold">ou</span>
+          <div className="flex-1 h-px bg-[#10289E]/15" />
         </div>
 
         <ConsultarPortal />
@@ -446,18 +446,18 @@ export function ResponderProva() {
   // ── IDENTIFICAÇÃO ────────────────────────────────────────────────────────
   if (step === 'identificacao' && prova) return (
     <div className="min-h-screen flex flex-col p-5"
-      style={{ background: 'linear-gradient(160deg, #EAFBF3 0%, #CDF3DE 55%, #A9EAC8 100%)' }}>
+      style={{ background: 'linear-gradient(160deg, #EFF6FF 0%, #DBEAFE 55%, #BFDBFE 100%)' }}>
       <div className="flex items-center gap-3 mb-5 pt-2">
         <img src="/Logo_IOP.png" alt="IOP" className="w-10 h-10 rounded-full border-2 border-white object-cover" />
-        <p className="text-[#053B20] font-bold text-base">Instituto Odilon Pratagi</p>
+        <p className="text-[#0A146E] font-bold text-base">Instituto Odilon Pratagi</p>
       </div>
 
-      <div className="bg-white/70 border border-white rounded-2xl p-5 mb-4 text-[#0B2E1B]">
-        <p className="text-[#0B7A3D] text-xs font-black uppercase tracking-widest mb-1">✓ Avaliação encontrada</p>
+      <div className="bg-white/70 border border-white rounded-2xl p-5 mb-4 text-[#0F172A]">
+        <p className="text-[#10289E] text-xs font-black uppercase tracking-widest mb-1">✓ Avaliação encontrada</p>
         <h2 className="font-black text-xl mb-1">{prova.titulo}</h2>
-        {prova.descricao && <p className="text-[#0B2E1B]/60 text-sm mb-2">{prova.descricao}</p>}
+        {prova.descricao && <p className="text-[#0F172A]/60 text-sm mb-2">{prova.descricao}</p>}
         <div className="flex gap-2 flex-wrap">
-          <span className="bg-white border border-[#BEEBD1] text-[#0B7A3D] px-3 py-1 rounded-full text-sm font-bold">{questoes.length} questões</span>
+          <span className="bg-white border border-[#BFDBFE] text-[#10289E] px-3 py-1 rounded-full text-sm font-bold">{questoes.length} questões</span>
         </div>
       </div>
 
@@ -496,7 +496,7 @@ export function ResponderProva() {
               <button key={t} type="button" aria-pressed={turmaAluno === t}
                 onClick={() => { setTurmaAluno(t); setAlunoEscolhido(''); setNumero(''); setCodigoAluno(''); setErro(null); }}
                 className={`py-2.5 rounded-xl text-sm font-black border-2 transition-all ${
-                  turmaAluno === t ? 'bg-[#0B7A3D] border-[#0B7A3D] text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-[#8DE8B0]'
+                  turmaAluno === t ? 'bg-[#10289E] border-[#10289E] text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-[#93C5FD]'
                 }`}>
                 {t}
               </button>
@@ -507,13 +507,13 @@ export function ResponderProva() {
           <label htmlFor="aluno-nome" className="text-gray-500 text-xs font-black uppercase tracking-wider mb-1.5 block">Seu nome (nº e nome)</label>
           <select id="aluno-nome" value={alunoEscolhido} disabled={!turmaAluno}
             onChange={e => { setAlunoEscolhido(e.target.value); setNumero(e.target.value); setCodigoAluno(''); setErro(null); }}
-            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#0B7A3D] transition-all bg-white disabled:bg-gray-50 disabled:text-gray-500">
+            className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#10289E] transition-all bg-white disabled:bg-gray-50 disabled:text-gray-500">
             <option value="">{turmaAluno ? 'Escolha seu nome…' : 'Escolha a turma primeiro'}</option>
             {alunosDaTurma.map(a => <option key={a.numero_chamada} value={String(a.numero_chamada)}>{a.numero_chamada} · {a.nome}</option>)}
           </select>
           {/* O select corta nomes longos no celular: repete o escolhido por inteiro. */}
           {alunosDaTurma.some(a => String(a.numero_chamada) === alunoEscolhido) ? (
-            <p aria-live="polite" className="text-[#0B7A3D] text-sm font-bold mt-1.5 leading-snug">
+            <p aria-live="polite" className="text-[#10289E] text-sm font-bold mt-1.5 leading-snug">
               Você é: {alunosDaTurma.find(a => String(a.numero_chamada) === alunoEscolhido)!.nome} · nº {alunoEscolhido} · {turmaAluno}
             </p>
           ) : (
@@ -529,14 +529,14 @@ export function ResponderProva() {
               onChange={e => setCodigoAluno(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               onKeyDown={e => e.key === 'Enter' && iniciarProva()}
               autoComplete="off" autoCapitalize="characters" spellCheck={false}
-              className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-xl font-mono font-black text-center tracking-[0.3em] outline-none focus:border-[#0B7A3D] transition-all" />
+              className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 text-xl font-mono font-black text-center tracking-[0.3em] outline-none focus:border-[#10289E] transition-all" />
             <p className="text-gray-500 text-xs mt-1.5">São 5 letras e números, entregues pelo professor. Não passe para ninguém.</p>
           </div>
         )}
         {erro && <p role="alert" className="text-red-600 text-sm font-medium">{erro}</p>}
         <button onClick={iniciarProva} disabled={verificandoTentativas}
           className="w-full py-4 rounded-2xl font-black text-white text-lg transition-all active:scale-95 disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+          style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
           {verificandoTentativas ? 'Verificando tentativas...' : 'Iniciar Avaliação →'}
         </button>
       </div>
@@ -547,14 +547,14 @@ export function ResponderProva() {
   if (step === 'corrigindo') return (
     <div className="min-h-screen flex items-center justify-center p-5 bg-background">
       <div className="w-full max-w-sm text-center bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
-        <div className="w-20 h-20 rounded-full bg-[#E3F8EC] border-4 border-[#BEEBD1] flex items-center justify-center mx-auto mb-4">
-          <Brain className="w-10 h-10 text-[#0B7A3D] animate-pulse" />
+        <div className="w-20 h-20 rounded-full bg-[#EFF6FF] border-4 border-[#BFDBFE] flex items-center justify-center mx-auto mb-4">
+          <Brain className="w-10 h-10 text-[#10289E] animate-pulse" />
         </div>
         <h2 className="text-gray-800 font-black text-xl mb-2">Corrigindo sua prova...</h2>
         <p className="text-gray-400 text-sm mb-5">A IA está avaliando suas respostas dissertativas.</p>
-        <div className="bg-[#E3F8EC] border border-[#BEEBD1] rounded-xl px-4 py-3 flex items-center gap-2">
-          <Loader className="w-4 h-4 text-[#0B7A3D] animate-spin shrink-0" />
-          <p className="text-[#0B7A3D] text-sm font-medium text-left">{etapaCorrecao || 'Iniciando...'}</p>
+        <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl px-4 py-3 flex items-center gap-2">
+          <Loader className="w-4 h-4 text-[#10289E] animate-spin shrink-0" />
+          <p className="text-[#10289E] text-sm font-medium text-left">{etapaCorrecao || 'Iniciando...'}</p>
         </div>
       </div>
     </div>
@@ -565,7 +565,7 @@ export function ResponderProva() {
     <div className="min-h-screen flex flex-col bg-background">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
         <div className="h-1.5 bg-gray-100">
-          <div className="h-full bg-[#0B7A3D] transition-all duration-500" style={{ width: `${progresso}%` }} />
+          <div className="h-full bg-[#10289E] transition-all duration-500" style={{ width: `${progresso}%` }} />
         </div>
         <div className="flex items-center justify-between px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -583,7 +583,7 @@ export function ResponderProva() {
               </span>
             )}
             <span className="text-xs text-gray-400 font-semibold hidden sm:block">
-              <span className="text-[#0B7A3D] font-black">{respondidas}</span>/{questoes.length}
+              <span className="text-[#10289E] font-black">{respondidas}</span>/{questoes.length}
             </span>
           </div>
         </div>
@@ -598,9 +598,9 @@ export function ResponderProva() {
                 {questoes.map((qq, i) => (
                   <button key={qq.id} onClick={() => setQuestaoAtual(i)}
                     className={`w-10 h-10 rounded-xl text-sm font-black transition-all ${
-                      i === questaoAtual ? 'bg-[#0B7A3D] text-white scale-110 shadow-md shadow-emerald-200'
-                        : questaoRespondida(qq) ? 'bg-green-100 border-2 border-green-400 text-green-700'
-                        : 'bg-gray-100 border-2 border-gray-200 text-gray-500 hover:bg-[#E3F8EC] hover:border-[#8DE8B0]'
+                      i === questaoAtual ? 'bg-[#10289E] text-white scale-110 shadow-md shadow-blue-200'
+                        : questaoRespondida(qq) ? 'bg-blue-100 border-2 border-blue-400 text-[#0A146E]'
+                        : 'bg-gray-100 border-2 border-gray-200 text-gray-500 hover:bg-[#EFF6FF] hover:border-[#93C5FD]'
                     }`}>
                     {i + 1}
                   </button>
@@ -609,8 +609,8 @@ export function ResponderProva() {
             </div>
             <div className="mt-auto">
               <button onClick={enviarProva} disabled={enviando}
-                className="w-full py-4 rounded-2xl font-black text-white text-base flex items-center justify-center gap-2 hover:brightness-110 disabled:opacity-50 shadow-lg shadow-emerald-200"
-                style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+                className="w-full py-4 rounded-2xl font-black text-white text-base flex items-center justify-center gap-2 hover:brightness-110 disabled:opacity-50 shadow-lg shadow-blue-200"
+                style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
                 <Send className="w-5 h-5" />
                 {enviando ? 'Enviando...' : 'Enviar Prova'}
               </button>
@@ -626,10 +626,10 @@ export function ResponderProva() {
           )}
           <div className="lg:hidden flex items-center justify-between px-4 pt-4 pb-2">
             <span className="text-xs text-gray-400 font-semibold">
-              Questão <span className="text-[#0B7A3D] font-black text-sm">{questaoAtual + 1}</span> de {questoes.length}
+              Questão <span className="text-[#10289E] font-black text-sm">{questaoAtual + 1}</span> de {questoes.length}
             </span>
             <span className={`text-xs font-black px-2.5 py-1 rounded-full ${
-              q.tipo === 'multipla_escolha' ? 'bg-[#E3F8EC] text-[#0B7A3D]'
+              q.tipo === 'multipla_escolha' ? 'bg-[#EFF6FF] text-[#10289E]'
               : q.tipo === 'composta' ? 'bg-orange-100 text-orange-700'
               : 'bg-purple-100 text-purple-700'
             }`}>
@@ -655,7 +655,7 @@ export function ResponderProva() {
           )}
 
           <div className="mx-4 lg:mx-8 lg:mt-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-5 lg:p-10 flex flex-col gap-5">
-            <div className="bg-gray-50 border-2 border-[#8DE8B0] rounded-xl px-4 py-4 lg:px-6 lg:py-5">
+            <div className="bg-gray-50 border-2 border-[#93C5FD] rounded-xl px-4 py-4 lg:px-6 lg:py-5">
               <p className="text-gray-800 text-base lg:text-2xl font-medium leading-relaxed whitespace-pre-line">{q.enunciado}</p>
             </div>
 
@@ -672,8 +672,8 @@ export function ResponderProva() {
                   <button key={i} onClick={() => responder(q.id, String(i))}
                     className={`flex items-center gap-3 px-4 py-3 lg:px-6 lg:py-4 rounded-xl text-left transition-all border-2 ${
                       respostas[q.id] === String(i)
-                        ? 'bg-[#0B7A3D] border-[#0B7A3D] shadow-md shadow-emerald-200'
-                        : 'bg-white border-gray-200 hover:border-[#8DE8B0] hover:bg-[#E3F8EC] active:bg-[#E3F8EC]'
+                        ? 'bg-[#10289E] border-[#10289E] shadow-md shadow-blue-200'
+                        : 'bg-white border-gray-200 hover:border-[#93C5FD] hover:bg-[#EFF6FF] active:bg-[#EFF6FF]'
                     }`}>
                     <span className={`w-9 h-9 lg:w-11 lg:h-11 rounded-lg border-2 flex items-center justify-center shrink-0 font-black text-base transition-all ${
                       respostas[q.id] === String(i) ? 'border-white/40 bg-white/20 text-white' : 'border-gray-300 text-gray-500 bg-gray-50'
@@ -742,8 +742,8 @@ export function ResponderProva() {
             <button key={qq.id} onClick={() => setQuestaoAtual(i)}
               ref={i === questaoAtual ? (el => el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })) : undefined}
               className={`w-8 h-8 rounded-lg text-xs font-black shrink-0 transition-all border ${
-                i === questaoAtual ? 'bg-[#0B7A3D] border-[#0B7A3D] text-white'
-                  : questaoRespondida(qq) ? 'bg-green-100 border-green-400 text-green-700'
+                i === questaoAtual ? 'bg-[#10289E] border-[#10289E] text-white'
+                  : questaoRespondida(qq) ? 'bg-blue-100 border-blue-400 text-[#0A146E]'
                   : 'bg-gray-100 border-gray-200 text-gray-500'
               }`}>
               {i + 1}
@@ -754,13 +754,13 @@ export function ResponderProva() {
         {questaoAtual < questoes.length - 1 ? (
           <button onClick={() => setQuestaoAtual(i => Math.min(questoes.length - 1, i + 1))}
             className="flex items-center gap-1.5 px-4 py-3 rounded-xl font-black text-white text-sm transition-all"
-            style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+            style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
             Próxima <ChevronRight className="w-4 h-4" />
           </button>
         ) : (
           <button onClick={enviarProva} disabled={enviando}
             className="flex items-center gap-1.5 px-4 py-3 rounded-xl font-black text-white text-sm disabled:opacity-50 transition-all"
-            style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+            style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
             <Send className="w-4 h-4" />
             {enviando ? 'Enviando...' : 'Enviar'}
           </button>
@@ -775,9 +775,9 @@ export function ResponderProva() {
       <div className="w-full max-w-lg flex flex-col gap-4 pt-4 lg:pt-0">
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-7 text-center">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5 ${
-            nota !== null && nota >= NOTA_APROVACAO ? 'bg-green-100 border-4 border-green-300' : 'bg-red-100 border-4 border-red-300'
+            nota !== null && nota >= NOTA_APROVACAO ? 'bg-blue-100 border-4 border-blue-300' : 'bg-red-100 border-4 border-red-300'
           }`}>
-            <CheckCircle className={`w-14 h-14 ${nota !== null && nota >= NOTA_APROVACAO ? 'text-green-500' : 'text-red-500'}`} />
+            <CheckCircle className={`w-14 h-14 ${nota !== null && nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-500'}`} />
           </div>
 
           <p className="text-gray-400 text-base mb-1">Avaliação enviada com sucesso!</p>
@@ -788,13 +788,13 @@ export function ResponderProva() {
           </p>
 
           {nota !== null && (
-            <div className={`rounded-2xl p-7 mb-5 border-2 ${nota >= NOTA_APROVACAO ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className={`rounded-2xl p-7 mb-5 border-2 ${nota >= NOTA_APROVACAO ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200'}`}>
               <p className="text-gray-500 text-base mb-2">Nota final</p>
-              <p className={`text-8xl font-black mb-3 ${nota >= NOTA_APROVACAO ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-8xl font-black mb-3 ${nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-600'}`}>
                 {nota.toFixed(1)}
               </p>
               <div className="h-3 bg-gray-200 rounded-full overflow-hidden mb-3">
-                <div className={`h-full rounded-full ${nota >= NOTA_APROVACAO ? 'bg-green-500' : 'bg-red-500'}`}
+                <div className={`h-full rounded-full ${nota >= NOTA_APROVACAO ? 'bg-[#10289E]' : 'bg-red-500'}`}
                   style={{ width: `${nota * 10}%` }} />
               </div>
               {desconto && (
@@ -804,7 +804,7 @@ export function ResponderProva() {
                   <p>Nota final com desconto: {formatarNota1(nota)}</p>
                 </div>
               )}
-              <p className={`text-lg font-black ${nota >= NOTA_APROVACAO ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-lg font-black ${nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-600'}`}>
                 {nota >= NOTA_MAXIMA_PROVA ? '🏆 Nota máxima! Parabéns!'
                   : nota >= NOTA_APROVACAO ? '✓ Aprovado'
                   : (tentativaAtual !== null && tentativaAtual < MAX_TENTATIVAS ? '⚠ Abaixo de 7,0 (nota para aprovação) — você pode refazer' : '⚠ Abaixo de 7,0 (nota para aprovação)')}
@@ -825,7 +825,7 @@ export function ResponderProva() {
           {tentativaAtual !== null && tentativaAtual < MAX_TENTATIVAS && (
             <button onClick={iniciarProva} disabled={verificandoTentativas}
               className="w-full mb-4 py-3.5 rounded-xl font-black text-white text-base disabled:opacity-50 transition-all"
-              style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}>
+              style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}>
               {verificandoTentativas
                 ? 'Verificando tentativas...'
                 : tentativaAtual === 1 ? 'Segunda tentativa'
@@ -858,19 +858,19 @@ export function ResponderProva() {
 
               return (
                 <div key={i} className={`rounded-2xl p-4 border-2 ${
-                  c.percentual >= 70 ? 'bg-green-50 border-green-200'
+                  c.percentual >= 70 ? 'bg-blue-50 border-blue-200'
                     : c.percentual >= 40 ? 'bg-yellow-50 border-yellow-200'
                     : 'bg-red-50 border-red-200'
                 }`}>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-gray-600 text-sm font-black">{label}</p>
                     <span className={`font-black text-base ${
-                      c.percentual >= 70 ? 'text-green-600' : c.percentual >= 40 ? 'text-yellow-600' : 'text-red-600'
+                      c.percentual >= 70 ? 'text-[#10289E]' : c.percentual >= 40 ? 'text-yellow-600' : 'text-red-600'
                     }`}>{c.pontos_obtidos.toFixed(1)}/{c.pontos_total} pts</span>
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full overflow-hidden mb-2">
                     <div className={`h-full rounded-full ${
-                      c.percentual >= 70 ? 'bg-green-500' : c.percentual >= 40 ? 'bg-yellow-500' : 'bg-red-500'
+                      c.percentual >= 70 ? 'bg-[#10289E]' : c.percentual >= 40 ? 'bg-yellow-500' : 'bg-red-500'
                     }`} style={{ width: `${c.percentual}%` }} />
                   </div>
                   <p className="text-gray-600 text-sm italic">💬 {c.justificativa}</p>
@@ -880,8 +880,8 @@ export function ResponderProva() {
           </div>
         )}
 
-        <div className="bg-[#E3F8EC] border-2 border-[#BEEBD1] rounded-2xl p-4">
-          <p className="text-[#0B7A3D] text-sm font-medium text-center">
+        <div className="bg-[#EFF6FF] border-2 border-[#BFDBFE] rounded-2xl p-4">
+          <p className="text-[#10289E] text-sm font-medium text-center">
             Seu professor vai revisar a correção e pode ajustar sua nota final.
           </p>
         </div>
@@ -924,8 +924,8 @@ function ConsultarPortal() {
   return (
     <div className="bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
-          <CheckCircle className="w-5 h-5 text-green-600" />
+        <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+          <CheckCircle className="w-5 h-5 text-[#10289E]" />
         </div>
         <div>
           <p className="font-black text-gray-900 text-base">Consultar Notas e Frequência</p>
@@ -937,7 +937,7 @@ function ConsultarPortal() {
         value={nome}
         onChange={e => setNome(e.target.value)}
         placeholder="Seu nome completo"
-        className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-base outline-none focus:border-green-500 transition-all"
+        className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-base outline-none focus:border-[#10289E] transition-all"
       />
 
       <div>
@@ -946,7 +946,7 @@ function ConsultarPortal() {
           {TODAS_TURMAS.map(t => (
             <button key={t} onClick={() => setTurma(t)}
               className={`py-2 rounded-xl text-xs font-black transition-all border-2 ${
-                turma === t ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
+                turma === t ? 'bg-[#10289E] border-[#10289E] text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
               }`}>
               {t}
             </button>
@@ -963,7 +963,7 @@ function ConsultarPortal() {
           autoCapitalize="characters"
           autoComplete="off"
           placeholder="5 letras e números"
-          className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-base tracking-[0.3em] text-center font-bold outline-none focus:border-green-500 transition-all"
+          className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-base tracking-[0.3em] text-center font-bold outline-none focus:border-[#10289E] transition-all"
         />
         <p className="text-[11px] text-gray-400 mt-1">Entregue pelo professor. Não passe para ninguém.</p>
       </div>
@@ -976,7 +976,7 @@ function ConsultarPortal() {
       )}
 
       <button onClick={buscar} disabled={buscando}
-        className="w-full py-4 rounded-2xl font-black text-white text-lg flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 bg-green-600 hover:bg-green-700">
+        className="w-full py-4 rounded-2xl font-black text-white text-lg flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 bg-[#10289E] hover:bg-[#0A146E]">
         {buscando ? <Loader className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
         {buscando ? 'Buscando...' : 'Acessar Meu Portal'}
       </button>
