@@ -26,7 +26,7 @@ const CATEGORIAS = [...ANOS_ESCOLARES, FINAIS];
 
 // Cor determinística por nome de equipe — mesma equipe sempre com a mesma
 // cor, sem precisar guardar isso em lugar nenhum.
-const PALETA_CORES = ['#6366F1', '#22C55E', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#10B981', '#F97316', '#3B82F6', '#EC4899', '#93C5FD', '#84CC16'];
+const PALETA_CORES = ['#6366F1', '#10289E', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#64748B', '#F97316', '#3B82F6', '#EC4899', '#93C5FD', '#E11D2E'];
 export function corDaEquipe(nome: string): string {
   let h = 0;
   for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0;
