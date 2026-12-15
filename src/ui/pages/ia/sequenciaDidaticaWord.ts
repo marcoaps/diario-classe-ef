@@ -102,7 +102,7 @@ export async function baixarWord({
       new Paragraph({ children: [new TextRun({ text: "Desenvolvimento:", bold: true, size: 20, font: "Arial" })] }),
       ...textoParagrafos(sit.desenvolvimento),
       ...(sit.adaptacao ? [
-        new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "Atividades Adaptadas:", bold: true, size: 18, color: "5B2D8E", font: "Arial" })] }),
+        new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "Atividades Adaptadas:", bold: true, size: 18, color: "10289E", font: "Arial" })] }),
         paragrafo(sit.adaptacao),
       ] : []),
     ];
@@ -309,9 +309,9 @@ export async function baixarWord({
 
     new Table({ ...layoutFixo, width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [
       new TableRow({ children: [headerCell("DESENVOLVIMENTO DAS ATIVIDADES", W)] }),
-      new TableRow({ children: [new TableCell({ borders: bordasFinas, width: { size: W, type: WidthType.DXA }, shading: { fill: "FFF8E1", type: ShadingType.CLEAR }, margins: margCell,
+      new TableRow({ children: [new TableCell({ borders: bordasFinas, width: { size: W, type: WidthType.DXA }, shading: { fill: "EFF6FF", type: ShadingType.CLEAR }, margins: margCell,
         children: [
-          new Paragraph({ children: [new TextRun({ text: "Atividade de Acolhida e Aquecimento", bold: true, size: 20, color: "7B5E00", font: "Arial" })] }),
+          new Paragraph({ children: [new TextRun({ text: "Atividade de Acolhida e Aquecimento", bold: true, size: 20, color: "0A146E", font: "Arial" })] }),
           ...textoParagrafos(seq.aquecimento),
         ],
       })] }),
@@ -342,10 +342,10 @@ export async function baixarWord({
     ...(seq.estacoes && seq.estacoes.length > 0 ? [
       new Paragraph({ spacing: { before: 160, after: 0 }, children: [] }),
       new Table({ ...layoutFixo, width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [
-        new TableRow({ children: [headerCell("ORGANIZAÇÃO POR ESTAÇÕES (CIRCUITO POR FUNDAMENTO)", W, "C0621B")] }),
+        new TableRow({ children: [headerCell("ORGANIZAÇÃO POR ESTAÇÕES (CIRCUITO POR FUNDAMENTO)", W, "10289E")] }),
         ...seq.estacoes.flatMap(es => [
-          new TableRow({ children: [new TableCell({ borders: bordasFinas, width: { size: W, type: WidthType.DXA }, shading: { fill: "FFF0E6", type: ShadingType.CLEAR }, margins: margCell,
-            children: [new Paragraph({ children: [new TextRun({ text: `Estação ${es.numero} — `, bold: true, size: 20, color: "9A3B12", font: "Arial" }), new TextRun({ text: es.fundamento, bold: true, size: 20, color: "9A3B12", font: "Arial" })] })] })] }),
+          new TableRow({ children: [new TableCell({ borders: bordasFinas, width: { size: W, type: WidthType.DXA }, shading: { fill: "EFF6FF", type: ShadingType.CLEAR }, margins: margCell,
+            children: [new Paragraph({ children: [new TextRun({ text: `Estação ${es.numero} — `, bold: true, size: 20, color: "0A146E", font: "Arial" }), new TextRun({ text: es.fundamento, bold: true, size: 20, color: "0A146E", font: "Arial" })] })] })] }),
           new TableRow({ children: [celulaEstacao(es)] }),
         ]),
       ]}),
