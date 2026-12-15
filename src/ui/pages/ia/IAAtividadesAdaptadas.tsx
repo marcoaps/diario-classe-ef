@@ -779,7 +779,7 @@ export function IAAtividadesAdaptadas() {
                   <RefreshCw className="w-3.5 h-3.5" /> Gerar nova
                 </button>
                 <button onClick={copiar}
-                  className={`flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg transition-all ${copiado ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                  className={`flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-lg transition-all ${copiado ? 'bg-[#10289E] text-white' : 'bg-gray-200 text-gray-700'}`}>
                   {copiado ? <><CheckCircle className="w-3.5 h-3.5" /> Copiado!</> : <><Copy className="w-3.5 h-3.5" /> Copiar</>}
                 </button>
                 <button onClick={baixarWord} disabled={exportando || buscandoImagens}

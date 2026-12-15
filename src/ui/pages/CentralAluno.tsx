@@ -154,7 +154,7 @@ function AbaProvas({ turma }: { turma: string }) {
         <p className="text-xs text-gray-400 text-center">O aluno escaneia e digita o código da prova</p>
         <button onClick={copiarLink}
           className={cn('w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all',
-            copiado ? 'bg-green-500 text-white' : 'bg-primary/10 text-primary hover:bg-primary/20')}>
+            copiado ? 'bg-[#10289E] text-white' : 'bg-primary/10 text-primary hover:bg-primary/20')}>
           {copiado ? <><CheckCircle className="w-4 h-4" /> Link copiado!</> : <><Copy className="w-4 h-4" /> Copiar link</>}
         </button>
       </div>
@@ -187,7 +187,7 @@ function AbaProvas({ turma }: { turma: string }) {
                 <div className="flex flex-col gap-2 flex-1">
                   <button onClick={() => compartilhar(prova)}
                     className={cn('flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all',
-                      compartilhadoId === prova.id ? 'bg-green-500 text-white' : 'bg-primary text-white hover:opacity-90')}>
+                      compartilhadoId === prova.id ? 'bg-[#10289E] text-white' : 'bg-primary text-white hover:opacity-90')}>
                     {compartilhadoId === prova.id
                       ? <><CheckCircle className="w-4 h-4" /> Copiado!</>
                       : <><Share2 className="w-4 h-4" /> Compartilhar</>}
@@ -290,7 +290,7 @@ function AbaResultados({ turma }: { turma: string }) {
                             </p>
                           </div>
                           <span className={cn('text-2xl font-black',
-                            r.nota === null ? 'text-gray-400' : r.nota >= 6 ? 'text-green-500' : 'text-red-500')}>
+                            r.nota === null ? 'text-gray-400' : r.nota >= 6 ? 'text-[#10289E]' : 'text-red-500')}>
                             {r.nota?.toFixed(1) ?? '—'}
                           </span>
                         </div>

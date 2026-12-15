@@ -45,7 +45,7 @@ export function PrazoImpressa({ avaliacao, onSalvo }: { avaliacao: Avaliacao; on
           className="w-full py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold disabled:opacity-50">
           {salvando ? 'Salvando…' : 'Salvar prazo'}
         </button>
-        {msg && <p role="status" className={`text-xs font-semibold ${msg.ok ? 'text-green-800' : 'text-red-700'}`}>{msg.texto}</p>}
+        {msg && <p role="status" className={`text-xs font-semibold ${msg.ok ? 'text-[#0A146E]' : 'text-red-700'}`}>{msg.texto}</p>}
       </div>
     </details>
   );

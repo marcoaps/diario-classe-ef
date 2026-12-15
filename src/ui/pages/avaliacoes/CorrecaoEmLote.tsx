@@ -52,7 +52,7 @@ interface Props {
 }
 
 const CORES_STATUS: Record<string, string> = {
-  correta: 'bg-green-100 text-green-800 border-green-300',
+  correta: 'bg-blue-100 text-[#0A146E] border-blue-300',
   incorreta: 'bg-red-100 text-red-800 border-red-300',
   branco: 'bg-slate-100 text-slate-600 border-slate-300',
   dupla: 'bg-amber-200 text-amber-900 border-amber-500',
@@ -322,7 +322,7 @@ Responda APENAS com JSON, sem texto fora dele: {"aluno": "<código, ex. a12>" ou
     const pend = pendencias(item);
     const expandido = aberto === item.chave;
     const aluno = alunos.find(a => a.id === item.alunoId);
-    const borda = item.status === 'salva' ? 'border-green-400'
+    const borda = item.status === 'salva' ? 'border-blue-400'
       : item.status === 'lida' ? (pend ? 'border-amber-400' : 'border-primary/40')
       : item.status === 'fila' || item.status === 'lendo' ? 'border-outline-variant' : 'border-red-300';
 
@@ -425,7 +425,7 @@ Responda APENAS com JSON, sem texto fora dele: {"aluno": "<código, ex. a12>" ou
         )}
 
         {item.resultadoSalvar && (
-          <p className={`text-xs ${item.resultadoSalvar.ok ? 'text-green-800' : 'text-red-700'}`}>{item.resultadoSalvar.texto}</p>
+          <p className={`text-xs ${item.resultadoSalvar.ok ? 'text-[#0A146E]' : 'text-red-700'}`}>{item.resultadoSalvar.texto}</p>
         )}
       </div>
     );
@@ -468,7 +468,7 @@ Responda APENAS com JSON, sem texto fora dele: {"aluno": "<código, ex. a12>" ou
             { n: prontas.length, t: 'prontas', c: 'text-primary' },
             { n: comDupla.length, t: 'conferir', c: 'text-amber-700' },
             { n: naoLidas.length, t: 'não lidas', c: 'text-red-700' },
-            { n: salvas.length, t: 'salvas', c: 'text-green-700' },
+            { n: salvas.length, t: 'salvas', c: 'text-[#0A146E]' },
           ].map(x => (
             <div key={x.t} className="bg-surface border border-outline-variant rounded-xl py-2">
               <p className={`text-lg font-bold ${x.c}`}>{x.n}</p>
@@ -491,7 +491,7 @@ Responda APENAS com JSON, sem texto fora dele: {"aluno": "<código, ex. a12>" ou
           <input type="datetime-local" value={entregaManual || isoParaLocalAcre(new Date().toISOString())}
             onChange={e => setEntregaManual(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-outline-variant bg-background text-sm text-on-surface" />
-          <span className={`text-xs font-semibold ${percentual === null ? 'text-red-700' : percentual < 100 ? 'text-amber-800' : 'text-green-800'}`}>
+          <span className={`text-xs font-semibold ${percentual === null ? 'text-red-700' : percentual < 100 ? 'text-amber-800' : 'text-[#0A146E]'}`}>
             {percentual === null ? 'Prazo encerrado para essa data.' : percentual < 100 ? `Com atraso: vale ${percentual}%.` : 'No prazo: vale 100%.'}
           </span>
         </label>

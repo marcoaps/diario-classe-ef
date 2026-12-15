@@ -805,11 +805,11 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                   <p className="font-mono font-black text-primary text-lg tracking-widest">{prova.codigo}</p>
                 </div>
                 <button onClick={() => copiarCodigo(prova.codigo)} className="text-primary hover:text-primary-light transition-colors">
-                  {copiado === prova.codigo ? <CheckCircle className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
+                  {copiado === prova.codigo ? <CheckCircle className="w-5 h-5 text-[#10289E]" /> : <Copy className="w-5 h-5" />}
                 </button>
               </div>
               <button onClick={() => compartilharProva(prova)}
-                className={`w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${compartilhado === prova.id ? 'bg-green-500 text-white' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}>
+                className={`w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${compartilhado === prova.id ? 'bg-[#10289E] text-white' : 'bg-blue-500 hover:bg-blue-600 text-white'}`}>
                 {compartilhado === prova.id ? <><CheckCircle className="w-4 h-4" /> Link copiado!</> : <><Share2 className="w-4 h-4" /> Compartilhar link + código</>}
               </button>
               {editandoTextoId === prova.id ? (
@@ -874,9 +874,9 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
       {tab === 'criar' && (
         <div className="flex flex-col gap-4">
           {sucesso && (
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
-              <p className="text-green-700 font-bold text-sm">Prova criada e publicada com sucesso! 🎉</p>
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center gap-3">
+              <CheckCircle className="w-5 h-5 text-[#10289E] shrink-0" />
+              <p className="text-[#0A146E] font-bold text-sm">Prova criada e publicada com sucesso! 🎉</p>
             </div>
           )}
           <div className="bg-white border border-gray-100 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
@@ -964,13 +964,13 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                 <div className="flex flex-col gap-2">
                   <p className="text-xs font-semibold text-gray-500">
                     Alternativas {q.resposta_correta !== ''
-                      ? <span className="ml-1.5 text-green-600">✓ Gabarito: {LETRAS[parseInt(q.resposta_correta)]}</span>
+                      ? <span className="ml-1.5 text-[#10289E]">✓ Gabarito: {LETRAS[parseInt(q.resposta_correta)]}</span>
                       : <span className="ml-1.5 text-amber-500">⚠ Marque o gabarito</span>}
                   </p>
                   {q.opcoes.map((op, i) => (
-                    <div key={i} className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 ${q.resposta_correta === String(i) ? 'border-green-300 bg-green-50' : 'border-gray-200 bg-gray-50'}`}>
+                    <div key={i} className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 ${q.resposta_correta === String(i) ? 'border-blue-300 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
                       <button onClick={() => atualizarQuestao(q.id, 'resposta_correta', q.resposta_correta === String(i) ? '' : String(i))}
-                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 font-bold text-xs ${q.resposta_correta === String(i) ? 'border-green-500 bg-green-500 text-white' : 'border-gray-300 text-gray-400'}`}>
+                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 font-bold text-xs ${q.resposta_correta === String(i) ? 'border-[#10289E] bg-[#10289E] text-white' : 'border-gray-300 text-gray-400'}`}>
                         {q.resposta_correta === String(i) ? '✓' : LETRAS[i]}
                       </button>
                       <input value={op} onChange={e => atualizarOpcao(q.id, i, e.target.value)} placeholder={`Alternativa ${LETRAS[i]}`}
@@ -1042,7 +1042,7 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
             </p>
           </div>
           {avisoFalta && (
-            <p role="status" className="bg-green-50 border border-green-200 rounded-2xl px-4 py-3 text-sm text-green-800 font-medium">{avisoFalta}</p>
+            <p role="status" className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 text-sm text-[#0A146E] font-medium">{avisoFalta}</p>
           )}
           {resultados.length === 0 && (
             <div className="text-center py-8 text-gray-400">
@@ -1067,11 +1067,11 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                     const temErroIA = r.correcoes_dissertativas?.some(c => c.justificativa?.includes('Erro'));
                     const ehMelhor = r.id === g.melhorId;
                     return (
-                      <div key={r.id} className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 border ${ehMelhor ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-100'}`}>
+                      <div key={r.id} className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 border ${ehMelhor ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'}`}>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-gray-600">
                             Tentativa {i + 1}/{g.tentativas.length}
-                            {ehMelhor && g.tentativas.length > 1 && <span className="text-green-600"> · ✓ nota considerada</span>}
+                            {ehMelhor && g.tentativas.length > 1 && <span className="text-[#10289E]"> · ✓ nota considerada</span>}
                           </p>
                           <p className="text-[11px] text-gray-500">
                             {formatarDataAcre(dataDoServidor(r.enviado_em))} às {formatarHoraAcre(dataDoServidor(r.enviado_em))}
@@ -1088,7 +1088,7 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`text-lg font-black ${(notaEfetiva(r) ?? 0) >= 6 ? 'text-green-500' : 'text-red-500'}`}>
+                          <span className={`text-lg font-black ${(notaEfetiva(r) ?? 0) >= 6 ? 'text-[#10289E]' : 'text-red-500'}`}>
                             {notaEfetiva(r)?.toFixed(1) ?? '—'}
                           </span>
                           <button onClick={() => excluirTentativa(r)} title="Excluir esta tentativa (não é do aluno)" aria-label="Excluir tentativa"
@@ -1111,7 +1111,7 @@ Regras: mantenha um parágrafo curto por assunto, na mesma ordem; mantenha os te
                   <button disabled={salvandoFalta} aria-pressed={justificada}
                     onClick={() => alterarFalta({ turma_id: g.turma_id, aluno_numero: g.aluno_numero!, aluno_nome: g.aluno_nome }, !justificada, true)}
                     className={`w-full py-2 rounded-xl text-xs font-bold border disabled:opacity-50 ${justificada
-                      ? 'bg-green-50 border-green-300 text-green-800' : 'bg-amber-100 border-amber-300 text-amber-800'}`}>
+                      ? 'bg-blue-50 border-blue-300 text-[#0A146E]' : 'bg-amber-100 border-amber-300 text-amber-800'}`}>
                     {justificada ? '✓ Falta justificada (100%) · tocar para desfazer' : 'Marcar falta justificada (vale 100%)'}
                   </button>
                 )}

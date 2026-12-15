@@ -900,7 +900,7 @@ export function IAIdeiasAvaliacoes() {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-lg">Resp: {q.resposta}</span>
+                  <span className="text-xs bg-blue-100 text-[#0A146E] font-bold px-2 py-0.5 rounded-lg">Resp: {q.resposta}</span>
                   <span className="text-xs text-on-surface-variant">{q.habilidade}</span>
                 </div>
               </div>

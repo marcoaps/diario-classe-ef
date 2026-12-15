@@ -65,15 +65,15 @@ function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
         </ul>
       )}
       {!loading && comNota.length > 0 ? (
-        <div className="border-t border-outline-variant bg-green-50/60 px-4 py-2.5">
-          <p className="text-[11px] font-bold text-green-800 flex items-center gap-1 mb-1.5">
+        <div className="border-t border-outline-variant bg-blue-50/60 px-4 py-2.5">
+          <p className="text-[11px] font-bold text-[#0A146E] flex items-center gap-1 mb-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Já têm nota no Diário ({comNota.length}) — não entram na lista nem no Word
           </p>
           <ul className="flex flex-col gap-1">
             {comNota.map(a => (
-              <li key={a.id} className="flex items-center gap-2 text-xs text-green-900">
-                {a.numero_chamada ? <span className="font-mono text-green-700 w-6 text-right shrink-0">{a.numero_chamada}</span> : <span className="w-6 shrink-0" />}
+              <li key={a.id} className="flex items-center gap-2 text-xs text-[#0A146E]">
+                {a.numero_chamada ? <span className="font-mono text-[#0A146E] w-6 text-right shrink-0">{a.numero_chamada}</span> : <span className="w-6 shrink-0" />}
                 <span className="truncate">{a.nome}</span>
                 <span className="font-bold tabular-nums ml-auto">{a.nota.toFixed(1).replace('.', ',')}</span>
               </li>
@@ -82,15 +82,15 @@ function TurmaBloco({ turmaId, bimestre, contexto, onResultado }: {
         </div>
       ) : null}
       {fizeramOnline.length > 0 ? (
-        <div className="border-t border-outline-variant bg-green-50/60 px-4 py-2.5">
-          <p className="text-[11px] font-bold text-green-800 flex items-center gap-1 mb-1.5">
+        <div className="border-t border-outline-variant bg-blue-50/60 px-4 py-2.5">
+          <p className="text-[11px] font-bold text-[#0A146E] flex items-center gap-1 mb-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Já fizeram a prova (online ou impressa) ({fizeramOnline.length}) — não entram na lista nem no Word
           </p>
           <ul className="flex flex-col gap-1">
             {fizeramOnline.map(a => (
-              <li key={a.id} className="flex items-center gap-2 text-xs text-green-900">
-                {a.numero_chamada ? <span className="font-mono text-green-700 w-6 text-right shrink-0">{a.numero_chamada}</span> : <span className="w-6 shrink-0" />}
+              <li key={a.id} className="flex items-center gap-2 text-xs text-[#0A146E]">
+                {a.numero_chamada ? <span className="font-mono text-[#0A146E] w-6 text-right shrink-0">{a.numero_chamada}</span> : <span className="w-6 shrink-0" />}
                 <span className="truncate">{a.nome}</span>
               </li>
             ))}
@@ -264,10 +264,10 @@ export function AlunosProva() {
           <p className="text-2xl font-black text-on-surface-variant">{totalNao}</p>
           <p className="text-[11px] font-bold text-on-surface-variant text-center leading-tight">Dispensados</p>
         </div>
-        <div className="bg-green-50 rounded-3xl p-4 flex flex-col items-center justify-center gap-1 border border-green-200">
-          <CheckCircle2 className="w-5 h-5 text-green-700" />
-          <p className="text-2xl font-black text-green-700">{totalOnline}</p>
-          <p className="text-[11px] font-bold text-green-700 text-center leading-tight">Já fizeram a prova</p>
+        <div className="bg-blue-50 rounded-3xl p-4 flex flex-col items-center justify-center gap-1 border border-blue-200">
+          <CheckCircle2 className="w-5 h-5 text-[#0A146E]" />
+          <p className="text-2xl font-black text-[#0A146E]">{totalOnline}</p>
+          <p className="text-[11px] font-bold text-[#0A146E] text-center leading-tight">Já fizeram a prova</p>
         </div>
       </div>
 

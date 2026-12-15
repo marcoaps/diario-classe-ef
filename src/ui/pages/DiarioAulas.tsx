@@ -964,7 +964,7 @@ Responda SOMENTE com um array JSON de ${letivas.length} strings, sem markdown, s
                             <button
                               onClick={() => handleSalvarConteudo(dia)}
                               disabled={salvandoConteudo}
-                              className="flex-1 py-2 rounded-lg bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white text-xs font-semibold"
+                              className="flex-1 py-2 rounded-lg bg-[#0A146E] hover:bg-[#10289E] disabled:opacity-50 text-white text-xs font-semibold"
                             >
                               {salvandoConteudo ? 'Salvando...' : 'Salvar no Diário'}
                             </button>

@@ -727,7 +727,7 @@ export function GradeReport() {
   };
 
   const getStatus = (nota: number) => {
-    if (nota >= NOTA_APROVACAO) return { text: "Aprovado", color: "text-green-600" };
+    if (nota >= NOTA_APROVACAO) return { text: "Aprovado", color: "text-[#10289E]" };
     if (nota >= 3) return { text: "Rec.", color: "text-yellow-600" };
     return { text: "Reprov.", color: "text-red-600" };
   };
