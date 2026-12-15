@@ -136,7 +136,7 @@ export function AppLayout() {
       </header>
 
       {/* Main */}
-      <main className={cn("flex-1 overflow-y-auto w-full pb-24", inicio && "bg-[#EEF9F3]")}>
+      <main className={cn("flex-1 overflow-y-auto w-full pb-24", inicio && "bg-[#F1F5F9]")}>
         <div className={cn("mx-auto w-full px-margin-mobile", colunaLarga, location.pathname.startsWith('/report') ? "min-h-full" : "h-full")}>
           <Outlet />
         </div>
@@ -189,7 +189,7 @@ export function AppLayout() {
           onClick={() => setMaisAberto(prev => !prev)}
           className={cn(
             "flex flex-col items-center justify-center w-full h-full gap-0.5 text-[11px] transition-all duration-150",
-            (maisAtivo || maisAberto) ? "text-primary font-extrabold" : "text-on-surface-variant font-semibold"
+            (maisAtivo || maisAberto) ? "text-[#10289E] font-extrabold" : "text-on-surface-variant font-semibold"
           )}
         >
           <span className={cn("w-14 h-[30px] rounded-full flex items-center justify-center", (maisAtivo || maisAberto) && "bg-secondary-container")}>
@@ -209,7 +209,7 @@ function NavItem({ to, icon, label }: { to: string; icon: React.ReactNode; label
       end={to === '/'}
       className={({ isActive }) => cn(
         "flex flex-col items-center justify-center w-full h-full gap-0.5 text-[11px] transition-all duration-150",
-        isActive ? "text-primary font-extrabold" : "text-on-surface-variant font-semibold"
+        isActive ? "text-[#10289E] font-extrabold" : "text-on-surface-variant font-semibold"
       )}
     >
       {({ isActive }) => (

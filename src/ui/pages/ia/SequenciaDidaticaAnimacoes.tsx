@@ -42,12 +42,12 @@ export function AnimacaoBaixando() {
         <div className="relative w-20 h-20 mx-auto mb-6">
           <svg className="w-20 h-20 animate-spin" viewBox="0 0 80 80">
             <circle cx="40" cy="40" r="34" fill="none" stroke="#E5E7EB" strokeWidth="6" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke="#15803D" strokeWidth="6" strokeDasharray="100 114" strokeLinecap="round" />
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#10289E" strokeWidth="6" strokeDasharray="100 114" strokeLinecap="round" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center text-3xl">📄</div>
         </div>
         <h3 className="text-lg font-semibold text-gray-800 mb-2">Gerando arquivo Word</h3>
-        <p className="text-sm text-green-600 font-medium">Incorporando imagens e formatando...</p>
+        <p className="text-sm text-[#10289E] font-medium">Incorporando imagens e formatando...</p>
         <p className="text-xs text-gray-400 mt-4">O download iniciará automaticamente</p>
       </div>
     </div>

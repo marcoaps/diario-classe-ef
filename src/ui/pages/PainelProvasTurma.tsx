@@ -13,7 +13,7 @@ const ORIGEM = { online: 'Online', impressa: 'Impressa' } as const;
 function Grupo({ titulo, linhas, aberto = false }: { titulo: string; linhas: LinhaResumo[]; aberto?: boolean }) {
   if (linhas.length === 0) return null;
   return (
-    <details open={aberto} className="border-t border-[#DCEBE2]">
+    <details open={aberto} className="border-t border-[#E2E8F0]">
       <summary className="cursor-pointer select-none px-3.5 py-3 text-[13px] font-extrabold text-on-surface">
         {titulo} <span className="tabular-nums text-on-surface-variant">({linhas.length})</span>
       </summary>
@@ -24,7 +24,7 @@ function Grupo({ titulo, linhas, aberto = false }: { titulo: string; linhas: Lin
             <span className="flex-1 min-w-0 font-semibold text-on-surface leading-5">{formatarNome(l.nome)}</span>
             <span className="shrink-0 flex flex-wrap justify-end gap-1.5 text-xs leading-5 text-on-surface-variant tabular-nums">
               {l.origens.map(o => (
-                <span key={o} className="px-2 rounded-full bg-[#E3F2EA] text-[#0B6B3A] font-bold">{ORIGEM[o]}</span>
+                <span key={o} className="px-2 rounded-full bg-[#EFF6FF] text-[#10289E] font-bold">{ORIGEM[o]}</span>
               ))}
               {l.nota != null
                 ? <b className="text-on-surface">{fmt(l.nota)}</b>
@@ -64,7 +64,7 @@ export function PainelProvasTurma({ turma, bimestre, onFechar }: { turma: string
 
   return (
     <section aria-label={`Avaliação da turma ${turma}`} aria-busy={carregando}
-      className="mb-3 bg-white rounded-[20px] border border-[#DCEBE2] overflow-hidden shadow-[0_1px_2px_rgba(5,59,32,0.05)]">
+      className="mb-3 bg-white rounded-[20px] border border-[#E2E8F0] overflow-hidden shadow-[0_1px_2px_rgba(10,20,110,0.05)]">
       <div className="px-3.5 py-3 flex items-start gap-2">
         <div className="flex-1 min-w-0" role="status">
           {carregando ? (
@@ -85,7 +85,7 @@ export function PainelProvasTurma({ turma, bimestre, onFechar }: { turma: string
           )}
         </div>
         <button type="button" onClick={onFechar} aria-label="Fechar o painel de provas"
-          className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-[#F1F6F3]">
+          className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-[#F1F5F9]">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -100,7 +100,7 @@ export function PainelProvasTurma({ turma, bimestre, onFechar }: { turma: string
           <Grupo titulo="Com nota pela frequência, sem prova" linhas={r.soFrequencia} aberto />
           <Grupo titulo="Com nota, sem prova registrada" linhas={r.comNotaSemProva} />
           <Grupo titulo="Dispensados pela presença" linhas={r.dispensadosSemProva} />
-          <p className="border-t border-[#DCEBE2] px-3.5 py-2.5 text-xs text-on-surface-variant">
+          <p className="border-t border-[#E2E8F0] px-3.5 py-2.5 text-xs text-on-surface-variant">
             Prova impressa só aparece depois de vinculada ao aluno em Correções realizadas.
           </p>
         </>

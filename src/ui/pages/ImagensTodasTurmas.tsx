@@ -88,8 +88,8 @@ export function ImagensTodasTurmas({ bimestre }: { bimestre: Bimestre }) {
   };
 
   const botao = 'w-full min-h-11 px-3 py-2 rounded-xl text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all';
-  const cheio = `${botao} bg-[#0B6B3A] text-white`;
-  const vazado = `${botao} border border-[#0B6B3A] bg-white text-[#0B6B3A]`;
+  const cheio = `${botao} bg-[#10289E] text-white`;
+  const vazado = `${botao} border border-[#10289E] bg-white text-[#10289E]`;
   const total = marcadas.reduce((s, i) => s + i.total, 0);
 
   return (
@@ -99,11 +99,11 @@ export function ImagensTodasTurmas({ bimestre }: { bimestre: Bimestre }) {
         {aberto ? 'Fechar as imagens' : 'Imagens para o WhatsApp (18 turmas)'}
       </button>
       {aberto && (
-        <section aria-label="Imagens das turmas" className="mt-2 bg-white rounded-[20px] border border-[#DCEBE2] p-3.5 space-y-3">
+        <section aria-label="Imagens das turmas" className="mt-2 bg-white rounded-[20px] border border-[#E2E8F0] p-3.5 space-y-3">
           <label className="block text-[13px] font-bold text-on-surface">
             Data da prova (opcional, vale para todas)
             <input type="date" value={data} onChange={e => setData(e.target.value)}
-              className="mt-1 block w-full h-11 px-3 rounded-xl border border-[#DCEBE2] bg-white text-sm font-semibold text-on-surface" />
+              className="mt-1 block w-full h-11 px-3 rounded-xl border border-[#E2E8F0] bg-white text-sm font-semibold text-on-surface" />
           </label>
           {imagens ? (
             <>
@@ -122,9 +122,9 @@ export function ImagensTodasTurmas({ bimestre }: { bimestre: Bimestre }) {
                         aria-label={`Turma ${i.turma}, ${i.total} alunos`}
                         className="relative block w-full active:scale-95 transition-all">
                         <img src={i.url} alt=""
-                          className={`w-full h-20 object-cover object-top rounded-lg border-2 ${marcada ? 'border-[#0B6B3A]' : 'border-[#DCEBE2] opacity-35 grayscale'}`} />
+                          className={`w-full h-20 object-cover object-top rounded-lg border-2 ${marcada ? 'border-[#10289E]' : 'border-[#E2E8F0] opacity-35 grayscale'}`} />
                         {marcada && (
-                          <span className="absolute right-1 bottom-1 w-5 h-5 rounded-full bg-[#0B6B3A] text-white border border-white flex items-center justify-center">
+                          <span className="absolute right-1 bottom-1 w-5 h-5 rounded-full bg-[#10289E] text-white border border-white flex items-center justify-center">
                             <Check className="w-3 h-3" aria-hidden />
                           </span>
                         )}

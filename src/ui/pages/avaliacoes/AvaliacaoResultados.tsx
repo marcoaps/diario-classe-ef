@@ -446,7 +446,7 @@ export function AvaliacaoResultados() {
               <button
                 onClick={() => navigate(`/provas?prova=${avaliacao.prova_online_id}`)}
                 className="w-full py-3 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2"
-                style={{ background: 'linear-gradient(135deg, #0B7A3D, #149951)' }}
+                style={{ background: 'linear-gradient(135deg, #10289E, #1D4ED8)' }}
               >
                 <ExternalLink className="w-4 h-4" /> Ajustar nota (correção manual)
               </button>

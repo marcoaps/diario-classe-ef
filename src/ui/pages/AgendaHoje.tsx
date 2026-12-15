@@ -17,7 +17,7 @@ const HORARIO: Record<number, { periodo: string; turmas: string[] }[]> = Object.
 const DIAS_PT = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 
 const COR_SERIE: Record<string, string> = {
-  '6': '#2563eb', '7': '#7c3aed', '8': '#059669', '9': '#d97706',
+  '6': '#2563eb', '7': '#10289E', '8': '#E11D2E', '9': '#d97706',
 };
 
 function getSerie(turma: string) { return turma.replace(/\D/g,'').charAt(0); }

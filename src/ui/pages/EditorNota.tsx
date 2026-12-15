@@ -29,13 +29,13 @@ export function EditorNota({ aluno, notaAtual, onSalvar, onCancelar }: {
         <input autoFocus onFocus={e => e.target.select()} value={texto} inputMode="decimal"
           onChange={e => setTexto(e.target.value)} disabled={salvando}
           aria-label={`Nova nota de ${aluno}`} aria-invalid={!!erro}
-          className="w-20 h-11 rounded-xl border border-[#0B6B3A] text-center text-base font-extrabold tabular-nums text-on-surface caret-[#0B6B3A] focus:outline-none focus:ring-2 focus:ring-[#0B6B3A]/40" />
+          className="w-20 h-11 rounded-xl border border-[#10289E] text-center text-base font-extrabold tabular-nums text-on-surface caret-[#10289E] focus:outline-none focus:ring-2 focus:ring-[#10289E]/40" />
         <button type="submit" disabled={salvando}
-          className="h-11 px-4 rounded-xl bg-[#0B6B3A] text-white text-[13px] font-extrabold disabled:opacity-50">
+          className="h-11 px-4 rounded-xl bg-[#10289E] text-white text-[13px] font-extrabold disabled:opacity-50">
           {salvando ? 'Salvando...' : 'Salvar nota'}
         </button>
         <button type="button" onClick={onCancelar} disabled={salvando}
-          className="h-11 px-3 rounded-xl text-[13px] font-bold text-on-surface-variant hover:bg-[#F1F6F3] disabled:opacity-50">
+          className="h-11 px-3 rounded-xl text-[13px] font-bold text-on-surface-variant hover:bg-[#F1F5F9] disabled:opacity-50">
           Cancelar
         </button>
       </div>

@@ -39,7 +39,7 @@ export async function desenharListaWhatsApp(d: ListaWhatsApp): Promise<Blob> {
   c.fillStyle = '#FFFFFF';
   c.fillRect(0, 0, LARGURA, altura);
 
-  c.fillStyle = '#0B6B3A';
+  c.fillStyle = '#10289E';
   c.fillRect(0, 0, LARGURA, CABECALHO);
   texto(`Educação Física · ${d.bimestre}º bimestre`, MARGEM, 68, 500, 36, '#FFFFFF');
   texto(`Turma ${d.turma}`, MARGEM, 158, 800, 100, '#FFFFFF');
@@ -49,27 +49,27 @@ export async function desenharListaWhatsApp(d: ListaWhatsApp): Promise<Blob> {
   d.alunos.forEach((a, i) => {
     const topo = CABECALHO + 24 + i * LINHA;
     if (i % 2 === 1) {
-      c.fillStyle = '#F1F6F3';
+      c.fillStyle = '#F1F5F9';
       c.fillRect(0, topo, LARGURA, LINHA);
     }
     const meio = topo + LINHA / 2 + 2;
     c.textAlign = 'right';
-    texto(a.numero == null ? '-' : String(a.numero), MARGEM + 52, meio, 700, 34, '#4D6155', 60);
+    texto(a.numero == null ? '-' : String(a.numero), MARGEM + 52, meio, 700, 34, '#475569', 60);
     c.textAlign = 'left';
-    texto(a.nome, MARGEM + 84, meio, 500, 38, '#17251C', LARGURA - 2 * MARGEM - 84);
+    texto(a.nome, MARGEM + 84, meio, 500, 38, '#0F172A', LARGURA - 2 * MARGEM - 84);
   });
 
   const base = altura - rodape;
-  c.fillStyle = '#E3F2EA';
+  c.fillStyle = '#EFF6FF';
   c.fillRect(0, base, LARGURA, rodape);
   let y = base + 54;
   if (d.dataProva) {
-    texto(`Prova em ${d.dataProva}`, MARGEM, y + 6, 800, 52, '#0B4F2C');
+    texto(`Prova em ${d.dataProva}`, MARGEM, y + 6, 800, 52, '#0A146E');
     y += 76;
   }
-  texto('Fez a prova online?', MARGEM, y, 700, 40, '#0B4F2C');
-  texto('Seu nome sai da próxima lista.', MARGEM, y + 54, 500, 40, '#0B4F2C');
-  texto(`Lista atualizada em ${d.atualizadaEm}`, MARGEM, y + 118, 500, 30, '#3F5A4A');
+  texto('Fez a prova online?', MARGEM, y, 700, 40, '#0A146E');
+  texto('Seu nome sai da próxima lista.', MARGEM, y + 54, 500, 40, '#0A146E');
+  texto(`Lista atualizada em ${d.atualizadaEm}`, MARGEM, y + 118, 500, 30, '#475569');
 
   return new Promise((ok, falha) =>
     canvas.toBlob(b => (b ? ok(b) : falha(new Error('Não foi possível gerar a imagem.'))), 'image/png'));

@@ -48,7 +48,7 @@ export function AlunosEspeciais() {
     <div className="flex flex-col gap-6 font-sans animate-in fade-in pb-24 bg-gray-50 min-h-screen">
       <div className="bg-white border-b border-gray-100 p-6 md:px-8 space-y-4 shadow-sm">
         <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-          <HeartHandshake className="w-5 h-5 text-teal-600" />
+          <HeartHandshake className="w-5 h-5 text-[#10289E]" />
           Alunos Especiais (AEE)
         </h2>
         <p className="text-xs text-gray-400 -mt-2">
@@ -62,7 +62,7 @@ export function AlunosEspeciais() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por CID (ex: F84, TDAH, F90), diagnóstico ou nome..."
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#10289E]/20 focus:border-[#10289E] outline-none"
           />
           {busca && (
             <button onClick={() => setBusca('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
@@ -76,7 +76,7 @@ export function AlunosEspeciais() {
           <select
             value={turmaFiltro}
             onChange={(e) => setTurmaFiltro(e.target.value)}
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none"
+            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-[#10289E]/20 focus:border-[#10289E] outline-none"
           >
             <option value="TODAS">Todas as Turmas</option>
             {turmas.map(t => <option key={t} value={t}>{formatarTurma(t)}</option>)}
@@ -87,7 +87,7 @@ export function AlunosEspeciais() {
       <div className="px-4 md:px-6 flex flex-col gap-4">
         {loading ? (
           <div className="flex flex-col gap-2 items-center justify-center py-10 text-gray-500">
-            <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#10289E]" />
             <span className="text-sm font-medium">Carregando...</span>
           </div>
         ) : (

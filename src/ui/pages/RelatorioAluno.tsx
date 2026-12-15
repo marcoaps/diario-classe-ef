@@ -193,18 +193,18 @@ export function RelatorioAluno() {
           <h2 className="text-xl font-extrabold tracking-tight text-on-surface">Relatório do aluno</h2>
         </div>
         <button type="button" onClick={() => window.print()} disabled={!aluno || carregando}
-          className="h-11 px-4 rounded-[14px] bg-[#0B6B3A] text-white text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all disabled:opacity-40">
+          className="h-11 px-4 rounded-[14px] bg-[#10289E] text-white text-[13px] font-extrabold flex items-center gap-1.5 active:scale-95 transition-all disabled:opacity-40">
           <Printer className="w-4 h-4" /> Imprimir / PDF
         </button>
       </div>
 
-      <div className="no-print bg-white rounded-[20px] border border-[#DCEBE2] p-4 flex flex-col gap-3">
+      <div className="no-print bg-white rounded-[20px] border border-[#E2E8F0] p-4 flex flex-col gap-3">
         <div className="flex gap-1.5" role="group" aria-label="Série">
           {series.map((sr: string) => (
             <button key={sr} type="button" aria-pressed={serieAtual === sr}
               onClick={() => { const p: any = turmas.find((t: any) => t.name.charAt(0) === sr); if (p) setTurmaId(p.name); }}
               className={cn('flex-1 h-9 rounded-full text-[13px] border transition-all',
-                serieAtual === sr ? 'border-[#0B6B3A] text-[#0B6B3A] bg-[#E3F2EA] font-extrabold' : 'border-[#D3DCD7] bg-white text-on-surface-variant font-bold')}>
+                serieAtual === sr ? 'border-[#10289E] text-[#10289E] bg-[#EFF6FF] font-extrabold' : 'border-[#CBD5E1] bg-white text-on-surface-variant font-bold')}>
               {sr}º ano
             </button>
           ))}
@@ -214,8 +214,8 @@ export function RelatorioAluno() {
             <button key={t.id} type="button" aria-pressed={turmaId === t.name} onClick={() => setTurmaId(t.name)}
               className={cn('flex-1 min-w-[56px] h-11 rounded-xl text-[14px] tracking-tight transition-all active:scale-95',
                 turmaId === t.name
-                  ? 'bg-gradient-to-b from-[#0F7F45] to-[#0B5A31] text-white font-extrabold shadow-[0_6px_14px_rgba(11,107,58,0.3)]'
-                  : 'bg-white border border-[#DCEBE2] text-on-surface font-bold')}>
+                  ? 'bg-gradient-to-b from-[#10289E] to-[#0A146E] text-white font-extrabold shadow-[0_6px_14px_rgba(16,40,158,0.3)]'
+                  : 'bg-white border border-[#E2E8F0] text-on-surface font-bold')}>
               {t.name}
             </button>
           ))}
@@ -223,7 +223,7 @@ export function RelatorioAluno() {
         <label className="flex flex-col gap-1">
           <span className="text-xs font-bold text-on-surface-variant">Aluno</span>
           <select value={alunoId} onChange={(e) => setAlunoId(e.target.value)} disabled={carregandoAlunos}
-            className="h-11 bg-white border border-[#DCEBE2] rounded-xl px-3 text-sm font-semibold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+            className="h-11 bg-white border border-[#E2E8F0] rounded-xl px-3 text-sm font-semibold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
             <option value="">{carregandoAlunos ? 'Carregando…' : alunos.length ? 'Escolha o aluno' : 'Nenhum aluno nesta turma'}</option>
             {alunos.map((a) => (
               <option key={a.id} value={a.id}>{a.numero_chamada ? `${a.numero_chamada} · ` : ''}{formatarNome(a.nome)}</option>
@@ -235,14 +235,14 @@ export function RelatorioAluno() {
       {erro && <div className="no-print bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">{erro}</div>}
 
       {!aluno ? (
-        <p className="no-print text-sm text-on-surface-variant bg-white rounded-2xl border border-[#DCEBE2] px-4 py-8 text-center">
+        <p className="no-print text-sm text-on-surface-variant bg-white rounded-2xl border border-[#E2E8F0] px-4 py-8 text-center">
           Escolha a turma e o aluno para ver a frequência, os trabalhos e a conta da nota.
         </p>
       ) : carregando ? (
         <div className="flex items-center justify-center gap-2 py-16 text-on-surface-variant text-sm"><Loader2 className="w-5 h-5 animate-spin text-primary" /> Reunindo os dados…</div>
       ) : (
-        <div id="relatorio-aluno" className="flex flex-col gap-5 bg-white rounded-[20px] border border-[#DCEBE2] p-4 md:p-6 print:border-0 print:p-0">
-          <div className="border-b border-[#DCEBE2] pb-3">
+        <div id="relatorio-aluno" className="flex flex-col gap-5 bg-white rounded-[20px] border border-[#E2E8F0] p-4 md:p-6 print:border-0 print:p-0">
+          <div className="border-b border-[#E2E8F0] pb-3">
             <p className="text-xs text-on-surface-variant">E.E. Instituto Odilon Pratagi · Educação Física · {ano}</p>
             <h3 className="text-2xl font-extrabold tracking-tight text-on-surface mt-0.5">{formatarNome(aluno.nome)}</h3>
             <p className="text-sm text-on-surface-variant mt-0.5">
@@ -255,7 +255,7 @@ export function RelatorioAluno() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm tabular-nums min-w-[560px]">
                 <thead className="text-xs text-on-surface-variant">
-                  <tr className="border-b border-[#DCEBE2]">
+                  <tr className="border-b border-[#E2E8F0]">
                     <th className="text-left font-bold py-2 pr-2">Bimestre</th>
                     <th className="text-right font-bold py-2 px-2">Aulas</th>
                     <th className="text-right font-bold py-2 px-2">Faltas</th>
@@ -268,7 +268,7 @@ export function RelatorioAluno() {
                 </thead>
                 <tbody>
                   {resumos.map((r) => (
-                    <tr key={r.b} className={cn('border-b border-[#EDF3EF]', r.b === bimestre && 'bg-[#F1F8F4]')}>
+                    <tr key={r.b} className={cn('border-b border-[#F1F5F9]', r.b === bimestre && 'bg-[#F1F5F9]')}>
                       <td className="py-2 pr-2 font-bold">{r.b}º bim.</td>
                       <td className="py-2 px-2 text-right">{r.dias.length ? r.dias.length * 2 : '—'}</td>
                       <td className={cn('py-2 px-2 text-right', r.faltas > 0 && 'text-[#B42318] font-bold')}>{r.dias.length ? r.faltas * 2 : '—'}</td>
@@ -276,7 +276,7 @@ export function RelatorioAluno() {
                       <td className="py-2 px-2 text-right">{r.dias.length ? fmt(r.pontos, 2) : '—'}</td>
                       <td className="py-2 px-2 text-right">{trabalhos.some((t) => t.bimestre === r.b) ? fmt(r.somaTrab, 2) : '—'}</td>
                       <td className="py-2 px-2 text-right font-bold">{r.dias.length || r.somaTrab ? fmt(r.calculada, 2) : '—'}</td>
-                      <td className="py-2 pl-2 text-right font-extrabold text-[#0B6B3A]">{r.lancada != null ? fmt(r.lancada) : '—'}</td>
+                      <td className="py-2 pl-2 text-right font-extrabold text-[#10289E]">{r.lancada != null ? fmt(r.lancada) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -290,7 +290,7 @@ export function RelatorioAluno() {
           <div className="no-print flex bg-surface-container rounded-xl p-[3px] h-11" role="group" aria-label="Bimestre do detalhe">
             {BIMESTRES.map((b) => (
               <button key={b} type="button" onClick={() => setBimestre(b)} aria-pressed={bimestre === b}
-                className={cn('flex-1 rounded-[9px] text-[13px] transition-all', bimestre === b ? 'bg-[#0B6B3A] text-white font-extrabold' : 'text-on-surface-variant font-bold')}>
+                className={cn('flex-1 rounded-[9px] text-[13px] transition-all', bimestre === b ? 'bg-[#10289E] text-white font-extrabold' : 'text-on-surface-variant font-bold')}>
                 {b}º Bim
               </button>
             ))}
@@ -303,7 +303,7 @@ export function RelatorioAluno() {
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-xs text-on-surface-variant">
-                  <tr className="border-b border-[#DCEBE2]">
+                  <tr className="border-b border-[#E2E8F0]">
                     <th className="text-left font-bold py-2 pr-2">Data</th>
                     <th className="text-left font-bold py-2 px-2">Presença</th>
                     <th className="text-left font-bold py-2 px-2">Participação</th>
@@ -318,9 +318,9 @@ export function RelatorioAluno() {
                       ? [labelMotivoJustificativa(c.justificativa_motivo), c.justificativa_observacao].filter(Boolean).join(': ')
                       : '';
                     return (
-                      <tr key={c.data} className="border-b border-[#EDF3EF] sem-quebra">
+                      <tr key={c.data} className="border-b border-[#F1F5F9] sem-quebra">
                         <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">{fmtData(c.data)}</td>
-                        <td className={cn('py-1.5 px-2 font-bold', c.presente ? 'text-[#0B6B3A]' : 'text-[#B42318]')}>{c.presente ? 'Presente' : 'Faltou'}</td>
+                        <td className={cn('py-1.5 px-2 font-bold', c.presente ? 'text-[#10289E]' : 'text-[#B42318]')}>{c.presente ? 'Presente' : 'Faltou'}</td>
                         <td className="py-1.5 px-2" title={op?.label}>{c.presente ? (op?.sigla ?? '—') : '—'}</td>
                         <td className="py-1.5 px-2 text-right tabular-nums">{fmt(pontosPorRegistro(c.presente, c.participacao ?? null), 3).replace(/0$/, '')}</td>
                         <td className="py-1.5 pl-2 text-xs text-on-surface-variant hidden sm:table-cell print:table-cell">{obs}</td>
@@ -347,7 +347,7 @@ export function RelatorioAluno() {
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-xs text-on-surface-variant">
-                  <tr className="border-b border-[#DCEBE2]">
+                  <tr className="border-b border-[#E2E8F0]">
                     <th className="text-left font-bold py-2 pr-2">Trabalho</th>
                     <th className="text-left font-bold py-2 px-2">Situação</th>
                     <th className="text-right font-bold py-2 pl-2">Nota / valor</th>
@@ -357,9 +357,9 @@ export function RelatorioAluno() {
                   {trabalhosDoBim.map((t) => {
                     const r = registros.find((x) => x.trabalho_id === t.id);
                     return (
-                      <tr key={t.id} className="border-b border-[#EDF3EF]">
+                      <tr key={t.id} className="border-b border-[#F1F5F9]">
                         <td className="py-1.5 pr-2">{t.titulo}{t.data ? <span className="text-xs text-on-surface-variant"> · {t.data.split('-').reverse().slice(0, 2).join('/')}</span> : null}</td>
-                        <td className={cn('py-1.5 px-2 font-bold', r?.situacao === 'fez' ? 'text-[#0B6B3A]' : r ? 'text-[#B42318]' : 'text-on-surface-variant')}>
+                        <td className={cn('py-1.5 px-2 font-bold', r?.situacao === 'fez' ? 'text-[#10289E]' : r ? 'text-[#B42318]' : 'text-on-surface-variant')}>
                           {r ? (r.situacao === 'fez' ? 'Entregou' : 'Não entregou') : 'Sem registro'}
                         </td>
                         <td className="py-1.5 pl-2 text-right tabular-nums">{r?.nota != null ? fmt(Number(r.nota), 2) : '0'}{t.valor != null ? <span className="text-on-surface-variant"> / {fmt(Number(t.valor), 1)}</span> : null}</td>
@@ -371,7 +371,7 @@ export function RelatorioAluno() {
             )}
           </section>
 
-          <section className="sem-quebra rounded-xl bg-[#F1F8F4] border border-[#DCEBE2] px-4 py-3 text-sm leading-relaxed">
+          <section className="sem-quebra rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] px-4 py-3 text-sm leading-relaxed">
             <p>
               <strong>{bimestre}º bimestre:</strong> {fmt(atual.pontos, 2)} pts das aulas + {fmt(atual.somaTrab, 2)} pts dos trabalhos = <strong>{fmt(atual.calculada, 2)}</strong>
               {atual.lancada != null && <> · nota lançada no Diário: <strong>{fmt(atual.lancada)}</strong></>}

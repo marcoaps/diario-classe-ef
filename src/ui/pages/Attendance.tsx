@@ -456,7 +456,7 @@ export function Attendance() {
             const novaSerie = i > 0 && cr.name.charAt(0) !== uniqueClassRooms[i - 1].name.charAt(0);
             return (
               <React.Fragment key={cr.id}>
-                {novaSerie && <span aria-hidden="true" className="shrink-0 w-px h-6 bg-[#D3DCD7] mx-1" />}
+                {novaSerie && <span aria-hidden="true" className="shrink-0 w-px h-6 bg-[#CBD5E1] mx-1" />}
                 <button
                   data-turma-id={cr.id}
                   onClick={() => setSelectedClassId(cr.id)}
@@ -464,8 +464,8 @@ export function Attendance() {
                   className={cn(
                     'relative shrink-0 min-w-[58px] h-11 px-3.5 rounded-[14px] text-sm tracking-tight transition-all duration-150 active:scale-95',
                     ativo
-                      ? 'text-white font-extrabold bg-gradient-to-b from-[#0F7F45] to-[#0B5A31] shadow-[0_6px_14px_rgba(11,107,58,0.35)] ring-1 ring-[#0B4F2E]'
-                      : 'text-on-surface font-bold bg-white border border-outline-variant shadow-[0_1px_2px_rgba(16,35,26,0.06)] hover:border-[#B7DCC6]'
+                      ? 'text-white font-extrabold bg-gradient-to-b from-[#10289E] to-[#0A146E] shadow-[0_6px_14px_rgba(16,40,158,0.35)] ring-1 ring-[#0A146E]'
+                      : 'text-on-surface font-bold bg-white border border-outline-variant shadow-[0_1px_2px_rgba(16,35,26,0.06)] hover:border-[#BFDBFE]'
                   )}
                 >
                   {cr.name}
@@ -500,12 +500,12 @@ export function Attendance() {
                   type="date"
                   value={date}
                   onChange={e => setDate(e.target.value)}
-                  className="h-11 w-[136px] px-2.5 rounded-xl bg-white border border-[#DCEBE2] text-sm font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                  className="h-11 w-[136px] px-2.5 rounded-xl bg-white border border-[#E2E8F0] text-sm font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
               </label>
             </div>
 
-            <label className="flex items-center gap-3 mt-3 px-3.5 py-3 rounded-2xl bg-white border border-[#DCEBE2] cursor-pointer">
+            <label className="flex items-center gap-3 mt-3 px-3.5 py-3 rounded-2xl bg-white border border-[#E2E8F0] cursor-pointer">
               <span className="flex-1 min-w-0">
                 <span className="block text-[13px] font-extrabold text-on-surface">Aula sem atividade de quadra</span>
                 <span className="block text-xs leading-snug text-on-surface-variant mt-0.5">
@@ -521,7 +521,7 @@ export function Attendance() {
               />
               <span
                 aria-hidden="true"
-                className="relative shrink-0 w-11 h-6 rounded-full bg-[#C5D0CA] transition-colors peer-checked:bg-[#0B6B3A] peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#0B7A3D] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"
+                className="relative shrink-0 w-11 h-6 rounded-full bg-[#CBD5E1] transition-colors peer-checked:bg-[#10289E] peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-[#10289E] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"
               />
             </label>
 
@@ -529,7 +529,7 @@ export function Attendance() {
               <button
                 onClick={() => handleMarcarTodos(true)}
                 disabled={loading || alunos.length === 0}
-                className="flex-1 h-11 rounded-xl font-extrabold text-[13px] bg-[#E3F2EA] text-[#0B6B3A] border border-[#B7DCC6] active:scale-95 transition-all disabled:opacity-50"
+                className="flex-1 h-11 rounded-xl font-extrabold text-[13px] bg-[#EFF6FF] text-[#10289E] border border-[#BFDBFE] active:scale-95 transition-all disabled:opacity-50"
               >
                 Todos presentes
               </button>
@@ -545,7 +545,7 @@ export function Attendance() {
               <button
                 onClick={() => handleMarcarTodosParticipacao('fez')}
                 disabled={loading || alunos.length === 0}
-                className="flex-1 h-9 rounded-xl font-bold text-xs bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 active:scale-95 transition-all disabled:opacity-50"
+                className="flex-1 h-9 rounded-xl font-bold text-xs bg-blue-50 text-[#0A146E] border border-blue-200 hover:bg-blue-100 active:scale-95 transition-all disabled:opacity-50"
               >
                 Marcar todos como PI
               </button>
@@ -590,7 +590,7 @@ export function Attendance() {
                   return (
                     <div
                       key={aluno.id}
-                      className="p-3 rounded-2xl border border-dashed border-[#D3DCD7] flex items-center justify-between opacity-60"
+                      className="p-3 rounded-2xl border border-dashed border-[#CBD5E1] flex items-center justify-between opacity-60"
                     >
                       <span className="font-semibold text-base text-gray-400 line-through">
                         {aluno.numero_chamada ? <span className="font-mono mr-2 text-sm">{aluno.numero_chamada}</span> : null}
@@ -609,8 +609,8 @@ export function Attendance() {
                   <div
                     key={aluno.id}
                     className={cn(
-                      "rounded-2xl border overflow-hidden shadow-[0_1px_2px_rgba(5,59,32,0.04)] transition-colors",
-                      isPresent ? "border-[#DCEBE2] bg-white" : isAusente ? "border-[#F3D9D5] bg-[#FFF9F8]" : "border-dashed border-[#C9D3CE] bg-white"
+                      "rounded-2xl border overflow-hidden shadow-[0_1px_2px_rgba(10,20,110,0.04)] transition-colors",
+                      isPresent ? "border-[#E2E8F0] bg-white" : isAusente ? "border-[#F3D9D5] bg-[#FFF9F8]" : "border-dashed border-[#CBD5E1] bg-white"
                     )}
                   >
                     <div className="w-full p-3 flex items-center gap-2.5">
@@ -634,7 +634,7 @@ export function Attendance() {
                           aria-label="Presente"
                           aria-pressed={isPresent}
                           onClick={() => marcarPresenca(aluno.id, true)}
-                          className={cn("w-12 h-10 rounded-[9px] text-sm font-extrabold transition-all active:scale-95", isPresent ? "bg-[#0B6B3A] text-white shadow-sm" : "text-on-surface-variant")}
+                          className={cn("w-12 h-10 rounded-[9px] text-sm font-extrabold transition-all active:scale-95", isPresent ? "bg-[#10289E] text-white shadow-sm" : "text-on-surface-variant")}
                         >
                           P
                         </button>
@@ -712,12 +712,12 @@ export function Attendance() {
             )}
           </div>
 
-          <div className="fixed bottom-20 left-3 right-3 max-w-md mx-auto z-20 flex items-center gap-3 bg-[#10231A] text-white rounded-[22px] py-3 pl-4 pr-3 shadow-[0_12px_30px_rgba(16,35,26,0.30)]">
+          <div className="fixed bottom-20 left-3 right-3 max-w-md mx-auto z-20 flex items-center gap-3 bg-[#0F172A] text-white rounded-[22px] py-3 pl-4 pr-3 shadow-[0_12px_30px_rgba(16,35,26,0.30)]">
             <div className="flex-1 min-w-0">
               <p className="text-[15px] font-extrabold leading-tight">
-                <span className="text-[#7FD3A3]">{totalPresentes} presentes</span> · <span className="text-[#FF9A8F]">{totalFaltas} {totalFaltas === 1 ? 'falta' : 'faltas'}</span>
+                <span className="text-[#93C5FD]">{totalPresentes} presentes</span> · <span className="text-[#FF9A8F]">{totalFaltas} {totalFaltas === 1 ? 'falta' : 'faltas'}</span>
               </p>
-              <p className="text-xs text-[#A9BBB1]">
+              <p className="text-xs text-[#94A3B8]">
                 {loading ? 'Carregando… · ' : totalPendentes > 0 ? <span className="text-[#F2B632] font-bold">{totalPendentes} sem marcar · </span> : null}
                 {totalTransf > 0 ? `${totalTransf} transferido(s) · ` : ''}{turmaAtual?.name || turmaNorm}
               </p>
@@ -729,7 +729,7 @@ export function Attendance() {
                 aria-valuenow={totalPresentes}
                 className="mt-2 h-1 rounded-full bg-white/15 overflow-hidden"
               >
-                <div className="h-full rounded-full bg-[#7FD3A3] transition-[width] duration-300" style={{ width: ativos.length ? `${(totalPresentes / ativos.length) * 100}%` : '0%' }} />
+                <div className="h-full rounded-full bg-[#93C5FD] transition-[width] duration-300" style={{ width: ativos.length ? `${(totalPresentes / ativos.length) * 100}%` : '0%' }} />
               </div>
             </div>
             <button

@@ -41,9 +41,9 @@ export function ImagemWhatsApp({ turma, bimestre, linhas }: { turma: string; bim
   const botao = 'min-h-11 px-3 rounded-xl text-[13px] font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-all';
 
   return (
-    <div className="border-t border-[#DCEBE2] px-3.5 py-3">
+    <div className="border-t border-[#E2E8F0] px-3.5 py-3">
       <button type="button" aria-expanded={aberto} onClick={() => setAberto(a => !a)}
-        className={`${botao} w-full border border-[#0B6B3A] bg-white text-[#0B6B3A]`}>
+        className={`${botao} w-full border border-[#10289E] bg-white text-[#10289E]`}>
         <ImagemIcone className="w-4 h-4" aria-hidden />
         {aberto ? 'Fechar a imagem' : `Imagem da ${turma} para o WhatsApp`}
       </button>
@@ -52,22 +52,22 @@ export function ImagemWhatsApp({ turma, bimestre, linhas }: { turma: string; bim
           <label className="block text-[13px] font-bold text-on-surface">
             Data da prova (opcional)
             <input type="date" value={data} onChange={e => setData(e.target.value)}
-              className="mt-1 block w-full h-11 px-3 rounded-xl border border-[#DCEBE2] bg-white text-sm font-semibold text-on-surface" />
+              className="mt-1 block w-full h-11 px-3 rounded-xl border border-[#E2E8F0] bg-white text-sm font-semibold text-on-surface" />
           </label>
           {imagem ? (
             <>
-              <div className="max-h-80 overflow-y-auto rounded-xl border border-[#DCEBE2]">
+              <div className="max-h-80 overflow-y-auto rounded-xl border border-[#E2E8F0]">
                 <img src={imagem.url} className="block w-full h-auto"
                   alt={`Prévia da lista da turma ${turma} com ${linhas.length} alunos para a prova impressa`} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {podeCompartilhar && (
-                  <button type="button" onClick={compartilhar} className={`${botao} flex-1 bg-[#0B6B3A] text-white`}>
+                  <button type="button" onClick={compartilhar} className={`${botao} flex-1 bg-[#10289E] text-white`}>
                     <Share2 className="w-4 h-4" aria-hidden /> Compartilhar
                   </button>
                 )}
                 <button type="button" onClick={() => saveAs(imagem.arquivo, imagem.arquivo.name)}
-                  className={`${botao} flex-1 ${podeCompartilhar ? 'border border-[#0B6B3A] bg-white text-[#0B6B3A]' : 'bg-[#0B6B3A] text-white'}`}>
+                  className={`${botao} flex-1 ${podeCompartilhar ? 'border border-[#10289E] bg-white text-[#10289E]' : 'bg-[#10289E] text-white'}`}>
                   <Download className="w-4 h-4" aria-hidden /> Baixar imagem
                 </button>
               </div>

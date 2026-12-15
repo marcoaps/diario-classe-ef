@@ -20,7 +20,7 @@ const FERRAMENTAS = [
     titulo: 'Gerador de Sequências Didáticas',
     descricao: 'Elabore sequências didáticas para desenvolver habilidades ao longo de várias aulas.',
     icon: ClipboardList,
-    cor: 'from-emerald-600 to-emerald-500',
+    cor: 'from-[#0A146E] to-[#10289E]',
     tag: 'PLANEJAMENTO',
   },
   {
@@ -87,7 +87,7 @@ const FERRAMENTAS = [
     titulo: 'Gerador de Atividades de Fixação',
     descricao: 'Gere atividades escritas com 8 questões, 2 alternativas e espaço para imagens. Exporta em Word.',
     icon: Accessibility,
-    cor: 'from-teal-600 to-teal-500',
+    cor: 'from-[#0A146E] to-[#10289E]',
     tag: 'INCLUSÃO',
     novo: true,
   },

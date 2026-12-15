@@ -30,7 +30,7 @@ export const CATEGORIAS: CategoriaCal[] = [
   { id: 'jornada',      nome: 'Jornada pedagógica e boletins',           cor: '#D7BDEB', texto: '#2A0A40' },
   { id: 'planejamento', nome: 'Planejamento escolar',                    cor: '#9BC2E6', texto: '#0A2A40' },
   { id: 'ferias',       nome: 'Férias dos professores e recesso',        cor: '#F8CAAC', texto: '#3A1A00' },
-  { id: 'semana',       nome: 'Semana temática (sem cor no calendário)', cor: 'transparent', texto: '#10231A' },
+  { id: 'semana',       nome: 'Semana temática (sem cor no calendário)', cor: 'transparent', texto: '#0F172A' },
 ];
 
 export const FIM_DE_SEMANA = '#F8F8E0';
