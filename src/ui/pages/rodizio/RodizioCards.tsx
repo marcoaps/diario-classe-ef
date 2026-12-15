@@ -270,14 +270,14 @@ const ItemJogoRealizado: React.FC<{
       <div className="flex items-baseline gap-2 flex-wrap">
         <span className="text-[11px] font-bold text-gray-400 w-14 shrink-0">Jogo {jogo.numero}</span>
         <span className="flex items-baseline gap-1.5 flex-wrap text-on-surface" data-testid="resultado-do-jogo">
-          <span className={cn(venceuA && 'font-bold text-green-700')}>{nome(jogo.aId)}</span>
+          <span className={cn(venceuA && 'font-bold text-[#10289E]')}>{nome(jogo.aId)}</span>
           {temPlacar
             ? <span className="font-bold tabular-nums">{jogo.placarA} × {jogo.placarB}</span>
             : <span className="text-gray-300 font-bold">×</span>}
-          <span className={cn(venceuB && 'font-bold text-green-700')}>{nome(jogo.bId)}</span>
+          <span className={cn(venceuB && 'font-bold text-[#10289E]')}>{nome(jogo.bId)}</span>
         </span>
         {resultado.tipo === 'vitoria' && (
-          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-green-100 text-green-800 shrink-0">
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-[#0A146E] shrink-0">
             {nome(resultado.vencedorId)} venceu{resultado.penaltis ? ' nos pênaltis' : ''}
           </span>
         )}
@@ -432,7 +432,7 @@ const PainelConfrontos: React.FC<PropsPainelConfrontos> = ({ times, proximos, re
       {precisaPenaltis && <EscolhaPenaltis aId={atual.aId} bId={atual.bId} nome={nome} valor={penaltis} onChange={setPenaltis} />}
 
       {campeaoEmQuadra && (
-        <div data-testid="campeao-atual" className="text-[11px] font-bold text-center text-green-700 bg-green-50 rounded-lg px-2 py-1.5">
+        <div data-testid="campeao-atual" className="text-[11px] font-bold text-center text-[#10289E] bg-blue-50 rounded-lg px-2 py-1.5">
           {nome(campeaoEmQuadra.timeId)} continua em quadra: {campeaoEmQuadra.vitorias} {campeaoEmQuadra.vitorias === 1 ? 'vitória seguida' : 'vitórias seguidas'}
           {regra.limite !== null && ` (sai depois de ${regra.limite})`}.
         </div>
