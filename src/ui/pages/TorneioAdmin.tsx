@@ -138,7 +138,7 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
           {[
             { label: 'Times',          value: totalTimes,      color: 'text-gray-900' },
             { label: 'Jogadores',      value: totalJogadores,  color: 'text-blue-600' },
-            { label: 'Prontos',        value: timesPronte,     color: 'text-green-600' },
+            { label: 'Prontos',        value: timesPronte,     color: 'text-[#10289E]' },
             { label: 'Aguardando',     value: timesPendentes,  color: 'text-amber-600' },
           ].map(m => (
             <div key={m.label} className="bg-white rounded-2xl border border-gray-100 p-3 text-center shadow-sm">
@@ -187,7 +187,7 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
                     <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                       cat.champion ? 'bg-yellow-100 text-yellow-700' :
                       catPronta && stats.played > 0 ? 'bg-blue-100 text-blue-700' :
-                      catPronta ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                      catPronta ? 'bg-blue-100 text-[#0A146E]' : 'bg-amber-100 text-amber-700'
                     }`}>
                       {cat.champion ? '🏆 Encerrado' : catPronta && stats.played > 0 ? '🔄 Em andamento' : catPronta ? '✅ Pronto p/ iniciar' : `⏳ ${prontos}/${catTimes.length} times prontos`}
                     </span>
@@ -199,10 +199,10 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-gray-800 truncate">{t.nome_time}</p>
                           <div className="h-1.5 bg-gray-200 rounded-full mt-1 overflow-hidden">
-                            <div className={`h-full rounded-full ${t.pronto ? 'bg-green-500' : 'bg-amber-400'}`} style={{ width: `${Math.min(100, (t.count / 10) * 100)}%` }} />
+                            <div className={`h-full rounded-full ${t.pronto ? 'bg-[#10289E]' : 'bg-amber-400'}`} style={{ width: `${Math.min(100, (t.count / 10) * 100)}%` }} />
                           </div>
                         </div>
-                        <span className={`text-xs font-bold flex-shrink-0 ${t.pronto ? 'text-green-600' : 'text-amber-600'}`}>{t.count}/10</span>
+                        <span className={`text-xs font-bold flex-shrink-0 ${t.pronto ? 'text-[#10289E]' : 'text-amber-600'}`}>{t.count}/10</span>
                       </div>
                     ))}
                   </div>
@@ -237,7 +237,7 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
               <>
                 <div className={`flex items-center gap-2 px-4 py-3 rounded-2xl border text-sm font-semibold ${
                   timesPronte === totalTimes && totalTimes > 0
-                    ? 'bg-green-50 border-green-200 text-green-700'
+                    ? 'bg-blue-50 border-blue-200 text-[#0A146E]'
                     : 'bg-amber-50 border-amber-200 text-amber-700'
                 }`}>
                   <span>{timesPronte === totalTimes && totalTimes > 0 ? '✅ Todos os times prontos!' : `⏳ ${timesPronte}/${totalTimes} times com mínimo de ${MIN_JOG} jogadores`}</span>
@@ -257,12 +257,12 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-sm font-medium text-gray-900">{t.nome_time}</span>
-                              <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${t.pronto ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${t.pronto ? 'bg-blue-100 text-[#0A146E]' : 'bg-amber-100 text-amber-700'}`}>
                                 {t.count}/10 {t.pronto ? '✅' : '⏳'}
                               </span>
                             </div>
                             <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                              <div className={`h-full rounded-full ${t.pronto ? 'bg-green-500' : 'bg-amber-400'}`} style={{ width: `${(t.count / 10) * 100}%` }} />
+                              <div className={`h-full rounded-full ${t.pronto ? 'bg-[#10289E]' : 'bg-amber-400'}`} style={{ width: `${(t.count / 10) * 100}%` }} />
                             </div>
                           </div>
                           <div className="flex gap-1.5 flex-shrink-0">
@@ -308,7 +308,7 @@ export function TorneioAdmin({ tournament, onBack, onStartCategory, onDeletePlay
                         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100">
                           <div className="w-3 h-3 rounded-full" style={{ background: t.cor }} />
                           <span className="text-sm font-semibold text-gray-800">{t.nome_time}</span>
-                          <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${t.pronto ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                          <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${t.pronto ? 'bg-blue-100 text-[#0A146E]' : 'bg-gray-100 text-gray-500'}`}>
                             {jogs.length} jogadores
                           </span>
                         </div>

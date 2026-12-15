@@ -115,7 +115,7 @@ export function InscricaoTime() {
     <div className="min-h-screen bg-[#0f172a] flex flex-col items-center justify-center p-6 text-center">
       <div className="text-6xl mb-4">🏆</div>
       <h2 className="text-white text-2xl font-bold mb-2">{time.nome_time}</h2>
-      <p className="text-green-400 text-lg font-semibold mb-1">Inscrição confirmada!</p>
+      <p className="text-blue-400 text-lg font-semibold mb-1">Inscrição confirmada!</p>
       <p className="text-slate-400 text-sm mb-6">{jogadores.length} jogadores inscritos para o torneio</p>
       <div className="bg-slate-800 rounded-2xl border border-slate-700 w-full max-w-sm overflow-hidden mb-6">
         {jogadores.map((j, i) => (
@@ -123,7 +123,7 @@ export function InscricaoTime() {
             <span className="text-slate-500 text-xs w-5 text-center">{i + 1}</span>
             {j.numero && <span className="text-indigo-400 text-xs font-bold w-6 text-center">#{j.numero}</span>}
             <span className="flex-1 text-slate-200 text-sm">{j.nome}</span>
-            <span className="text-green-500 text-xs">✓</span>
+            <span className="text-blue-500 text-xs">✓</span>
           </div>
         ))}
       </div>
@@ -164,13 +164,13 @@ export function InscricaoTime() {
           {/* Barra de progresso */}
           <div className="mb-1 flex justify-between text-xs">
             <span className="text-slate-400">Jogadores inscritos</span>
-            <span className={`font-bold ${pronto ? 'text-green-400' : 'text-amber-400'}`}>
+            <span className={`font-bold ${pronto ? 'text-blue-400' : 'text-amber-400'}`}>
               {jogadores.length} / {time.max_jogadores}
             </span>
           </div>
           <div className="h-3 bg-slate-700 rounded-full overflow-hidden mb-2">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${pronto ? 'bg-green-500' : 'bg-amber-500'}`}
+              className={`h-full rounded-full transition-all duration-500 ${pronto ? 'bg-blue-500' : 'bg-amber-500'}`}
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -180,7 +180,7 @@ export function InscricaoTime() {
           </div>
 
           {pronto && (
-            <div className="mt-3 bg-green-900/30 border border-green-700/50 rounded-xl px-4 py-2.5 text-green-400 text-sm font-semibold text-center">
+            <div className="mt-3 bg-blue-900/30 border border-blue-700/50 rounded-xl px-4 py-2.5 text-blue-400 text-sm font-semibold text-center">
               ✅ Time pronto para a competição!
             </div>
           )}

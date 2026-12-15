@@ -245,9 +245,9 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
       <div className="flex items-center gap-1 mb-5 flex-wrap justify-center">
         {stepLabels.map((s,i)=>(
           <div key={i} className="flex items-center gap-1">
-            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border transition-all ${step===i+1?'bg-indigo-600 border-indigo-500 text-white':step>i+1?'bg-green-600 border-green-500 text-white':'bg-slate-800 border-slate-600 text-slate-400'}`}>{step>i+1?'✓':i+1}</div>
+            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border transition-all ${step===i+1?'bg-indigo-600 border-indigo-500 text-white':step>i+1?'bg-blue-600 border-blue-500 text-white':'bg-slate-800 border-slate-600 text-slate-400'}`}>{step>i+1?'✓':i+1}</div>
             <span className={`text-xs ${step>=i+1?'text-white':'text-slate-500'}`}>{s}</span>
-            {i<3&&<div className={`w-4 h-px ${step>i+1?'bg-green-600':'bg-slate-700'}`}/>}
+            {i<3&&<div className={`w-4 h-px ${step>i+1?'bg-blue-600':'bg-slate-700'}`}/>}
           </div>
         ))}
       </div>
@@ -333,15 +333,15 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
         {step===4&&(
           <div>
             {importedPlayers.length>0&&!preview&&(
-              <div className="bg-green-900/20 border border-green-700/40 rounded-xl px-4 py-2.5 mb-3 flex items-center justify-between">
-                <span className="text-green-400 text-sm">✅ {importedPlayers.length} jogadores importados</span>
+              <div className="bg-blue-900/20 border border-blue-700/40 rounded-xl px-4 py-2.5 mb-3 flex items-center justify-between">
+                <span className="text-blue-400 text-sm">✅ {importedPlayers.length} jogadores importados</span>
                 <button onClick={()=>setImportedPlayers([])} className="text-red-400 text-xs hover:text-red-300">Limpar</button>
               </div>
             )}
             {!preview?(
               <div>
                 {equipesCompletas.length>=2?(
-                  <button onClick={importarTudoInterclasses} className="w-full mb-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-900/30 border border-green-600/40 text-green-300 text-xs font-bold hover:bg-green-900/50 transition-colors">
+                  <button onClick={importarTudoInterclasses} className="w-full mb-3 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-900/30 border border-blue-600/40 text-blue-300 text-xs font-bold hover:bg-blue-900/50 transition-colors">
                     📥 Importar times e jogadores do Interclasses {EDICAO_PADRAO} ({equipesCompletas.reduce((s,e)=>s+e.alunos.length,0)} alunos em {equipesCompletas.length} times completos)
                   </button>
                 ):!!equipesInterclasses?.length&&(
@@ -352,8 +352,8 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
                 <div className="bg-slate-900 rounded-xl border border-slate-700 p-3 mb-3">
                   <div className="text-slate-300 text-xs font-semibold mb-1.5">📌 Formato (um por linha):</div>
                   <div className="font-mono text-xs text-slate-400 space-y-0.5">
-                    <div><span className="text-green-400">João Silva, Leões</span><span className="text-slate-600"> — vírgula</span></div>
-                    <div><span className="text-green-400">7 Maria Santos, Tigres</span><span className="text-slate-600"> — com número</span></div>
+                    <div><span className="text-blue-400">João Silva, Leões</span><span className="text-slate-600"> — vírgula</span></div>
+                    <div><span className="text-blue-400">7 Maria Santos, Tigres</span><span className="text-slate-600"> — com número</span></div>
                     <div><span className="text-yellow-400">Carlos Lima</span><span className="text-slate-600"> — sem time</span></div>
                   </div>
                 </div>
@@ -368,9 +368,9 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
             ):(
               <div>
                 {preview.found.length>0&&(
-                  <div className="bg-green-900/20 border border-green-700/40 rounded-xl p-3 mb-2">
-                    <div className="text-green-400 text-xs font-bold mb-1.5">✅ Times reconhecidos ({preview.found.length})</div>
-                    <div className="flex flex-wrap gap-1.5">{preview.found.map(n=>{const idx=teamNames.findIndex(t=>t.toLowerCase()===n.toLowerCase());return(<span key={n} className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-green-900/40 text-green-300 text-xs"><span className="w-2 h-2 rounded-full inline-block" style={{background:idx>=0?TEAM_COLORS[idx%TEAM_COLORS.length]:'#22C55E'}}/>{n}</span>);})}</div>
+                  <div className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-3 mb-2">
+                    <div className="text-blue-400 text-xs font-bold mb-1.5">✅ Times reconhecidos ({preview.found.length})</div>
+                    <div className="flex flex-wrap gap-1.5">{preview.found.map(n=>{const idx=teamNames.findIndex(t=>t.toLowerCase()===n.toLowerCase());return(<span key={n} className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-900/40 text-blue-300 text-xs"><span className="w-2 h-2 rounded-full inline-block" style={{background:idx>=0?TEAM_COLORS[idx%TEAM_COLORS.length]:'#3B82F6'}}/>{n}</span>);})}</div>
                   </div>
                 )}
                 {preview.notFound.length>0&&(
@@ -391,7 +391,7 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
                 </div>
                 <div className="flex gap-2">
                   <button onClick={()=>setPreview(null)} className="flex-1 py-2 rounded-xl border border-slate-600 text-slate-300 text-xs hover:bg-slate-700 transition-colors">← Editar</button>
-                  <button onClick={handleConfirmImport} className="flex-1 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-bold transition-colors">✅ Confirmar</button>
+                  <button onClick={handleConfirmImport} className="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">✅ Confirmar</button>
                 </div>
               </div>
             )}
@@ -406,7 +406,7 @@ function SetupWizard({onDone,onCancel}:SetupWizardProps){
         </button>
         {step<4
           ?<button onClick={()=>setStep(s=>s+1)} className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors">Próximo →</button>
-          :<button onClick={handleFinish} className="px-5 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-sm font-bold transition-colors">
+          :<button onClick={handleFinish} className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold transition-colors">
             {importedPlayers.length>0?`🚀 Iniciar com ${importedPlayers.length} jogadores`:'🚀 Iniciar Categoria'}
           </button>
         }
@@ -603,8 +603,8 @@ function HomeScreen({tournament,onSelectCategory,onAddCategory,onRename,onDelete
               {showInscricoes && (
                 <div className="border-t border-slate-700 p-4 space-y-3">
                   {/* Status geral */}
-                  <div className={`flex items-center justify-between rounded-xl px-4 py-2.5 ${todosPronte ? 'bg-green-900/30 border border-green-700/40' : 'bg-amber-900/20 border border-amber-700/30'}`}>
-                    <span className={`text-sm font-semibold ${todosPronte ? 'text-green-400' : 'text-amber-400'}`}>
+                  <div className={`flex items-center justify-between rounded-xl px-4 py-2.5 ${todosPronte ? 'bg-blue-900/30 border border-blue-700/40' : 'bg-amber-900/20 border border-amber-700/30'}`}>
+                    <span className={`text-sm font-semibold ${todosPronte ? 'text-blue-400' : 'text-amber-400'}`}>
                       {todosPronte ? '✅ Todos os times prontos! Pode iniciar.' : `⏳ Aguardando inscrições (mín. ${MIN_JOG} por time)`}
                     </span>
                     <button onClick={() => atualizarContagens(timesRegistro)} className="text-slate-500 hover:text-slate-300 text-xs">↻</button>
@@ -616,12 +616,12 @@ function HomeScreen({tournament,onSelectCategory,onAddCategory,onRename,onDelete
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-3 h-3 rounded-full flex-shrink-0" style={{background:t.cor}}/>
                         <span className="text-white text-sm font-medium flex-1">{t.nome_time}</span>
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${t.pronto ? 'bg-green-900/40 text-green-400' : 'bg-amber-900/30 text-amber-400'}`}>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${t.pronto ? 'bg-blue-900/40 text-blue-400' : 'bg-amber-900/30 text-amber-400'}`}>
                           {t.count}/{MAX_JOG} {t.pronto ? '✅' : '⏳'}
                         </span>
                       </div>
                       <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden mb-2">
-                        <div className={`h-full rounded-full transition-all ${t.pronto ? 'bg-green-500' : 'bg-amber-500'}`} style={{width:`${Math.min(100,(t.count/MAX_JOG)*100)}%`}}/>
+                        <div className={`h-full rounded-full transition-all ${t.pronto ? 'bg-blue-500' : 'bg-amber-500'}`} style={{width:`${Math.min(100,(t.count/MAX_JOG)*100)}%`}}/>
                       </div>
                       <div className="flex gap-2">
                         <button
@@ -772,7 +772,7 @@ function CategoryScreen({cat,tournName,onUpdate,onBack}:CategoryScreenProps){
         <div className="flex items-center justify-between bg-indigo-900/40 border border-indigo-700/50 rounded-xl px-4 py-2.5 mb-4 gap-3 flex-wrap">
           <span className="text-indigo-300 text-sm">Fase: <strong>{cat.phase==='groups'?'Grupos':cat.phase==='knockout'?'Eliminatória':cat.phase==='league'?'Liga':'Playoffs'}</strong></span>
           {cat.format==='groups_ko'&&cat.phase==='groups'&&allGroupsDone&&(
-            <button onClick={()=>{const adv:string[]=[];cat.groups?.forEach(g=>{const gst=calcSt(g.teams,cat.matches,g.name);if(gst[0])adv.push(gst[0].teamId);if(gst[1])adv.push(gst[1].teamId);});const koMs=genElim(adv,`${cat.id}_ko`);onUpdate({...cat,matches:[...cat.matches,...koMs],phase:'knockout'});}} className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-bold transition-colors">Avançar para Eliminatória →</button>
+            <button onClick={()=>{const adv:string[]=[];cat.groups?.forEach(g=>{const gst=calcSt(g.teams,cat.matches,g.name);if(gst[0])adv.push(gst[0].teamId);if(gst[1])adv.push(gst[1].teamId);});const koMs=genElim(adv,`${cat.id}_ko`);onUpdate({...cat,matches:[...cat.matches,...koMs],phase:'knockout'});}} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">Avançar para Eliminatória →</button>
           )}
           {cat.format==='league_playoffs'&&cat.phase==='league'&&allLeagueDone&&(
             <button onClick={()=>{const top=standings.slice(0,cat.playoffsN).map(s=>s.teamId);const poMs=genElim(top,`${cat.id}_po`);onUpdate({...cat,matches:[...cat.matches,...poMs],phase:'playoffs'});}} className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-colors">Avançar para Playoffs →</button>
@@ -783,7 +783,7 @@ function CategoryScreen({cat,tournName,onUpdate,onBack}:CategoryScreenProps){
         <div className="flex items-center justify-between bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 mb-4 gap-3 flex-wrap">
           <span className="text-white text-sm">🇨🇭 Rodada <strong>{cat.swissRound}</strong>/{swissMaxR}</span>
           {pending.length===0&&cat.swissRound<swissMaxR&&(<button onClick={()=>{const nm=genSwiss(cat.teams,cat.matches,cat.swissRound+1);onUpdate({...cat,matches:[...cat.matches,...nm],swissRound:cat.swissRound+1});}} className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-colors">Próxima Rodada →</button>)}
-          {cat.swissRound>=swissMaxR&&pending.length===0&&<span className="text-green-400 text-xs font-semibold">✅ Concluído</span>}
+          {cat.swissRound>=swissMaxR&&pending.length===0&&<span className="text-blue-400 text-xs font-semibold">✅ Concluído</span>}
         </div>
       )}
 
@@ -821,12 +821,12 @@ function MCard({match:m,getTeam,isEditing,scoreA,scoreB,onSetA,onSetB,onEdit,onS
         <div className="flex-1 flex items-center gap-2 justify-end min-w-0"><span className={`text-sm truncate ${wA?'text-white font-semibold':'text-slate-400'}`}>{ta.name}</span><div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{background:ta.color}}/></div>
         <div className="flex-shrink-0 flex items-center gap-1.5 min-w-[60px] justify-center">
           {isEditing?(<><input type="number" min={0} max={99} value={scoreA} onChange={e=>onSetA(e.target.value)} className="w-11 text-center bg-slate-900 border border-indigo-500 rounded-lg py-1 text-white text-lg font-bold focus:outline-none" autoFocus/><span className="text-slate-500">×</span><input type="number" min={0} max={99} value={scoreB} onChange={e=>onSetB(e.target.value)} className="w-11 text-center bg-slate-900 border border-indigo-500 rounded-lg py-1 text-white text-lg font-bold focus:outline-none"/></>)
-          :m.played?(<><span className={`text-lg font-bold ${wA?'text-green-400':'text-white'}`}>{m.sA}</span><span className="text-slate-600 text-sm">–</span><span className={`text-lg font-bold ${wB?'text-green-400':'text-white'}`}>{m.sB}</span></>)
+          :m.played?(<><span className={`text-lg font-bold ${wA?'text-blue-400':'text-white'}`}>{m.sA}</span><span className="text-slate-600 text-sm">–</span><span className={`text-lg font-bold ${wB?'text-blue-400':'text-white'}`}>{m.sB}</span></>)
           :<span className="text-slate-600 text-xs">vs</span>}
         </div>
         <div className="flex-1 flex items-center gap-2 min-w-0"><div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{background:tb.color}}/><span className={`text-sm truncate ${wB?'text-white font-semibold':'text-slate-400'}`}>{tb.name}</span></div>
         {!readonly&&(<div className="flex-shrink-0 flex gap-1.5">
-          {isEditing?(<><button onClick={onSave} className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-bold transition-colors">✓</button><button onClick={onCancel} className="px-2.5 py-1.5 rounded-lg border border-slate-600 text-slate-400 text-xs hover:bg-slate-700 transition-colors">✕</button></>)
+          {isEditing?(<><button onClick={onSave} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">✓</button><button onClick={onCancel} className="px-2.5 py-1.5 rounded-lg border border-slate-600 text-slate-400 text-xs hover:bg-slate-700 transition-colors">✕</button></>)
           :<button onClick={onEdit} className="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-300 text-xs hover:bg-slate-700 transition-colors">{m.played?'✎':'Placar'}</button>}
         </div>)}
       </div>
@@ -847,7 +847,7 @@ function StTable({standings,getTeam}:{standings:Standing[];getTeam:(id:string|nu
           <span className="text-slate-400 text-xs">{i<3?medals[i]:i+1}</span>
           <div className="flex items-center gap-2 min-w-0 overflow-hidden"><div className="w-2 h-2 rounded-full flex-shrink-0" style={{background:t.color}}/><span className={`truncate text-xs ${i===0?'text-white font-semibold':'text-slate-300'}`}>{t.name}</span></div>
           <span className="text-center text-slate-400 text-xs">{st.J}</span><span className="text-center text-slate-400 text-xs">{st.V}</span><span className="text-center text-slate-400 text-xs">{st.E}</span><span className="text-center text-slate-400 text-xs">{st.D}</span>
-          <span className={`text-center text-xs ${st.SG>0?'text-green-400':st.SG<0?'text-red-400':'text-slate-400'}`}>{st.SG>0?'+':''}{st.SG}</span>
+          <span className={`text-center text-xs ${st.SG>0?'text-blue-400':st.SG<0?'text-red-400':'text-slate-400'}`}>{st.SG>0?'+':''}{st.SG}</span>
           <span className="text-center text-slate-400 text-xs">{st.GP}:{st.GC}</span>
           <span className={`text-center font-bold text-sm ${i===0?'text-indigo-400':'text-white'}`}>{st.P}</span>
         </div>);})}
@@ -865,10 +865,10 @@ function BracketTab({matches,getTeam}:{matches:Match[];getTeam:(id:string|null)=
           {rms.map(m=>{const ta=m.teamA?getTeam(m.teamA):null,tb=m.teamB?getTeam(m.teamB):null;const wA=m.played&&(m.sA??0)>(m.sB??0),wB=m.played&&(m.sB??0)>(m.sA??0);return(
             <div key={m.id} className="w-44 border border-slate-700 rounded-xl overflow-hidden bg-slate-800">
               {[{t:ta,s:m.sA,w:wA},{t:tb,s:m.sB,w:wB}].map((side,si)=>(
-                <div key={si} className={`flex items-center gap-2 px-2.5 py-2 text-xs ${si===0?'border-b border-slate-700':''} ${side.w?'bg-green-900/30':''}`}>
+                <div key={si} className={`flex items-center gap-2 px-2.5 py-2 text-xs ${si===0?'border-b border-slate-700':''} ${side.w?'bg-blue-900/30':''}`}>
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{background:side.t?.color??'#4b5563'}}/>
-                  <span className={`flex-1 truncate ${side.t?(side.w?'text-green-400 font-semibold':'text-slate-300'):'text-slate-600'}`}>{side.t?.name??'A definir'}</span>
-                  {m.played&&side.s!==null&&<span className={`font-bold text-sm flex-shrink-0 ${side.w?'text-green-400':'text-slate-500'}`}>{side.s}</span>}
+                  <span className={`flex-1 truncate ${side.t?(side.w?'text-blue-400 font-semibold':'text-slate-300'):'text-slate-600'}`}>{side.t?.name??'A definir'}</span>
+                  {m.played&&side.s!==null&&<span className={`font-bold text-sm flex-shrink-0 ${side.w?'text-blue-400':'text-slate-500'}`}>{side.s}</span>}
                 </div>))}
             </div>);})}
         </div></div>);})}
@@ -883,11 +883,11 @@ function GroupsTab({groups,matches,getTeam}:{groups:Group[];matches:Match[];getT
         <div key={g.name} className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
           <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-700"><span className="text-indigo-400 font-semibold text-sm">Grupo {g.name}</span></div>
           {gst.map((st,i)=>{const t=getTeam(st.teamId);if(!t)return null;return(
-            <div key={st.teamId} className={`flex items-center gap-2 px-4 py-2.5 text-sm ${i<gst.length-1?'border-b border-slate-700':''} ${i<2?'bg-green-900/10':''}`}>
+            <div key={st.teamId} className={`flex items-center gap-2 px-4 py-2.5 text-sm ${i<gst.length-1?'border-b border-slate-700':''} ${i<2?'bg-blue-900/10':''}`}>
               <span className="text-slate-500 text-xs w-4">{i+1}</span><div className="w-2 h-2 rounded-full flex-shrink-0" style={{background:t.color}}/>
               <span className="flex-1 text-slate-300 truncate text-xs">{t.name}</span><span className="text-slate-500 text-xs">{st.V}V {st.E}E</span>
-              <span className={`font-bold text-sm ${i<2?'text-green-400':'text-white'}`}>{st.P}pts</span>
-              {i<2&&<span className="text-green-400 text-xs">↑</span>}
+              <span className={`font-bold text-sm ${i<2?'text-blue-400':'text-white'}`}>{st.P}pts</span>
+              {i<2&&<span className="text-blue-400 text-xs">↑</span>}
             </div>);})}
         </div>);})}
     </div>
@@ -942,10 +942,10 @@ function PlayersTab({cat,onUpdate}:{cat:Category;onUpdate:(c:Category)=>void}){
           </div>
         )
       )}
-      {view==='import'&&(done?(<div className="text-center py-12"><div className="text-4xl mb-2">✅</div><div className="text-green-400 font-bold">Importados!</div></div>):!preview?(
+      {view==='import'&&(done?(<div className="text-center py-12"><div className="text-4xl mb-2">✅</div><div className="text-blue-400 font-bold">Importados!</div></div>):!preview?(
         <div>
           <div className="bg-slate-900 rounded-xl border border-slate-700 p-3 mb-3 text-xs font-mono text-slate-400 space-y-0.5">
-            <div><span className="text-green-400">João Silva, Leões</span></div><div><span className="text-green-400">7 Maria, Tigres</span></div><div><span className="text-yellow-400">Carlos Lima</span><span className="text-slate-600"> — sem time</span></div>
+            <div><span className="text-blue-400">João Silva, Leões</span></div><div><span className="text-blue-400">7 Maria, Tigres</span></div><div><span className="text-yellow-400">Carlos Lima</span><span className="text-slate-600"> — sem time</span></div>
           </div>
           <textarea value={importText} onChange={e=>setImportText(e.target.value)} className="w-full h-40 bg-slate-900 border border-slate-600 rounded-xl p-3 text-white text-sm font-mono focus:outline-none focus:border-indigo-500 resize-none placeholder-slate-600" placeholder="João Silva, Leões | Maria Santos, Tigres | Pedro Alves, Falcões"/>
           <div className="flex justify-between items-center mt-2">
@@ -955,10 +955,10 @@ function PlayersTab({cat,onUpdate}:{cat:Category;onUpdate:(c:Category)=>void}){
         </div>
       ):(
         <div>
-          {preview.found.length>0&&(<div className="bg-green-900/20 border border-green-700/40 rounded-xl p-3 mb-2"><div className="text-green-400 text-xs font-bold mb-1.5">✅ Times reconhecidos</div><div className="flex flex-wrap gap-1">{preview.found.map(n=>{const t=cat.teams.find(t=>t.name.toLowerCase()===n.toLowerCase());return<span key={n} className="flex items-center gap-1 px-2 py-0.5 rounded bg-green-900/40 text-green-300 text-xs"><span className="w-1.5 h-1.5 rounded-full inline-block" style={{background:t?.color??'#22C55E'}}/>{n}</span>;})}</div></div>)}
+          {preview.found.length>0&&(<div className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-3 mb-2"><div className="text-blue-400 text-xs font-bold mb-1.5">✅ Times reconhecidos</div><div className="flex flex-wrap gap-1">{preview.found.map(n=>{const t=cat.teams.find(t=>t.name.toLowerCase()===n.toLowerCase());return<span key={n} className="flex items-center gap-1 px-2 py-0.5 rounded bg-blue-900/40 text-blue-300 text-xs"><span className="w-1.5 h-1.5 rounded-full inline-block" style={{background:t?.color??'#3B82F6'}}/>{n}</span>;})}</div></div>)}
           {preview.notFound.length>0&&(<div className="bg-yellow-900/20 border border-yellow-700/40 rounded-xl p-3 mb-2"><div className="text-yellow-400 text-xs font-bold mb-1.5">⚠️ Não encontrados</div>{preview.notFound.map(n=>(<label key={n} className="flex items-center gap-2 mb-1 cursor-pointer"><input type="checkbox" checked={createMissing[n]??true} onChange={e=>setCreateMissing(p=>({...p,[n]:e.target.checked}))} className="w-3.5 h-3.5 accent-indigo-500"/><span className="text-yellow-200 text-xs">{n}</span><span className="text-yellow-600 text-xs">{createMissing[n]?'→ criar':'→ sem time'}</span></label>))}</div>)}
           <div className="bg-slate-900 rounded-xl p-3 mb-3 border border-slate-700"><div className="text-slate-400 text-xs mb-1">{preview.parsed.length} jogadores</div><div className="flex flex-wrap gap-1">{preview.parsed.map((p,i)=><span key={i} className="text-xs text-slate-300 bg-slate-800 px-2 py-0.5 rounded-full">{p.number?`#${p.number} `:''}{p.name}</span>)}</div></div>
-          <div className="flex gap-2"><button onClick={()=>setPreview(null)} className="flex-1 py-2 rounded-xl border border-slate-600 text-slate-300 text-xs hover:bg-slate-700 transition-colors">← Editar</button><button onClick={handleConfirm} className="flex-1 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-bold transition-colors">✅ Confirmar</button></div>
+          <div className="flex gap-2"><button onClick={()=>setPreview(null)} className="flex-1 py-2 rounded-xl border border-slate-600 text-slate-300 text-xs hover:bg-slate-700 transition-colors">← Editar</button><button onClick={handleConfirm} className="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">✅ Confirmar</button></div>
         </div>
       ))}
     </div>

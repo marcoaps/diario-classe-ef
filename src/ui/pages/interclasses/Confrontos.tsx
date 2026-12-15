@@ -809,7 +809,7 @@ export function Classificacao({ standings, adapter, jogos, compacto, destacarTop
               const lider = i === 0 && s.J > 0;
               const classifica = !lider && destacarTopN != null && i < destacarTopN;
               return (
-                <tr key={s.equipe} className={cn('border-b border-gray-50 last:border-0', lider && 'bg-yellow-50', classifica && 'bg-green-50')}>
+                <tr key={s.equipe} className={cn('border-b border-gray-50 last:border-0', lider && 'bg-yellow-50', classifica && 'bg-blue-50')}>
                   <td className={cn(py, 'px-3 font-medium text-on-surface')}>
                     <div className="flex items-center gap-1.5">
                       <span className="text-gray-400 w-4 flex-shrink-0">{i + 1}.</span>
@@ -829,7 +829,7 @@ export function Classificacao({ standings, adapter, jogos, compacto, destacarTop
                       {formaRecente(s.equipe, jogos, adapter).map((r, idx) => (
                         <span key={idx} className={cn(
                           'rounded-full flex-shrink-0', dot,
-                          r === 'V' ? 'bg-green-500' : r === 'D' ? 'bg-red-400' : 'bg-gray-300'
+                          r === 'V' ? 'bg-[#10289E]' : r === 'D' ? 'bg-red-400' : 'bg-gray-300'
                         )} title={r === 'V' ? 'Vitória' : r === 'D' ? 'Derrota' : 'Empate'} />
                       ))}
                     </div>
