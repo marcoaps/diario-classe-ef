@@ -653,7 +653,7 @@ export function Dashboard() {
         {/* Navbar do sistema */}
         <nav aria-label="Navegação principal" className="relative flex items-center gap-3 px-5 py-2.5 bg-black/15 border-b border-white/10">
           <span className="shrink-0 text-xs font-extrabold tracking-wide whitespace-nowrap">
-            SAS <span className="text-[#E11D2E] bg-white rounded-full px-1 mx-0.5" aria-hidden>•</span> Gestão Docente
+            Gestão Docente
           </span>
           <div className="ml-auto flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_LINKS.map(l => (
