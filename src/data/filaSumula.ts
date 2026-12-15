@@ -39,6 +39,17 @@ export async function lerSumulaRemota(jogoId: string): Promise<Sumula | null> {
   return data.dados as Sumula;
 }
 
+// Súmulas de vários jogos de uma vez (para artilharia/disciplina do campeonato
+// inteiro) — só o que já está sincronizado no banco; chaveado por jogo_id.
+export async function lerSumulasRemotas(jogoIds: string[]): Promise<Record<string, Sumula>> {
+  if (jogoIds.length === 0) return {};
+  const { data, error } = await supabase.from('interclasses_sumulas').select('jogo_id, dados').in('jogo_id', jogoIds);
+  if (error || !data) return {};
+  const out: Record<string, Sumula> = {};
+  for (const row of data) out[row.jogo_id as string] = row.dados as Sumula;
+  return out;
+}
+
 async function gravarRemoto(s: Sumula): Promise<void> {
   const { error } = await supabase.from('interclasses_sumulas')
     .upsert({ jogo_id: s.jogoId, dados: s, atualizado_em: new Date(s.atualizadoEm).toISOString() });

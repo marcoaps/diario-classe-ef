@@ -3,7 +3,7 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CheckSquare, GraduationCap,
   CalendarSearch, CalendarRange, BarChart3, QrCode, ClipboardList, CalendarDays,
-  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio, MessageSquareText
+  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio, MessageSquareText, Trophy
 } from 'lucide-react';
 import { aoMudarFila, listarFila, sincronizarFila } from '../data/filaChamada';
 import { sincronizarSumulas } from '../data/filaSumula';
@@ -52,6 +52,7 @@ const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [
     titulo: 'Quadra',
     itens: [
       { to: '/rodizio', icon: <Crown className="w-5 h-5" />, label: 'Rodízio de Futsal' },
+      { to: '/torneio', icon: <Trophy className="w-5 h-5" />, label: 'Torneios / Interclasses' },
     ],
   },
 ];

@@ -20,6 +20,9 @@ import { SumulaVirtual } from './SumulaVirtual';
 import { ErroSumula } from './ErroSumula';
 import { CANAL_SUMULA, urlSumulaJanela, type MsgSumula } from './comunicacaoSumula';
 import { baixarConfrontosWord, type BlocoConfrontoWord } from './exportarConfrontosWord';
+import { lerSumulasRemotas } from '../../../data/filaSumula';
+import type { Sumula } from '../../../domain/sumulaFutsal';
+import { calcularArtilharia, calcularDisciplina, AMARELOS_PARA_SUSPENSAO_SUGERIDA } from '../../../domain/interclassesRanking';
 
 const EDICAO = '2026';
 const CATEGORIAS = [...ANOS_ESCOLARES, FINAIS];
@@ -79,7 +82,7 @@ export function Confrontos({ modalidade, inscricoes }: Props) {
   const [jogos, setJogos] = useState<Jogo[]>([]);
   const [loading, setLoading] = useState(true);
   const [criandoCampeonato, setCriandoCampeonato] = useState(false);
-  const [aba, setAba] = useState<'jogos' | 'classificacao' | 'grupos' | 'chave'>('jogos');
+  const [aba, setAba] = useState<'jogos' | 'classificacao' | 'grupos' | 'chave' | 'ranking'>('jogos');
   const [jogoSumula, setJogoSumula] = useState<Jogo | null>(null);
   // Súmula virtual (gols/faltas/cartões por toque) só no futsal por enquanto.
   const abrirSumula = modalidade === 'futsal' ? setJogoSumula : undefined;
@@ -337,6 +340,27 @@ export function Confrontos({ modalidade, inscricoes }: Props) {
 
   const jogosPendentes = jogos.filter(j => !j.jogado && !j.isBye && j.equipeA && j.equipeB);
   const jogosJogados = jogos.filter(j => j.jogado && !j.isBye && j.equipeA && j.equipeB);
+
+  // Artilharia e disciplina (cartões): só existe súmula virtual no Futsal, e só
+  // vale a pena buscar quando a pessoa abre a aba (evita ida ao banco à toa).
+  const [sumulas, setSumulas] = useState<Record<string, Sumula>>({});
+  const [carregandoRanking, setCarregandoRanking] = useState(false);
+  const idsJogosJogados = jogosJogados.map(j => j.id).join(',');
+  useEffect(() => {
+    if (modalidade !== 'futsal' || aba !== 'ranking' || !idsJogosJogados) return;
+    let cancelado = false;
+    setCarregandoRanking(true);
+    lerSumulasRemotas(idsJogosJogados.split(','))
+      .then(r => { if (!cancelado) setSumulas(r); })
+      .finally(() => { if (!cancelado) setCarregandoRanking(false); });
+    return () => { cancelado = true; };
+  }, [modalidade, aba, idsJogosJogados]);
+  const jogosComSumula = useMemo(
+    () => jogosJogados.map(jogo => ({ jogo, sumula: sumulas[jogo.id] ?? null })),
+    [jogosJogados, sumulas]
+  );
+  const artilharia = useMemo(() => calcularArtilharia(jogosComSumula), [jogosComSumula]);
+  const disciplina = useMemo(() => calcularDisciplina(jogosComSumula), [jogosComSumula]);
   const grupos = Array.from(new Set(jogos.map(j => j.grupo).filter(Boolean))) as string[];
   const gruposCompletos = campeonato?.formato === 'groups_ko' && campeonato.fase === 'groups' && grupos.length > 0 &&
     jogos.filter(j => j.grupo).every(j => j.jogado);
@@ -355,8 +379,9 @@ export function Confrontos({ modalidade, inscricoes }: Props) {
     const t: { id: typeof aba; label: string }[] = [{ id: 'jogos', label: 'Jogos' }, { id: 'classificacao', label: 'Classificação' }];
     if (campeonato?.formato === 'groups_ko' && temMaisDeUmGrupo) t.push({ id: 'grupos', label: 'Grupos' });
     if (temChave) t.push({ id: 'chave', label: 'Chave' });
+    if (modalidade === 'futsal' && jogosJogados.length > 0) t.push({ id: 'ranking', label: 'Artilharia e cartões' });
     return t;
-  }, [campeonato, temChave, temMaisDeUmGrupo]);
+  }, [campeonato, temChave, temMaisDeUmGrupo, modalidade, jogosJogados.length]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -461,6 +486,16 @@ export function Confrontos({ modalidade, inscricoes }: Props) {
           )}
 
           {aba === 'chave' && <Chave jogos={jogos} adapter={adapter} onLancar={lancarPlacar} onSumula={abrirSumula} onSumulaJanela={abrirSumulaJanela} />}
+
+          {aba === 'ranking' && (
+            <RankingArtilhariaDisciplina
+              carregando={carregandoRanking}
+              totalJogosComSumula={jogosComSumula.filter(j => j.sumula).length}
+              totalJogosJogados={jogosJogados.length}
+              artilharia={artilharia}
+              disciplina={disciplina}
+            />
+          )}
         </div>
       )}
       {jogoSumula && jogoSumula.equipeA && jogoSumula.equipeB && (
@@ -843,6 +878,109 @@ export function Classificacao({ standings, adapter, jogos, compacto, destacarTop
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+function RankingArtilhariaDisciplina({ carregando, totalJogosComSumula, totalJogosJogados, artilharia, disciplina }: {
+  carregando: boolean;
+  totalJogosComSumula: number;
+  totalJogosJogados: number;
+  artilharia: ReturnType<typeof calcularArtilharia>;
+  disciplina: ReturnType<typeof calcularDisciplina>;
+}) {
+  if (carregando) {
+    return (
+      <div className="flex gap-2 items-center justify-center py-10 text-gray-500 text-sm">
+        <Loader2 className="w-4 h-4 animate-spin" /> Carregando súmulas...
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      {totalJogosComSumula < totalJogosJogados && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-800">
+          ⚠️ {totalJogosComSumula} de {totalJogosJogados} jogos encerrados têm súmula virtual salva no banco. Jogos sem súmula (placar lançado direto) não entram nesta contagem.
+        </div>
+      )}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 text-sm font-bold text-gray-700">⚽ Artilharia</div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-left text-gray-500 border-b border-gray-100">
+                <th className="py-2 px-3 font-semibold">Jogador(a)</th>
+                <th className="py-2 px-3 font-semibold">Equipe</th>
+                <th className="py-2 px-2 font-semibold text-center">Gols</th>
+              </tr>
+            </thead>
+            <tbody>
+              {artilharia.slice(0, 15).map((a, i) => (
+                <tr key={`${a.equipe}|${a.nome}`} className="border-b border-gray-50 last:border-0">
+                  <td className="py-2 px-3 font-medium text-on-surface">
+                    <span className="text-gray-400 w-4 inline-block">{i + 1}.</span> {a.nome}
+                  </td>
+                  <td className="py-2 px-3 text-gray-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: corDaEquipe(a.equipe) }} />
+                      {a.equipe}
+                    </span>
+                  </td>
+                  <td className="py-2 px-2 text-center font-bold">{a.gols}</td>
+                </tr>
+              ))}
+              {artilharia.length === 0 && (
+                <tr><td colSpan={3} className="text-center text-gray-400 py-6">Nenhum gol registrado na súmula virtual ainda.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 text-sm font-bold text-gray-700">🟨🟥 Disciplina</div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-left text-gray-500 border-b border-gray-100">
+                <th className="py-2 px-3 font-semibold">Jogador(a)</th>
+                <th className="py-2 px-3 font-semibold">Equipe</th>
+                <th className="py-2 px-2 font-semibold text-center">🟨</th>
+                <th className="py-2 px-2 font-semibold text-center">🟥</th>
+                <th className="py-2 px-3 font-semibold">Aviso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {disciplina.map(d => (
+                <tr key={`${d.equipe}|${d.nome}`} className={cn('border-b border-gray-50 last:border-0', d.suspensoSugerido && 'bg-red-50')}>
+                  <td className="py-2 px-3 font-medium text-on-surface">{d.nome}</td>
+                  <td className="py-2 px-3 text-gray-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: corDaEquipe(d.equipe) }} />
+                      {d.equipe}
+                    </span>
+                  </td>
+                  <td className="py-2 px-2 text-center font-bold">{d.amarelos}</td>
+                  <td className="py-2 px-2 text-center font-bold text-red-600">{d.vermelhos}</td>
+                  <td className="py-2 px-3">
+                    {d.suspensoSugerido && (
+                      <span className="text-[11px] font-bold text-red-700">
+                        ⚠️ Suspensão sugerida{d.vermelhos > 0 ? ' (cartão vermelho)' : ` (${AMARELOS_PARA_SUSPENSAO_SUGERIDA}+ amarelos)`}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {disciplina.length === 0 && (
+                <tr><td colSpan={5} className="text-center text-gray-400 py-6">Nenhum cartão registrado na súmula virtual ainda.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p className="text-[11px] text-gray-400 px-1">
+        Suspensão é só um aviso visual, calculado pelos cartões já lançados nas súmulas deste campeonato — o app não impede ninguém de jogar sozinho; a decisão é do professor.
+      </p>
     </div>
   );
 }
