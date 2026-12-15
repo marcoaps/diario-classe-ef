@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"C:\\Users\\marco\\Downloads\\Dário Digital Educação Física\\Administrativo IOP\\e.e.instituto-odilon-pratagi\\diario-classe-ef\" && git add -A && (git diff --cached --quiet || git commit -m \"Atualização automática (Claude Code) — $(date '+%Y-%m-%d %H:%M:%S')\") && git push",
+            "command": "cd \"C:\\Users\\marco\\Downloads\\Dário Digital Educação Física\\Administrativo IOP\\e.e.instituto-odilon-pratagi\\diario-classe-ef\" 2>/dev/null || exit 0; git add -A && (git diff --cached --quiet || git commit -m \"Atualização automática (Claude Code) — $(date '+%Y-%m-%d %H:%M:%S')\") && git push",
             "timeout": 30,
             "statusMessage": "Publicando alterações (git push automático)..."
           }
