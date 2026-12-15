@@ -599,7 +599,7 @@ export function ResponderProva() {
                   <button key={qq.id} onClick={() => setQuestaoAtual(i)}
                     className={`w-10 h-10 rounded-xl text-sm font-black transition-all ${
                       i === questaoAtual ? 'bg-[#10289E] text-white scale-110 shadow-md shadow-blue-200'
-                        : questaoRespondida(qq) ? 'bg-green-100 border-2 border-green-400 text-green-700'
+                        : questaoRespondida(qq) ? 'bg-blue-100 border-2 border-blue-400 text-[#0A146E]'
                         : 'bg-gray-100 border-2 border-gray-200 text-gray-500 hover:bg-[#EFF6FF] hover:border-[#93C5FD]'
                     }`}>
                     {i + 1}
@@ -743,7 +743,7 @@ export function ResponderProva() {
               ref={i === questaoAtual ? (el => el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })) : undefined}
               className={`w-8 h-8 rounded-lg text-xs font-black shrink-0 transition-all border ${
                 i === questaoAtual ? 'bg-[#10289E] border-[#10289E] text-white'
-                  : questaoRespondida(qq) ? 'bg-green-100 border-green-400 text-green-700'
+                  : questaoRespondida(qq) ? 'bg-blue-100 border-blue-400 text-[#0A146E]'
                   : 'bg-gray-100 border-gray-200 text-gray-500'
               }`}>
               {i + 1}
@@ -775,9 +775,9 @@ export function ResponderProva() {
       <div className="w-full max-w-lg flex flex-col gap-4 pt-4 lg:pt-0">
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-7 text-center">
           <div className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5 ${
-            nota !== null && nota >= NOTA_APROVACAO ? 'bg-green-100 border-4 border-green-300' : 'bg-red-100 border-4 border-red-300'
+            nota !== null && nota >= NOTA_APROVACAO ? 'bg-blue-100 border-4 border-blue-300' : 'bg-red-100 border-4 border-red-300'
           }`}>
-            <CheckCircle className={`w-14 h-14 ${nota !== null && nota >= NOTA_APROVACAO ? 'text-green-500' : 'text-red-500'}`} />
+            <CheckCircle className={`w-14 h-14 ${nota !== null && nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-500'}`} />
           </div>
 
           <p className="text-gray-400 text-base mb-1">Avaliação enviada com sucesso!</p>
@@ -788,13 +788,13 @@ export function ResponderProva() {
           </p>
 
           {nota !== null && (
-            <div className={`rounded-2xl p-7 mb-5 border-2 ${nota >= NOTA_APROVACAO ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className={`rounded-2xl p-7 mb-5 border-2 ${nota >= NOTA_APROVACAO ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200'}`}>
               <p className="text-gray-500 text-base mb-2">Nota final</p>
-              <p className={`text-8xl font-black mb-3 ${nota >= NOTA_APROVACAO ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-8xl font-black mb-3 ${nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-600'}`}>
                 {nota.toFixed(1)}
               </p>
               <div className="h-3 bg-gray-200 rounded-full overflow-hidden mb-3">
-                <div className={`h-full rounded-full ${nota >= NOTA_APROVACAO ? 'bg-green-500' : 'bg-red-500'}`}
+                <div className={`h-full rounded-full ${nota >= NOTA_APROVACAO ? 'bg-[#10289E]' : 'bg-red-500'}`}
                   style={{ width: `${nota * 10}%` }} />
               </div>
               {desconto && (
@@ -804,7 +804,7 @@ export function ResponderProva() {
                   <p>Nota final com desconto: {formatarNota1(nota)}</p>
                 </div>
               )}
-              <p className={`text-lg font-black ${nota >= NOTA_APROVACAO ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-lg font-black ${nota >= NOTA_APROVACAO ? 'text-[#10289E]' : 'text-red-600'}`}>
                 {nota >= NOTA_MAXIMA_PROVA ? '🏆 Nota máxima! Parabéns!'
                   : nota >= NOTA_APROVACAO ? '✓ Aprovado'
                   : (tentativaAtual !== null && tentativaAtual < MAX_TENTATIVAS ? '⚠ Abaixo de 7,0 (nota para aprovação) — você pode refazer' : '⚠ Abaixo de 7,0 (nota para aprovação)')}
@@ -858,19 +858,19 @@ export function ResponderProva() {
 
               return (
                 <div key={i} className={`rounded-2xl p-4 border-2 ${
-                  c.percentual >= 70 ? 'bg-green-50 border-green-200'
+                  c.percentual >= 70 ? 'bg-blue-50 border-blue-200'
                     : c.percentual >= 40 ? 'bg-yellow-50 border-yellow-200'
                     : 'bg-red-50 border-red-200'
                 }`}>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-gray-600 text-sm font-black">{label}</p>
                     <span className={`font-black text-base ${
-                      c.percentual >= 70 ? 'text-green-600' : c.percentual >= 40 ? 'text-yellow-600' : 'text-red-600'
+                      c.percentual >= 70 ? 'text-[#10289E]' : c.percentual >= 40 ? 'text-yellow-600' : 'text-red-600'
                     }`}>{c.pontos_obtidos.toFixed(1)}/{c.pontos_total} pts</span>
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full overflow-hidden mb-2">
                     <div className={`h-full rounded-full ${
-                      c.percentual >= 70 ? 'bg-green-500' : c.percentual >= 40 ? 'bg-yellow-500' : 'bg-red-500'
+                      c.percentual >= 70 ? 'bg-[#10289E]' : c.percentual >= 40 ? 'bg-yellow-500' : 'bg-red-500'
                     }`} style={{ width: `${c.percentual}%` }} />
                   </div>
                   <p className="text-gray-600 text-sm italic">💬 {c.justificativa}</p>
