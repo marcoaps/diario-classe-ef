@@ -18,16 +18,16 @@ const COR = {
   trave: '#D32F2F',
   rede: '#CFD8DC',
   jogador: '#1E63B5',
-  goleiro: '#2E9E4F',
+  goleiro: '#0A146E',
   texto: '#1F2937',
   cota: '#374151',
 };
 
 type Destaque = 'area6' | 'linha9' | 'linha7' | 'gol' | 'central' | 'lateral' | 'fundo' | 'substituicao' | null;
 
-// Jogador desenhado como bolinha: atacante (azul), defensor (vermelho), goleiro (verde) ou neutro (cinza).
+// Jogador desenhado como bolinha: atacante (azul), defensor (vermelho), goleiro (azul-marinho) ou neutro (cinza).
 interface Marcador { x: number; y: number; tipo: 'atq' | 'def' | 'gol' | 'neutro' }
-const COR_MARCADOR: Record<Marcador['tipo'], string> = { atq: '#1E63B5', def: '#D32F2F', gol: '#2E9E4F', neutro: '#6B7280' };
+const COR_MARCADOR: Record<Marcador['tipo'], string> = { atq: '#1E63B5', def: '#D32F2F', gol: '#0A146E', neutro: '#6B7280' };
 
 function desenharMarcadores(marcadores: Marcador[]): string {
   return marcadores
