@@ -14,7 +14,6 @@ import { CardCalendarioHoje } from './CardCalendarioHoje';
 import { turnoDaTurma } from '../../domain/turmasEf';
 
 const LOGO_URL = "https://i.imgur.com/3t5GEnQ.jpeg";
-const LOGO_IOP = "/Logo_IOP.png";
 
 function extractYear(name: string): number {
   const match = name.match(/^(\d+)/);
@@ -673,13 +672,8 @@ export function Dashboard() {
         </nav>
 
         <div className="relative flex items-center gap-3 px-5 pt-5">
-          <div className="bg-white p-0.5 rounded-full ring-2 ring-white/80 shadow-md shrink-0">
-            <div className="w-11 h-11 rounded-full overflow-hidden bg-white flex items-center justify-center">
-              <img src={LOGO_IOP} alt="IOP" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-            </div>
-          </div>
           <div className="flex-1 min-w-0">
-            <p className="font-extrabold text-[14px] leading-tight truncate">Instituto Odilon Pratagi</p>
+            <p className="font-extrabold text-base leading-tight truncate">Instituto Odilon Pratagi</p>
             <p className="text-xs text-blue-200 truncate">Escola Estadual · Brasiléia – AC</p>
           </div>
           <span className="shrink-0 bg-[#E11D2E] text-white font-semibold px-3 py-1 rounded-full shadow-sm text-xs tabular-nums">

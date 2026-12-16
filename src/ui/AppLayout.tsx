@@ -110,23 +110,23 @@ export function AppLayout() {
         </div>
       )}
       {/* Header */}
-      <header className="flex-shrink-0 h-20 bg-surface z-50 sticky top-0 shadow-sm border-b border-outline-variant">
+      <header className="flex-shrink-0 h-16 bg-surface z-50 sticky top-0 shadow-sm border-b border-outline-variant">
         <div className={cn("h-full mx-auto w-full flex items-center px-margin-mobile", colunaLarga)}>
           <NavLink to="/" aria-label="Ir para a página inicial" className="flex items-center gap-2.5 pl-5 pr-2 min-w-0">
             <img
               src={LOGO_URL}
               alt=""
-              width={53}
-              height={60}
-              className="h-[60px] w-auto flex-shrink-0"
+              width={31}
+              height={40}
+              className="h-10 w-auto flex-shrink-0"
             />
             <span className="font-bold text-xl text-primary truncate">Di&#225;rio de Classe EF</span>
           </NavLink>
-          {/* Sempre visível, em qualquer aba */}
+          {/* Só em tela larga: no celular a barra de baixo já tem "Início" e o botão cortava o nome do app */}
           <NavLink
             to="/"
             end
-            className="ml-auto shrink-0 flex items-center gap-1.5 h-11 px-3.5 rounded-full text-sm font-bold bg-[#10289E] text-white shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#10289E]"
+            className="ml-auto shrink-0 hidden sm:flex items-center gap-1.5 h-11 px-3.5 rounded-full text-sm font-bold bg-[#10289E] text-white shadow-sm active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#10289E]"
           >
             <Home className="w-4 h-4" aria-hidden />
             <span>Página inicial</span>
