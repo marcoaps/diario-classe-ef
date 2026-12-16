@@ -3,7 +3,8 @@
 # e aí o diarioiop.com.br para de funcionar. Este workflow faz uma
 # consulta leve (somente leitura) a cada 3 dias para evitar a pausa.
 #
-# Usa a tabela interclasses_campeonatos, que já tem leitura pública (anon).
+# Usa a tabela provas, que tem leitura pública (anon) porque o aluno abre a
+# prova online sem login (ver ResponderProva.tsx). Só lê a coluna id.
 # Para trocar de projeto, crie os secrets SUPABASE_URL e SUPABASE_ANON_KEY
 # em Settings > Secrets and variables > Actions. Sem eles, usa os valores
 # públicos que já estão em src/data/supabase.ts.
@@ -26,7 +27,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_Vw7h5WZ5BF-GzaAM0hOECg_TMjwdiby' }}
         run: |
           status=$(curl -sS -o resposta.json -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/interclasses_campeonatos?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/provas?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY")
           echo "HTTP $status"
