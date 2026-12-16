@@ -50,10 +50,6 @@ const GeradorQuestoes = lazy(() => import('./ui/pages/avaliacoes/GeradorQuestoes
 const AvaliacaoGabaritoRapido = lazy(() => import('./ui/pages/avaliacoes/AvaliacaoGabaritoRapido').then(m => ({ default: m.AvaliacaoGabaritoRapido })));
 const GeradorCharges = lazy(() => import('./ui/pages/charges/GeradorCharges').then(m => ({ default: m.GeradorCharges })));
 const ChargesHistorico = lazy(() => import('./ui/pages/charges/ChargesHistorico').then(m => ({ default: m.ChargesHistorico })));
-const InterclassesIOP = lazy(() => import('./ui/pages/InterclassesIOP'));
-const InscricaoAlunosPublico = lazy(() => import('./ui/pages/InscricaoAlunosPublico').then(m => ({ default: m.InscricaoAlunosPublico })));
-const SumulaJanela = lazy(() => import('./ui/pages/interclasses/SumulaJanela').then(m => ({ default: m.SumulaJanela })));
-const ConfrontosPublico = lazy(() => import('./ui/pages/interclasses/ConfrontosPublico').then(m => ({ default: m.ConfrontosPublico })));
 const InscricaoTime = lazy(() => import('./ui/pages/InscricaoTime').then(m => ({ default: m.InscricaoTime })));
 const RodizioFutsal = lazy(() => import('./ui/pages/rodizio/RodizioFutsal').then(m => ({ default: m.RodizioFutsal })));
 const AgendaHoje = lazy(() => import('./ui/pages/AgendaHoje').then(m => ({ default: m.AgendaHoje })));
@@ -105,8 +101,8 @@ export default function App() {
         <Route path="/responder" element={<ResponderProva />} />
         <Route path="/login" element={<Login />} />
         <Route path="/torneio/inscricao/:token" element={<InscricaoTime />} />
-        <Route path="/interclasses/inscricao" element={<InscricaoAlunosPublico />} />
-        <Route path="/interclasses/resultados" element={<ConfrontosPublico />} />
+        {/* O Interclasses saiu deste app (migrado para o Neon): links antigos voltam para o início. */}
+        <Route path="/interclasses/*" element={<Navigate to="/" replace />} />
         <Route path="/agenda" element={<AgendaHoje />} />
         <Route path="/widget" element={<CalendarioWidget />} />
         <Route path="/lideres-prova" element={<LideresProva />} />
@@ -130,8 +126,7 @@ export default function App() {
           <Route path="/qrcodes" element={<GerarQRCodes />} />
           <Route path="/alunos" element={<CentralAluno />} />
           <Route path="/rendimento" element={<RendimentoBimestre />} />
-          <Route path="/torneio" element={<InterclassesIOP />} />
-          <Route path="/interclasses/sumula/:jogoId" element={<SumulaJanela />} />
+          <Route path="/torneio" element={<Navigate to="/" replace />} />
           <Route path="/rodizio" element={<RodizioFutsal />} />
 
           {/* Modulo Avaliacoes com QR Code */}

@@ -3,10 +3,9 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, CheckSquare, GraduationCap,
   CalendarSearch, CalendarRange, BarChart3, QrCode, ClipboardList, CalendarDays,
-  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio, MessageSquareText, Trophy
+  Sparkles, MoreHorizontal, X, BookOpen, ClipboardCheck, NotebookPen, Crown, UserCheck, HeartHandshake, Radio, MessageSquareText
 } from 'lucide-react';
 import { aoMudarFila, listarFila, sincronizarFila } from '../data/filaChamada';
-import { sincronizarSumulas } from '../data/filaSumula';
 import { sincronizarSumulas as sincronizarSumulasRodizio } from '../data/filaSumulaRodizio';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -52,7 +51,6 @@ const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [
     titulo: 'Quadra',
     itens: [
       { to: '/rodizio', icon: <Crown className="w-5 h-5" />, label: 'Rodízio de Futsal' },
-      { to: '/torneio', icon: <Trophy className="w-5 h-5" />, label: 'Torneios / Interclasses' },
     ],
   },
 ];
@@ -61,7 +59,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/torneio', '/trabalhos', '/rodizio', '/prova-alunos', '/acompanhamento-provas', '/alunos-especiais', '/exercicios', '/relatos'];
+const MAIS_PATHS = ['/calendario', '/history', '/ia', '/avaliacoes', '/alunos', '/diario-aulas', '/trabalhos', '/rodizio', '/prova-alunos', '/acompanhamento-provas', '/alunos-especiais', '/exercicios', '/relatos'];
 
 function useOnline() {
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
@@ -80,7 +78,7 @@ function useFilaPendente(online: boolean) {
     atualizar();
     return aoMudarFila(atualizar);
   }, []);
-  useEffect(() => { if (online) { sincronizarFila(); sincronizarSumulas(); sincronizarSumulasRodizio(); } }, [online]);
+  useEffect(() => { if (online) { sincronizarFila(); sincronizarSumulasRodizio(); } }, [online]);
   return pendentes;
 }
 

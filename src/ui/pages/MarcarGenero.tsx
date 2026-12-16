@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { cn } from '../AppLayout';
 import { Save, Loader2, Wand2 } from 'lucide-react';
 import { supabase, buscarTurmasDisponiveis } from '../../data/supabase';
-import { unirTurmas } from '../../domain/interclasses';
 import { inferirGenero } from '../../domain/generoPorNome';
 
 interface AlunoSupabase {
@@ -28,7 +27,7 @@ export function MarcarGenero() {
 
   useEffect(() => {
     buscarTurmasDisponiveis()
-      .then(tms => setTurmas(unirTurmas(tms)))
+      .then(tms => setTurmas(tms))
       .catch(err => console.error('Erro ao carregar turmas:', err))
       .finally(() => setLoadingTurmas(false));
   }, []);

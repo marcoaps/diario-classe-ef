@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Undo2, Play, Pause, Cloud, CloudOff } from 'lucide-react';
 import { cn } from '../../AppLayout';
-import { corDaEquipe } from './Confrontos';
 import {
   PERIODOS, REGRAS_SUMULA, sumulaVazia, segundosDoRelogio, formatarTempo, placar, faltasNoPeriodo, temposNoPeriodo,
   cartoesDoJogador, golsDoJogador, adicionarEvento, desfazerUltimo, removerEvento, iniciarRelogio, pausarRelogio,
   mudarPeriodo, ajustarRelogio, minutosPorTempo, fecharPlacar, nomeDoTipo, anotarCobranca, desfazerCobranca, convertidos, vencedorPenaltis,
   type Sumula, type Lado, type TipoEvento, type Periodo,
 } from '../../../domain/sumulaFutsal';
-import * as armazenamentoInterclasses from '../../../data/filaSumula';
 
-// Só os campos que a súmula realmente usa — qualquer inscrição (Interclasses,
-// ou a escalação montada na hora pelo Rodízio) serve, desde que tenha isso.
+// Cor estável por nome de equipe (hash simples) — sem precisar guardar em lugar nenhum.
+const PALETA_CORES = ['#6366F1', '#10289E', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#64748B', '#F97316', '#3B82F6', '#EC4899', '#93C5FD', '#E11D2E'];
+function corDaEquipe(nome: string): string {
+  let h = 0;
+  for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) >>> 0;
+  return PALETA_CORES[h % PALETA_CORES.length];
+}
+
+// Só os campos que a súmula realmente usa — a escalação montada na hora
+// pelo Rodízio serve, desde que tenha isso.
 export interface JogadorSumula {
   id: string;
   nome_time: string;
@@ -19,9 +25,8 @@ export interface JogadorSumula {
   nome_completo: string;
 }
 
-// Permite trocar onde a súmula é salva/sincronizada (Interclasses usa sua
-// tabela de jogos já existentes; o Rodízio usa a própria, ver
-// data/filaSumulaRodizio.ts) sem duplicar toda a tela.
+// Onde a súmula é salva/sincronizada: cada tela (Rodízio, Rodízio de Cards)
+// injeta o seu armazenamento — ver data/filaSumulaRodizio.ts e filaSumulaCards.ts.
 export interface ArmazenamentoSumula {
   lerSumulaLocal(jogoId: string): Promise<Sumula | null>;
   lerSumulaRemota(jogoId: string): Promise<Sumula | null>;
@@ -43,8 +48,7 @@ interface Props {
   // Lança o placar pelo fluxo normal do Confrontos (chave, campeão, etc.).
   onEncerrar: (golsA: number, golsB: number) => Promise<void>;
   onFechar: () => void;
-  // Por padrão, o armazenamento do Interclasses — o Rodízio injeta o seu.
-  armazenamento?: ArmazenamentoSumula;
+  armazenamento: ArmazenamentoSumula;
   // Por padrão, a duração vem de `categoria` (ver minutosPorTempo) — pensada
   // pro Interclasses. O Rodízio/Cards, numa aula normal, passa um valor fixo.
   duracaoMinutos?: number;
@@ -58,7 +62,7 @@ const ACOES: { tipo: TipoEvento; rotulo: string; emoji: string; cor: string }[] 
   { tipo: 'gol_contra', rotulo: 'Gol contra', emoji: '↩️', cor: 'bg-gray-200 text-gray-800' },
 ];
 
-export function SumulaVirtual({ jogoId, equipeA, equipeB, fase, categoria, eliminatorio, jogado, inscricoes, onEncerrar, onFechar, armazenamento = armazenamentoInterclasses, duracaoMinutos }: Props) {
+export function SumulaVirtual({ jogoId, equipeA, equipeB, fase, categoria, eliminatorio, jogado, inscricoes, onEncerrar, onFechar, armazenamento, duracaoMinutos }: Props) {
   const arm = armazenamento;
   const duracao = duracaoMinutos ?? minutosPorTempo(categoria);
   const [s, setS] = useState<Sumula | null>(null);

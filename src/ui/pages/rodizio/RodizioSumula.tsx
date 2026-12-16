@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { SumulaVirtual, type JogadorSumula } from '../interclasses/SumulaVirtual';
-import { ErroSumula } from '../interclasses/ErroSumula';
+import { SumulaVirtual, type JogadorSumula } from './SumulaVirtual';
+import { ErroSumula } from './ErroSumula';
 import * as armazenamentoRodizio from '../../../data/filaSumulaRodizio';
 import type { TimeRodizio } from '../../../domain/rodizioFutsalLogica';
 import type { RodizioJogador } from '../../../data/supabase';
