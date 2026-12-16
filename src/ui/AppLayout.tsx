@@ -11,7 +11,8 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
 // Escudo "EF" (logo nova, nas cores do I.O.P.), servido pelo próprio app.
-const LOGO_URL = "/logo-escudo-ef.svg";
+// O ?v= força o celular a trocar a logo guardada em cache; aumente ao mudar o arquivo.
+const LOGO_URL = "/logo-escudo-ef.svg?v=2";
 
 type ItemMais = { to: string; icon: React.ReactNode; label: string };
 const GRUPOS_MAIS: { titulo: string; itens: ItemMais[] }[] = [

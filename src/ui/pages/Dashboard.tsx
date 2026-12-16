@@ -650,18 +650,18 @@ export function Dashboard() {
         </svg>
 
         {/* Navbar do sistema */}
-        <nav aria-label="Navegação principal" className="relative flex items-center gap-3 px-5 py-2.5 bg-black/15 border-b border-white/10">
-          <span className="shrink-0 text-xs font-extrabold tracking-wide whitespace-nowrap">
+        <nav aria-label="Navegação principal" className="relative flex items-center gap-3 px-3 sm:px-5 py-2.5 bg-black/15 border-b border-white/10">
+          <span className="hidden sm:inline shrink-0 text-xs font-extrabold tracking-wide whitespace-nowrap">
             Gestão Docente
           </span>
-          <div className="ml-auto flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-start sm:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_LINKS.map(l => (
               <button
                 key={l.to}
                 type="button"
                 onClick={() => navigate(l.to)}
                 className={cn(
-                  'shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
+                  'shrink-0 px-2 sm:px-2.5 py-1 rounded-full text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
                   l.to === '/' ? 'bg-white/20 text-white' : 'text-blue-100 hover:bg-white/10 hover:text-white'
                 )}
               >
