@@ -42,7 +42,7 @@ ROTEIRO SUGERIDO DAS 6 AULAS (50 min cada), 2 semanas com 3 situações por sema
 5. Estratégia e trabalho em equipe
 6. Festival e avaliação (inclui arbitragem pelos próprios alunos)
 
-Para 6º/7º ano, prefira as habilidades BNCC de Esportes EF67EF04, EF67EF05 e EF67EF07. Use bolas macias e enfatize segurança.`,
+HABILIDADES BNCC: para 6º/7º ano, liste SOMENTE EF67EF04, EF67EF05 e EF67EF07 (Esportes); não inclua habilidades de jogos eletrônicos, ginástica, dança, lutas ou aventura. Para 8º/9º ano, liste só habilidades de Esportes de invasão/precisão. Use bolas macias e enfatize segurança.`,
   },
 ];
 
