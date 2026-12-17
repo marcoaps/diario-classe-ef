@@ -122,7 +122,7 @@ export function SequenciaDidaticaPreview({
                   {sit.imageUrl ? (
                     <div className="relative shrink-0" style={{ width: 180 }}>
                       <img src={sit.imageUrl} alt={sit.imageQuery} className="w-full h-full object-cover" style={{ minHeight: 140 }} />
-                      {sit.imageAuthor && <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white px-1 py-0.5 text-center" style={{ fontSize: 9 }}>📷 {sit.imageAuthor} / Pexels</div>}
+                      {sit.imageAuthor && <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white px-1 py-0.5 text-center" style={{ fontSize: 9 }}>{sit.imageAuthor?.startsWith("Diagrama") ? sit.imageAuthor : `📷 ${sit.imageAuthor} / Pexels`}</div>}
                     </div>
                   ) : (
                     <div className="shrink-0 bg-gray-100 flex items-center justify-center text-gray-400 text-xs" style={{ width: 180, minHeight: 140 }}>Sem imagem</div>

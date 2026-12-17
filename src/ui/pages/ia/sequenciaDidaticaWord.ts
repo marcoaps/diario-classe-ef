@@ -111,7 +111,7 @@ export async function baixarWord({
       conteudo.push(
         new Paragraph({ spacing: { before: 100, after: 40 }, children: [new TextRun({ text: "Ilustração:", bold: true, size: 18, color: "1F4E79", font: "Arial" })] }),
         new Paragraph({ spacing: { before: 0, after: 60 }, children: [new ImageRun({ data: base64ToUint8Array(sit.imageBase64), transformation: { width: 300, height: 180 }, type: imgType })] }),
-        new Paragraph({ children: [new TextRun({ text: `Foto: ${sit.imageAuthor || ""} / Pexels`, size: 14, italics: true, color: "888888", font: "Arial" })] }),
+        new Paragraph({ children: [new TextRun({ text: sit.imageAuthor?.startsWith("Diagrama") ? sit.imageAuthor : `Foto: ${sit.imageAuthor || ""} / Pexels`, size: 14, italics: true, color: "888888", font: "Arial" })] }),
       );
     }
     return new TableCell({ borders: bordasFinas, width: { size: W, type: WidthType.DXA }, margins: margCell, children: conteudo });

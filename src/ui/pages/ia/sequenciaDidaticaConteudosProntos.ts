@@ -4,6 +4,14 @@
 // recursos, aulas e semanas, e as regras entram no prompt para a IA seguir à
 // risca (em vez de inventar regras genéricas).
 
+import type { ChaveDiagramaDodgeBall } from "./diagramasDodgeBall";
+
+export interface ImagemFixaPorTitulo {
+  /** Expressão regular (sem acento não é garantido) testada no título da situação. */
+  padrao: string;
+  diagrama: ChaveDiagramaDodgeBall;
+}
+
 export interface ConteudoPronto {
   id: string;
   rotulo: string;
@@ -14,6 +22,11 @@ export interface ConteudoPronto {
   numSituacoes: string;
   // Regras e roteiro que a IA deve seguir fielmente.
   contextoProfessor: string;
+  // Diagramas desenhados pelo app no lugar de foto, escolhidos pelo título da
+  // situação (a 1ª regra que casar vale). Sem regra casada, busca foto no
+  // Pexels, e aceita só foto cuja descrição cite o jogo (`fotoExata`).
+  imagensFixas?: ImagemFixaPorTitulo[];
+  fotoExata?: boolean;
   // Opcional: códigos BNCC permitidos por bloco de anos ("67" = 6º/7º,
   // "89" = 8º/9º). A IA às vezes anexa habilidades de outros temas; o gerador
   // descarta as que não estão aqui (sem filtro quando o bloco não é listado).
@@ -29,6 +42,11 @@ export const CONTEUDOS_PRONTOS: ConteudoPronto[] = [
     aulasPrevistas: "6",
     quantidadeSemanas: "2",
     numSituacoes: "3",
+    imagensFixas: [
+      { padrao: "queimar|salvar|queimad", diagrama: "regras" },
+      { padrao: "largada|ativa|conhecendo|quadra", diagrama: "quadra" },
+    ],
+    fotoExata: true,
     habilidadesPermitidas: { "67": ["EF67EF04", "EF67EF05", "EF67EF07"] },
     contextoProfessor: `REGRAS DO DODGE BALL (siga EXATAMENTE estas regras; não invente regras diferentes):
 - Quadra de vôlei 18 x 9 m, com as mesmas linhas. A linha de 3 m (de ataque) é a LINHA DE ATIVAÇÃO.

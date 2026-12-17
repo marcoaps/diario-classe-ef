@@ -27,8 +27,9 @@ const ESPORTES_CONCORRENTES: Record<string, string[]> = {
 };
 
 function fotoBateComEsporte(foto: FotoPexels, termoObrigatorio: string): boolean {
-  const alt = foto.alt?.toLowerCase();
-  if (!alt || !alt.includes(termoObrigatorio.toLowerCase())) return false;
+  // Ignora espaço e hífen para aceitar "dodge ball" / "dodge-ball" / "dodgeball".
+  const alt = foto.alt?.toLowerCase().replace(/[\s-]/g, "");
+  if (!alt || !alt.includes(termoObrigatorio.toLowerCase().replace(/[\s-]/g, ""))) return false;
   const concorrentes = ESPORTES_CONCORRENTES[termoObrigatorio.toLowerCase()] ?? [];
   return !concorrentes.some((esporte) => alt.includes(esporte));
 }

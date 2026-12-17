@@ -8,6 +8,8 @@ import { buscarReferenciaVideo } from "../../../data/referenciaVideosHandebol";
 import type { Estacao, Sequencia } from "./sequenciaDidaticaTypes";
 import { buscarImagemPexels, baixarImagemBase64 } from "./sequenciaDidaticaImagens";
 import { BNCC_EF_ANOS_FINAIS } from "../../../data/bnccEducacaoFisicaData";
+import { diagramaDodgeBallPng } from "./diagramasDodgeBall";
+import type { ImagemFixaPorTitulo } from "./sequenciaDidaticaConteudosProntos";
 import { termoObrigatorioImagem } from "./sequenciaDidaticaHelpers";
 
 // Referência BNCC por grupo de série.
@@ -43,10 +45,14 @@ export interface GerarSequenciaParams {
   contextoProfessor?: string;
   // Opcional: códigos BNCC permitidos (já para o bloco de anos da série).
   habilidadesPermitidas?: string[];
+  // Opcional: diagramas desenhados pelo app (no lugar de foto) por título de
+  // situação, e exigência de foto que cite o esporte (sem foto aleatória).
+  imagensFixas?: ImagemFixaPorTitulo[];
+  fotoExata?: boolean;
 }
 
 export async function gerarSequenciaComIA(params: GerarSequenciaParams): Promise<Sequencia> {
-  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor, habilidadesPermitidas } = params;
+  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor, habilidadesPermitidas, imagensFixas, fotoExata } = params;
   const semanas = quantidadeSemanas ? parseInt(quantidadeSemanas, 10) : undefined;
   const habilidadesBncc = BNCC_POR_SERIE[serie] || BNCC_POR_SERIE["6º e 7º"];
   const fundamentosList = fundamentos.split(",").map((f) => f.trim()).filter(Boolean);
@@ -140,7 +146,12 @@ Responda SOMENTE com JSON puro, sem markdown, sem texto antes ou depois.
 
   const situacoesComImg = await Promise.all(
     seq.situacoes.map(async (s, idx) => {
-      const img = await buscarImagemPexels(s.imageQuery, idx, termoObrigatorio);
+      const regra = imagensFixas?.find((r) => new RegExp(r.padrao, "i").test(s.titulo ?? ""));
+      if (regra) {
+        const d = await diagramaDodgeBallPng(regra.diagrama);
+        if (d) return { ...s, imageUrl: d.url, imageAuthor: "Diagrama: Diário EF", imageBase64: d.base64, imageType: d.contentType };
+      }
+      const img = await buscarImagemPexels(s.imageQuery, idx, termoObrigatorio, fotoExata);
       if (!img) return s;
       const b64 = await baixarImagemBase64(img.url);
       return { ...s, imageUrl: img.url, imageAuthor: img.author, imageBase64: b64?.base64 ?? "", imageType: b64?.contentType ?? "image/jpeg" };

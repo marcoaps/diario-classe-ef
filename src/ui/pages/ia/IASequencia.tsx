@@ -118,7 +118,7 @@ export function IASequencia() {
     const bloco = /^[67]/.test(serie) ? "67" : /^[89]/.test(serie) ? "89" : null;
     let seq: Sequencia;
     try {
-      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor: conteudoPronto?.contextoProfessor, habilidadesPermitidas: bloco ? conteudoPronto?.habilidadesPermitidas?.[bloco] : undefined });
+      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor: conteudoPronto?.contextoProfessor, habilidadesPermitidas: bloco ? conteudoPronto?.habilidadesPermitidas?.[bloco] : undefined, imagensFixas: conteudoPronto?.imagensFixas, fotoExata: conteudoPronto?.fotoExata });
     } catch (err: unknown) {
       setErroMsg(err instanceof Error ? err.message : "Erro desconhecido");
       setStatus("erro"); return;
