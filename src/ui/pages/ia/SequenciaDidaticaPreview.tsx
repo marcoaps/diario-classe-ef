@@ -120,10 +120,18 @@ export function SequenciaDidaticaPreview({
                     {sit.adaptacao && <div className="mt-2 bg-blue-50 border-l-2 border-[#10289E] px-2 py-1"><p className="font-semibold text-[#0A146E] text-xs">Atividades Adaptadas:</p><p className="text-gray-700 text-xs">{sit.adaptacao}</p></div>}
                   </div>
                   {sit.imageUrl ? (
-                    <div className="relative shrink-0" style={{ width: 180 }}>
-                      <img src={sit.imageUrl} alt={sit.imageQuery} className="w-full h-full object-cover" style={{ minHeight: 140 }} />
-                      {sit.imageAuthor && <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white px-1 py-0.5 text-center" style={{ fontSize: 9 }}>{sit.imageAuthor?.startsWith("Diagrama") ? sit.imageAuthor : `📷 ${sit.imageAuthor} / Pexels`}</div>}
-                    </div>
+                    sit.imageAuthor?.startsWith("Diagrama") ? (
+                      // Diagrama desenhado pelo app: mostra inteiro (proporção 5:3, igual ao Word), sem recortar.
+                      <div className="shrink-0 p-2" style={{ width: 300 }}>
+                        <img src={sit.imageUrl} alt={sit.titulo} className="w-full h-auto rounded border border-gray-200" />
+                        <div className="text-gray-400 text-center mt-0.5" style={{ fontSize: 9 }}>{sit.imageAuthor}</div>
+                      </div>
+                    ) : (
+                      <div className="relative shrink-0" style={{ width: 180 }}>
+                        <img src={sit.imageUrl} alt={sit.imageQuery} className="w-full h-full object-cover" style={{ minHeight: 140 }} />
+                        {sit.imageAuthor && <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white px-1 py-0.5 text-center" style={{ fontSize: 9 }}>{`📷 ${sit.imageAuthor} / Pexels`}</div>}
+                      </div>
+                    )
                   ) : (
                     <div className="shrink-0 bg-gray-100 flex items-center justify-center text-gray-400 text-xs" style={{ width: 180, minHeight: 140 }}>Sem imagem</div>
                   )}
