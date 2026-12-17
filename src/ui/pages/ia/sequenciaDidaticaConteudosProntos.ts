@@ -1,0 +1,51 @@
+// Conteúdos "prontos" do Gerador de Sequência Didática: jogos/modalidades que
+// não estão no Plano de Curso oficial, mas que o professor quer trabalhar com
+// regras e roteiro próprios. Ao escolher um deles, a tela pré-preenche tema,
+// recursos, aulas e semanas, e as regras entram no prompt para a IA seguir à
+// risca (em vez de inventar regras genéricas).
+
+export interface ConteudoPronto {
+  id: string;
+  rotulo: string;
+  tema: string;
+  recursos: string;
+  aulasPrevistas: string;
+  quantidadeSemanas: string;
+  numSituacoes: string;
+  // Regras e roteiro que a IA deve seguir fielmente.
+  contextoProfessor: string;
+}
+
+export const CONTEUDOS_PRONTOS: ConteudoPronto[] = [
+  {
+    id: "dodge-ball-2027",
+    rotulo: "Dodge Ball (jogo 2027) — regras do vídeo",
+    tema: "Dodge Ball: regras, fundamentos, estratégias e arbitragem, com 6 bolas, linha de ativação e regra de salvar",
+    recursos: "6 bolas macias (de borracha leve ou de espuma), cones, coletes de duas cores, apito, giz ou fita para marcação",
+    aulasPrevistas: "6",
+    quantidadeSemanas: "2",
+    numSituacoes: "3",
+    contextoProfessor: `REGRAS DO DODGE BALL (siga EXATAMENTE estas regras; não invente regras diferentes):
+- Quadra de vôlei 18 x 9 m, com as mesmas linhas. A linha de 3 m (de ataque) é a LINHA DE ATIVAÇÃO.
+- 6 bolas na linha central (3 de cada lado). Todos os jogadores largam da linha de fundo.
+- No apito, cada time só pode pegar as 3 bolas da sua direita. Para poder arremessar, é preciso atravessar a linha de ativação.
+- QUEIMADO: é atingido pela bola ou pisa nas linhas/fora da quadra. NÃO existe cemitério (queimado sai do jogo e espera fora).
+- SALVAR: se o jogador segura (agarra) a bola arremessada, queima quem arremessou e volta o 1º queimado do seu time.
+- Ao ser alvo da bola: bateu na pessoa e caiu = queimado; segurou = elimina o arremessador; bloqueou com a bola na mão = NÃO é queimado.
+- Pontos em aberto no vídeo (a definir com a turma, tratar como combinados de turma): tempo de partida, critério de vitória, arremesso na cabeça (sugerir regra de segurança: arremesso na cabeça não queima e o arremessador é advertido).
+
+ROTEIRO SUGERIDO DAS 6 AULAS (50 min cada), 2 semanas com 3 situações por semana:
+1. Conhecendo o jogo (apresentação, regras, jogo experimental)
+2. Fundamentos: arremessar, segurar e bloquear
+3. Largada e linha de ativação
+4. Queimar, segurar e salvar
+5. Estratégia e trabalho em equipe
+6. Festival e avaliação (inclui arbitragem pelos próprios alunos)
+
+Prefira as habilidades BNCC EF67EF01, EF67EF04, EF67EF05 e EF67EF07, se a série permitir. Use bolas macias e enfatize segurança.`,
+  },
+];
+
+export function buscarConteudoPronto(id: string): ConteudoPronto | undefined {
+  return CONTEUDOS_PRONTOS.find((c) => c.id === id);
+}

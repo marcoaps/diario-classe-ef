@@ -37,10 +37,13 @@ export interface GerarSequenciaParams {
   // própria numeração de situações reiniciando em 1. Quando omitido (ex: aba
   // de Esportes de Invasão), mantém o comportamento antigo, sem semanas.
   quantidadeSemanas?: string;
+  // Opcional: regras/roteiro próprios do professor (ver
+  // sequenciaDidaticaConteudosProntos.ts) que a IA deve seguir fielmente.
+  contextoProfessor?: string;
 }
 
 export async function gerarSequenciaComIA(params: GerarSequenciaParams): Promise<Sequencia> {
-  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas } = params;
+  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor } = params;
   const semanas = quantidadeSemanas ? parseInt(quantidadeSemanas, 10) : undefined;
   const habilidadesBncc = BNCC_POR_SERIE[serie] || BNCC_POR_SERIE["6º e 7º"];
   const fundamentosList = fundamentos.split(",").map((f) => f.trim()).filter(Boolean);
@@ -68,7 +71,7 @@ Aulas previstas: ${aulasPrevistas}
 Recursos: ${recursos || "materiais básicos"}
 ${semanas ? `Número de situações de aprendizagem POR SEMANA: ${numSituacoes}` : `Número de situações de aprendizagem: ${numSituacoes}`}
 
-IMPORTANTE — Use SOMENTE habilidades BNCC para ${serie}: ${habilidadesBncc}
+${contextoProfessor ? `MATERIAL DO PROFESSOR (prioridade máxima — as situações de aprendizagem devem seguir estas regras e este roteiro):\n${contextoProfessor}\n\n` : ""}IMPORTANTE — Use SOMENTE habilidades BNCC para ${serie}: ${habilidadesBncc}
 Selecione as que se relacionam com o tema "${tema}". Use os códigos exatos.
 
 TERMINOLOGIA: use sempre "Futsal". NUNCA use o termo "futebol de salão" (nome antigo, em desuso) em nenhum campo do texto.

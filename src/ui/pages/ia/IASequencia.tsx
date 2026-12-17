@@ -10,6 +10,7 @@ import { baixarWord } from "./sequenciaDidaticaWord";
 import { AnimacaoGerando, AnimacaoBaixando } from "./SequenciaDidaticaAnimacoes";
 import { SequenciaDidaticaPreview } from "./SequenciaDidaticaPreview";
 import { FichasGrupoPainel } from "./FichasGrupoPainel";
+import { CONTEUDOS_PRONTOS, buscarConteudoPronto } from "./sequenciaDidaticaConteudosProntos";
 
 /**
  * O Plano de Curso oficial (`curriculumData.ts`) é organizado por ano único
@@ -45,6 +46,7 @@ export function IASequencia() {
   const [quantidadeSemanas, setQuantidadeSemanas] = useState("3");
   const [incluirEstacoes, setIncluirEstacoes] = useState(false);
   const [fundamentos, setFundamentos] = useState("");
+  const [conteudoProntoId, setConteudoProntoId] = useState("");
 
   const anoCurriculo = ANO_CURRICULO_POR_SERIE[serie];
   const dadosPlano = anoCurriculo ? curriculumData[anoCurriculo]?.bimestres?.[bimestre] ?? null : null;
@@ -53,7 +55,7 @@ export function IASequencia() {
   // o primeiro objeto de conhecimento do Plano de Curso daquele ano/bimestre
   // (mesmo padrão do Gerador de Questões: auto-seleciona, mas continua editável).
   useEffect(() => {
-    if (!dadosPlano) return;
+    if (!dadosPlano || conteudoProntoId) return;
     if (!dadosPlano.objetosConhecimento.includes(tema)) {
       const primeiroObjeto = dadosPlano.objetosConhecimento[0] ?? "";
       setTema(primeiroObjeto);
@@ -65,7 +67,21 @@ export function IASequencia() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anoCurriculo, bimestre]);
 
+  function selecionarConteudoPronto(id: string) {
+    setConteudoProntoId(id);
+    const c = buscarConteudoPronto(id);
+    if (!c) return;
+    setTema(c.tema);
+    setRecursos(c.recursos);
+    setAulasPrevistas(c.aulasPrevistas);
+    setQuantidadeSemanas(c.quantidadeSemanas);
+    setNumSituacoes(c.numSituacoes);
+    setIncluirEstacoes(false);
+    setFundamentos("");
+  }
+
   function selecionarObjetoConhecimento(valor: string) {
+    setConteudoProntoId("");
     setTema(valor);
     setRecursos(sugerirRecursos(valor));
     const invasao = ehEsporteInvasao(valor);
@@ -100,7 +116,7 @@ export function IASequencia() {
 
     let seq: Sequencia;
     try {
-      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas });
+      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor: buscarConteudoPronto(conteudoProntoId)?.contextoProfessor });
     } catch (err: unknown) {
       setErroMsg(err instanceof Error ? err.message : "Erro desconhecido");
       setStatus("erro"); return;
@@ -126,7 +142,7 @@ export function IASequencia() {
     setBaixando(false);
   };
 
-  const resetar = () => { setStatus("idle"); setSequencia(null); setTema(""); setRecursos(""); setIncluirEstacoes(false); setFundamentos(""); };
+  const resetar = () => { setConteudoProntoId(""); setStatus("idle"); setSequencia(null); setTema(""); setRecursos(""); setIncluirEstacoes(false); setFundamentos(""); };
 
   const carregando = status === "gerando" || status === "imagens";
 
@@ -146,7 +162,17 @@ export function IASequencia() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {dadosPlano && (
+          <div className="sm:col-span-2 flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-500">Conteúdo pronto (regras e roteiro próprios)</label>
+            <select className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" value={conteudoProntoId} onChange={(e) => selecionarConteudoPronto(e.target.value)}>
+              <option value="">— Nenhum (usar o Plano de Curso) —</option>
+              {CONTEUDOS_PRONTOS.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
+            </select>
+            {conteudoProntoId && (
+              <p className="text-[11px] text-gray-400">Tema, recursos, aulas e semanas preenchidos. A IA vai seguir as regras cadastradas para este jogo.</p>
+            )}
+          </div>
+          {dadosPlano && !conteudoProntoId && (
             <div className="sm:col-span-2 flex flex-col gap-1">
               <label className="text-xs font-medium text-gray-500">Objeto de Conhecimento (Plano de Curso oficial)</label>
               <select className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" value={tema} onChange={(e) => selecionarObjetoConhecimento(e.target.value)}>

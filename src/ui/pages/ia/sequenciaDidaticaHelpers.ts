@@ -67,6 +67,7 @@ export function serieParaArquivo(serie: string): string {
  */
 export function sugerirRecursos(texto: string): string {
   const t = texto.toLowerCase();
+  if (t.includes("dodge")) return "6 bolas macias, cones, coletes, apito, giz ou fita para marcação";
   if (t.includes("futsal")) return "Quadra coberta, bolas de futsal, cones, coletes, traves";
   if (t.includes("handebol")) return "Quadra, bolas de handebol, coletes, traves/metas";
   if (t.includes("vôlei") || t.includes("volei")) return "Quadra, rede de voleibol, bolas de voleibol";
@@ -117,6 +118,7 @@ export function normalizarTurma(turmaId: string): string {
 export function termoObrigatorioImagem(tema: string): string | undefined {
   const t = tema.toLowerCase();
   if (t.includes("handebol") || t.includes("handball")) return "handball";
+  if (t.includes("dodge")) return "dodgeball";
   if (t.includes("futsal")) return "futsal";
   if (t.includes("basquete")) return "basketball";
   if (t.includes("vôlei") || t.includes("volei")) return "volleyball";
