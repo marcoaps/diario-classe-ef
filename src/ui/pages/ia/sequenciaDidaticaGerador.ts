@@ -41,10 +41,12 @@ export interface GerarSequenciaParams {
   // Opcional: regras/roteiro próprios do professor (ver
   // sequenciaDidaticaConteudosProntos.ts) que a IA deve seguir fielmente.
   contextoProfessor?: string;
+  // Opcional: códigos BNCC permitidos (já para o bloco de anos da série).
+  habilidadesPermitidas?: string[];
 }
 
 export async function gerarSequenciaComIA(params: GerarSequenciaParams): Promise<Sequencia> {
-  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor } = params;
+  const { tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor, habilidadesPermitidas } = params;
   const semanas = quantidadeSemanas ? parseInt(quantidadeSemanas, 10) : undefined;
   const habilidadesBncc = BNCC_POR_SERIE[serie] || BNCC_POR_SERIE["6º e 7º"];
   const fundamentosList = fundamentos.split(",").map((f) => f.trim()).filter(Boolean);
@@ -123,6 +125,15 @@ Responda SOMENTE com JSON puro, sem markdown, sem texto antes ou depois.
       const textoOficial = oficiais.get(codigo);
       return textoOficial ? { ...h, codigo, descricao: textoOficial } : h;
     });
+    if (habilidadesPermitidas && habilidadesPermitidas.length > 0) {
+      const filtradas = seq.habilidades.filter((h) => habilidadesPermitidas.includes(h.codigo));
+      // Se a IA não acertou nenhuma, completa com as permitidas (texto oficial).
+      seq.habilidades = filtradas.length > 0
+        ? filtradas
+        : habilidadesPermitidas
+            .filter((c) => oficiais.has(c))
+            .map((c) => ({ codigo: c, descricao: oficiais.get(c)! }));
+    }
   }
 
   const termoObrigatorio = termoObrigatorioImagem(tema);

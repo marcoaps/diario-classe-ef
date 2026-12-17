@@ -14,6 +14,10 @@ export interface ConteudoPronto {
   numSituacoes: string;
   // Regras e roteiro que a IA deve seguir fielmente.
   contextoProfessor: string;
+  // Opcional: códigos BNCC permitidos por bloco de anos ("67" = 6º/7º,
+  // "89" = 8º/9º). A IA às vezes anexa habilidades de outros temas; o gerador
+  // descarta as que não estão aqui (sem filtro quando o bloco não é listado).
+  habilidadesPermitidas?: Partial<Record<"67" | "89", string[]>>;
 }
 
 export const CONTEUDOS_PRONTOS: ConteudoPronto[] = [
@@ -25,6 +29,7 @@ export const CONTEUDOS_PRONTOS: ConteudoPronto[] = [
     aulasPrevistas: "6",
     quantidadeSemanas: "2",
     numSituacoes: "3",
+    habilidadesPermitidas: { "67": ["EF67EF04", "EF67EF05", "EF67EF07"] },
     contextoProfessor: `REGRAS DO DODGE BALL (siga EXATAMENTE estas regras; não invente regras diferentes):
 - Quadra de vôlei 18 x 9 m, com as mesmas linhas. A linha de 3 m (de ataque) é a LINHA DE ATIVAÇÃO.
 - 6 bolas na linha central (3 de cada lado). Todos os jogadores largam da linha de fundo.

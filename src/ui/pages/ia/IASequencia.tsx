@@ -114,9 +114,11 @@ export function IASequencia() {
     if (!tema.trim()) { alert("Informe o tema/conteúdo da aula!"); return; }
     setStatus("gerando"); setErroMsg(""); setSequencia(null); setEtapaAnim(0);
 
+    const conteudoPronto = buscarConteudoPronto(conteudoProntoId);
+    const bloco = /^[67]/.test(serie) ? "67" : /^[89]/.test(serie) ? "89" : null;
     let seq: Sequencia;
     try {
-      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor: buscarConteudoPronto(conteudoProntoId)?.contextoProfessor });
+      seq = await gerarSequenciaComIA({ tema, serie, turmas, aulasPrevistas, recursos, numSituacoes, incluirEstacoes, fundamentos, quantidadeSemanas, contextoProfessor: conteudoPronto?.contextoProfessor, habilidadesPermitidas: bloco ? conteudoPronto?.habilidadesPermitidas?.[bloco] : undefined });
     } catch (err: unknown) {
       setErroMsg(err instanceof Error ? err.message : "Erro desconhecido");
       setStatus("erro"); return;
