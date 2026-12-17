@@ -44,7 +44,10 @@ export const CONTEUDOS_PRONTOS: ConteudoPronto[] = [
     numSituacoes: "3",
     imagensFixas: [
       { padrao: "queimar|salvar|queimad", diagrama: "regras" },
-      { padrao: "largada|ativa|conhecendo|quadra", diagrama: "quadra" },
+      { padrao: "largada|ativa|conhecendo", diagrama: "quadra" },
+      { padrao: "festival|avalia", diagrama: "festival" },
+      { padrao: "fundament|arremess", diagrama: "fundamentos" },
+      { padrao: "estrat|equipe", diagrama: "estrategia" },
     ],
     fotoExata: true,
     habilidadesPermitidas: { "67": ["EF67EF04", "EF67EF05", "EF67EF07"] },
