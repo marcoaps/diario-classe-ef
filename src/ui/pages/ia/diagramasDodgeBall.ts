@@ -132,17 +132,15 @@ function svgTresPaineis(titulo: string, paineis: { titulo: string; cor: string; 
 /** Fundamentos (as 3 estações): arremessar, segurar e bloquear. */
 function svgFundamentos(): string {
   return svgTresPaineis("DODGE BALL — OS 3 FUNDAMENTOS (ESTAÇÕES)", [
-    { titulo: "ARREMESSAR", cor: "#C62828", linhas: ["Alvo baixo a 4 m", "mão aberta atrás da bola,", "cotovelo alto e", "acompanha com o olhar"],
-      cena: (cx) => jogador(cx - 48, 130, AZUL) + bola(cx - 28, 122, AZUL) + seta(cx - 18, 124, cx + 28, 132) + cone(cx + 46, 132)
-        + `<line x1="${cx - 48}" y1="152" x2="${cx + 46}" y2="152" stroke="#9CA3AF" stroke-width="1.5"/>` + texto(cx, 166, "4 m", 10, "#6B7280", "bold") },
-    { titulo: "SEGURAR", cor: "#2E7D32", linhas: ["Recepção com as duas mãos", "abraça a bola contra", "o corpo; depois aumenta", "a distância (3 m → 5 m)"],
+    { titulo: "ARREMESSAR", cor: "#C62828", linhas: ["Mire no alvo baixo", "mão aberta atrás da bola,", "cotovelo alto e", "acompanha com o olhar"],
+      cena: (cx) => jogador(cx - 48, 130, AZUL) + bola(cx - 28, 122, AZUL) + seta(cx - 18, 124, cx + 28, 132) + cone(cx + 46, 132) },
+    { titulo: "SEGURAR", cor: "#2E7D32", linhas: ["Recepção com as duas mãos", "abraça a bola contra", "o corpo; depois aumenta", "a distância aos poucos"],
       cena: (cx) => jogador(cx - 46, 130, AZUL) + bola(cx - 26, 130, AZUL) + seta(cx - 16, 130, cx + 26, 130) + jogador(cx + 50, 130, AZUL) + bola(cx + 36, 130, "#FFFFFF")
-        + `<path d="M ${cx + 36} 108 L ${cx + 44} 116 L ${cx + 58} 100" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-        + `<line x1="${cx - 46}" y1="152" x2="${cx + 46}" y2="152" stroke="#9CA3AF" stroke-width="1.5"/>` + texto(cx, 166, "3 m", 10, "#6B7280", "bold") },
+        + `<path d="M ${cx + 36} 108 L ${cx + 44} 116 L ${cx + 58} 100" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
     { titulo: "BLOQUEAR", cor: "#1565C0", linhas: ["Bola firme na frente", "do tronco, sem soltar", "segurou = não está", "queimado"],
       cena: (cx) => jogador(cx - 46, 130, VERMELHO) + bola(cx - 26, 130, VERMELHO) + seta(cx - 16, 130, cx + 12, 130) + bola(cx + 24, 130, AZUL) + jogador(cx + 44, 130, AZUL)
         + `<path d="M ${cx + 14} 108 L ${cx + 22} 116 L ${cx + 36} 100" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
-  ], "Rodízio a cada 7 min · bola macia · alvo sempre abaixo da cintura");
+  ], "Rodízio entre as estações · bola macia · alvo sempre abaixo da cintura");
 }
 
 /** Estratégia: ataque simultâneo, proteção e recuo estratégico. */
@@ -183,7 +181,7 @@ function svgFestival(): string {
   ["linha de ativação", "queimados", "salvamentos", "bloqueios", "arremesso na cabeça"].forEach((t, i) => { s += texto(358, 112 + i * 19, "• " + t, 11, "#1F2937", "normal", "start"); });
   // faixa de formato e autoavaliação
   s += `<rect x="24" y="248" width="458" height="36" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="1.5"/>`;
-  s += texto(253, 264, "2 partidas de 6 min por time · decisões em voz alta · sem ranking de campeões", 11, "#1B5E20", "bold");
+  s += texto(253, 264, "Partidas curtas com árbitros-alunos · decisões em voz alta · sem ranking de campeões", 11, "#1B5E20", "bold");
   s += texto(253, 278, "Autoavaliação: participação · respeito ao árbitro · fundamentos · contribuição para o time", 10.5, "#2E7D32");
   return s + `</svg>`;
 }
