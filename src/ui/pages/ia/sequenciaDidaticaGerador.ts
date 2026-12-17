@@ -7,6 +7,7 @@ import { chamarClaudeProxy } from "../../../utils/claudeProxy";
 import { buscarReferenciaVideo } from "../../../data/referenciaVideosHandebol";
 import type { Estacao, Sequencia } from "./sequenciaDidaticaTypes";
 import { buscarImagemPexels, baixarImagemBase64 } from "./sequenciaDidaticaImagens";
+import { BNCC_EF_ANOS_FINAIS } from "../../../data/bnccEducacaoFisicaData";
 import { termoObrigatorioImagem } from "./sequenciaDidaticaHelpers";
 
 // Referência BNCC por grupo de série.
@@ -111,6 +112,18 @@ Responda SOMENTE com JSON puro, sem markdown, sem texto antes ou depois.
   const start = texto.indexOf("{"); const end = texto.lastIndexOf("}");
   if (start === -1) throw new Error("Resposta inesperada da API");
   const seq: Sequencia = JSON.parse(texto.slice(start, end + 1));
+
+  // A IA acerta os códigos mas costuma errar o texto da habilidade (ex.: dizia
+  // que EF67EF01 era "ginástica geral"). Troca pela redação oficial da BNCC.
+  const bloco = /^[67]/.test(serie) ? "67" : /^[89]/.test(serie) ? "89" : null;
+  if (bloco && Array.isArray(seq.habilidades)) {
+    const oficiais = new Map(BNCC_EF_ANOS_FINAIS[bloco].map((h) => [h.codigo, h.texto]));
+    seq.habilidades = seq.habilidades.map((h) => {
+      const codigo = (h.codigo ?? "").trim().toUpperCase();
+      const textoOficial = oficiais.get(codigo);
+      return textoOficial ? { ...h, codigo, descricao: textoOficial } : h;
+    });
+  }
 
   const termoObrigatorio = termoObrigatorioImagem(tema);
 
